@@ -24,7 +24,7 @@ export const SURFACES: ComponentDoc[] = [
     demos: [
       { id: 'panel/Basic', title: 'A pane', description: 'Medium intensity, medium padding, panel radius: the defaults.' },
       { id: 'panel/Intensities', title: 'Three thicknesses', description: 'Closer panes are denser and cast deeper shadows. Stack them in this order and depth reads at a glance.', layout: 'fill' },
-      { id: 'panel/Options', title: 'Glow, prism, tilt', description: 'Each one is opt-in. Use them on the one pane a screen is about, not on every card.', layout: 'fill' },
+      { id: 'panel/Options', title: 'Glow, prism, refract, tilt', description: 'Each one is opt-in. Use them on the one pane a screen is about, not on every card.', layout: 'fill' },
       { id: 'panel/LinkCard', title: 'A card that is a link', description: 'as="a" makes the whole pane one link, typed and focusable.' },
       { id: 'panel/Nested', title: 'Panes on panes', description: 'Subtle rows on a medium card. as={GlassCluster} gives each row a layout without a wrapper.' },
       { id: 'panel/PlainHtml', title: 'Without React', description: 'The material is a class. Everything above is also class="glass …".' },
@@ -37,6 +37,7 @@ export const SURFACES: ComponentDoc[] = [
           { name: 'radius', type: "'chip' | 'field' | 'card' | 'panel' | 'sheet' | 'round'", default: "'panel'", description: 'Corner radius from the shape scale. Inner corners stay concentric: inner radius = outer − padding.' },
           { name: 'glow', type: 'boolean', default: 'false', description: 'The warm light pooling in the top-right corner, where it comes from.' },
           { name: 'prism', type: 'boolean', default: 'false', description: 'A spectral fringe where the rim splits the light.' },
+          { name: 'refract', type: 'boolean', default: 'false', description: 'A bright bevel just inside the edge, so the pane reads as thick glass.' },
           { name: 'tilt', type: 'boolean', default: 'false', description: 'Leans up to 3° away from the pointer. Off under reduced motion.' },
           { name: 'reveal', type: 'boolean', default: 'false', description: 'Frost condenses onto the pane the first time it scrolls into view.' },
           { name: 'pointerLight', type: 'boolean', default: 'true', description: 'The light follows the pointer. Off, it rests in the upper right; hover still brightens the rim.' },
@@ -64,42 +65,59 @@ export const SURFACES: ComponentDoc[] = [
     slug: 'backdrop',
     name: 'Backdrop',
     group: 'Surfaces',
-    summary: 'The light the glass refracts: a ground and six soft orbs.',
+    summary: 'The colour the glass refracts: deep, smooth fields that move slowly.',
     intro: (
       <>
-        Backdrop blur needs something behind it. A backdrop is a ground gradient plus six orbs of colour, laid out the
-        same way in every palette: a cool field top left, a low sun top right where every rim catches its light.
-        Put one <InlineCode>fixed</InlineCode> backdrop at the top of your app; it sits behind everything.
+        Backdrop blur needs something behind it. A backdrop is a deep ground gradient plus six fields of colour, far
+        larger than the screen, that melt into each other. Palette, motion and texture are separate props; only three
+        palettes have a sun. Put one <InlineCode>fixed</InlineCode> backdrop at the top of your app; it sits behind
+        everything.
       </>
     ),
-    imports: "import { GlassBackdrop, GLASS_PALETTES } from 'glass-design-system';",
+    imports: "import { GlassBackdrop, GLASS_PALETTES, GLASS_MOTIONS, GLASS_TEXTURES, GLASS_SHAPES } from 'glass-design-system';",
     thumb: (
       <div className="glass-stage" style={{ width: '9rem', height: '5.5rem', borderRadius: 'var(--radius-card)' }}>
-        <GlassBackdrop motion={false} palette="dusk" />
+        <GlassBackdrop motion={false} palette="nebula" />
       </div>
     ),
     demos: [
       { id: 'backdrop/Stage', title: 'A backdrop in a box', description: 'Inside a .glass-stage instead of the viewport.', layout: 'fill' },
-      { id: 'backdrop/Still', title: 'Nine palettes', description: 'kiln is the house look and follows --glass-hue, as does abyss.', layout: 'fill' },
+      { id: 'backdrop/Still', title: 'Twenty-one palettes', description: 'Fields of colour in the dark, then mesh, then the three with a sun. tide is the house look and follows --glass-hue, as do kiln, abyss, graphite and ink.', layout: 'fill' },
+      { id: 'backdrop/Mesh', title: 'Mesh', description: 'ink, velvet, jade, opal, bloom and reef paint their fields over each other, so colour fills the box with no dark between.', layout: 'fill' },
+      { id: 'backdrop/Motion', title: 'Five kinds of motion', description: 'All of them large and slow. At the default speed a field takes about a minute to drift and a few minutes to swirl round.', layout: 'fill' },
+      { id: 'backdrop/Patterns', title: 'Patterns', description: 'Grain plus one pattern. Each line takes on the colour beneath it.', layout: 'fill' },
+      { id: 'backdrop/Shapes', title: 'Shapes', description: 'Orbs, halos, beams or shards float over the colour and take theirs from the palette: edges for the glass in front to blur.', layout: 'fill' },
+      { id: 'backdrop/Lit', title: 'With a sun', description: 'dusk, dawn and lagoon have a wide, soft sun in the top right, in --light-hue. Raise --glass-glint with them.', layout: 'fill' },
     ],
     props: [
       {
         rows: [
-          { name: 'palette', type: "'kiln' | 'dusk' | 'dawn' | 'ember' | 'aurora' | 'forest' | 'lagoon' | 'fjord' | 'abyss'", default: "'kiln'", description: 'Colours only; every palette shares the layout and motion.' },
+          { name: 'palette', type: 'GlassPalette', default: "'tide'", description: 'Colours, and where the fields sit. Fields: tide, kiln, glacier, noir, abyss, graphite, nebula, orchid, ember, forest, aurora, fjord. Mesh: ink, velvet, jade, opal, bloom, reef. With a sun: dusk, dawn, lagoon.' },
+          { name: 'motion', type: "boolean | 'drift' | 'swirl' | 'breathe' | 'flow' | 'sway'", default: 'true', description: 'true is drift; false holds still. Reduced motion always holds still.' },
+          { name: 'speed', type: 'number', default: '8', description: 'Seconds per beat; each field takes 7 to 40 beats.' },
+          { name: 'strength', type: 'number', default: '1', description: 'Strength of the colour fields, 0 → 1. Lower it behind dense content.' },
+          { name: 'texture', type: "GlassTexture | GlassTexture[]", default: "'none'", description: "'grain', or a pattern ('dots', 'grid', 'lines', 'cross', 'waves', 'hex', 'rings', 'topo', 'stars', 'iso', 'scan'), or grain plus a pattern as an array." },
+          { name: 'shape', type: "'none' | 'orbs' | 'halos' | 'beams' | 'shards'", default: "'none'", description: 'Five shapes floating over the colour, tinted by the palette.' },
           { name: 'fixed', type: 'boolean', default: 'false', description: 'Cover the viewport and stay put while the page scrolls. Without it, it fills the nearest .glass-stage.' },
-          { name: 'motion', type: 'boolean', default: 'true', description: 'The orbs drift. Reduced motion always holds them still.' },
-          { name: 'speed', type: 'number', default: '8', description: 'Seconds per beat; a full drift is 6 to 10 beats.' },
-          { name: 'strength', type: 'number', default: '1', description: 'Orb strength, 0 → 1. Lower it behind dense content.' },
-          { name: 'texture', type: "'none' | 'grain' | 'dots' | 'grid'", default: "'none'", description: 'A fine overlay. Grain hides gradient banding on big screens.' },
         ],
       },
     ],
-    css: `<div class="glass-backdrop glass-backdrop--fixed glass-backdrop--grain" aria-hidden="true">
+    css: `<div class="glass-backdrop glass-backdrop--aurora glass-backdrop--sway
+            glass-backdrop--grain glass-backdrop--dots glass-backdrop--fixed" aria-hidden="true">
   <span class="glass-backdrop__orb"></span> <!-- × 6 -->
 </div>`,
     guidelines: {
-      dos: ['One fixed backdrop per page.', 'abyss, or a lower strength, behind dense apps where content leads.', 'grain on large screens.'],
-      donts: ['A different palette per section: the light should come from one place.', 'A moving backdrop behind long reading.'],
+      dos: [
+        'One fixed backdrop per page.',
+        'abyss, graphite or a lower strength behind dense apps where content leads.',
+        'grain on large screens: deep gradients band without it.',
+        'With dusk, dawn or lagoon, raise --glass-glint so the rims agree with the sun.',
+      ],
+      donts: [
+        'A different palette per section: one backdrop reads as one space.',
+        'A moving backdrop behind long reading.',
+        'Speeding motion up to make it noticed. It works because you barely see it move.',
+      ],
     },
   },
   {

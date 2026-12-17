@@ -6,11 +6,11 @@ import { PlayIcon } from '../demos/icons';
 import { InlineCode, Page, PageHeader, Section } from '../site/Page';
 
 const PRINCIPLES: [string, ReactNode][] = [
-  ['One light, upper right.', 'Every rim catches it there, the backdrop’s sun sits there, the sheen rests there. Layering panes never contradicts it.'],
-  ['The backdrop is content.', 'Glass frames what’s behind it. Give it colour and light to blur, or use plain text instead.'],
+  ['Light is optional.', 'Colour comes from the backdrop, not from a source. Only three backdrops have a sun. When there is light, it comes from the upper right: rims glint there, the sun sits there, the sheen rests there. Set --glass-glint and --glass-sheen to 0 and nothing is lit, and hovering changes nothing.'],
+  ['The backdrop is content.', 'Glass frames what’s behind it. Give it deep, smooth colour to blur, or use plain text instead.'],
   ['Depth is thickness.', 'subtle, medium, strong: closer panes are denser and cast deeper shadows. Never put a thinner pane on a thicker one.'],
   ['Warm means lit.', 'The light’s hue marks what catches it: the primary action, focus, anything on. Nothing decorative is warm.'],
-  ['Motion answers you.', 'Light follows the pointer, a press springs back, a toast lands. Nothing moves on its own except the backdrop’s slow drift.'],
+  ['Motion answers you.', 'Light follows the pointer, a press springs back, a toast lands. Nothing moves on its own except the backdrop, and that takes minutes.'],
 ];
 
 const COLOURS: { group: string; tokens: [string, string][] }[] = [
@@ -169,7 +169,7 @@ const Foundations = () => (
     <Section
       id="type"
       title="Type"
-      lede="Bricolage Grotesque for display, light and tightly set; Schibsted Grotesk for reading; JetBrains Mono for code. A fluid scale from 12px up; one class per role."
+      lede="Funnel Display for headings, light and tightly set; Funnel Sans for reading; JetBrains Mono for code. A fluid scale from 12px up; one class per role."
     >
       <div>
         {TYPE.map(([cls, step, size, sample]) => (
