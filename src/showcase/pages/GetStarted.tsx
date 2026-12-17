@@ -84,9 +84,9 @@ const Upgrade = () => (
       { name: 'GlassPill', type: 'GlassButton', description: <>variant accent → primary, default → secondary, active → pressed (or aria-current).</> },
       { name: 'GlassPanel', type: 'GlassPanel', description: <>topGlow / bottomGlow → glow (off by default), spectrum → prism (off by default), rounded="rounded-…" → radius="card". padding now defaults to md.</> },
       { name: 'GlassInputWrap', type: 'GlassInput leading / trailing', description: <>Or put className="glass-input" on your own control. Focus is pure CSS now.</> },
-      { name: 'GlassOrbs, BG_PRESETS, PATTERNS', type: 'GlassBackdrop', description: <>Twelve orb presets, fifteen gradients and twelve patterns became nine palettes, motion on or off, and four textures.</> },
+      { name: 'GlassOrbs, BG_PRESETS, PATTERNS', type: 'GlassBackdrop', description: <>Twelve orb presets, fifteen gradients and twelve patterns became twenty-one palettes, five kinds of motion, grain and eight patterns.</> },
       { name: 'getGlassStyles, CARD_BG_ALPHA, GLOW_*', type: 'class="glass"', description: <>The material is CSS now. A custom surface is a className, not a style object.</> },
-      { name: 'GlassProvider lightAlpha / shadowAlpha', type: 'sheen, hue, lightHue', description: <>The provider sets CSS variables; shadowAlpha went with the shade layer.</> },
+      { name: 'GlassProvider lightAlpha / shadowAlpha', type: 'glint, sheen, hue, lightHue', description: <>The provider sets CSS variables; shadowAlpha went with the shade layer.</> },
       { name: 'text-bevel utilities', type: '(removed)', description: <>Text on glass doesn’t need a shadow any more.</> },
     ]}
   />
@@ -113,7 +113,7 @@ const GetStarted = () => (
     <Section
       id="setup"
       title="Set up"
-      lede="Two things: the stylesheet once at the root, and a backdrop. Glass needs light behind it; on a flat colour it's just grey."
+      lede="Two things: the stylesheet once at the root, and a backdrop. Glass needs colour behind it; on a flat colour it's just grey."
     >
       <CodeBlock title="main.tsx" collapsible={false}>
         {SETUP}
@@ -148,13 +148,14 @@ const GetStarted = () => (
       </p>
     </Section>
 
-    <Section id="theming" title="Theme it" lede="Six CSS variables. Set them on :root for the whole app.">
+    <Section id="theming" title="Theme it" lede="Seven CSS variables. Set them on :root for the whole app.">
       <CodeBlock title="app.css" collapsible={false}>{`:root {
   --glass-blur: 40px;     /* how frosted */
   --glass-opacity: 0.66;  /* how dense the tint is, 0 → 1 */
-  --glass-sheen: 0.22;    /* the light under the pointer */
-  --glass-hue: 262;       /* the glass and every neutral */
-  --light-hue: 76;        /* the light: rims, focus, the primary action */
+  --glass-glint: 0.6;     /* how much rims catch the light; 0 = unlit */
+  --glass-sheen: 0.12;    /* how much a pane lights up on hover; 0 = not at all */
+  --glass-hue: 218;       /* the glass and every neutral */
+  --light-hue: 52;        /* the light: glints, focus, the primary action */
   --glass-roundness: 1;   /* every corner, 0 square → 2 twice as round */
 }`}</CodeBlock>
       <GlassCluster gap={3}>

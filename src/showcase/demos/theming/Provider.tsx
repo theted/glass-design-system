@@ -1,7 +1,7 @@
 import { GlassButton, GlassGrid, GlassPanel, GlassProvider, GlassSwitch } from 'glass-design-system';
 
 const THEMES = [
-  { name: 'Cobalt and amber', hue: 262, lightHue: 76 },
+  { name: 'Petrol and apricot', hue: 218, lightHue: 52 },
   { name: 'Forest and gold', hue: 160, lightHue: 92 },
   { name: 'Plum and coral', hue: 320, lightHue: 40 },
 ];

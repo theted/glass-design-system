@@ -1,9 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Type — one class per role, sizes from the --step-* scale.
 
-   Display and headings are Bricolage Grotesque, light and tightly set; the
+   Display and headings are Funnel Display, light and tightly set; the
    bigger the size, the lighter the weight and the tighter the tracking.
-   Running text is Schibsted Grotesk. Sentence case everywhere.
+   Running text is Funnel Sans. Sentence case everywhere.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @layer components {
@@ -22,15 +22,19 @@
   .glass-display {
     font-size: var(--step-7);
     font-weight: 300;
+    font-optical-sizing: auto;
     line-height: 0.92;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
   }
 
   .glass-h1 {
     font-size: var(--step-6);
     font-weight: 320;
+    font-optical-sizing: auto;
     line-height: 0.96;
     letter-spacing: -0.045em;
+    text-wrap: balance;
   }
 
   .glass-h2 {
@@ -105,6 +109,8 @@
     color: var(--color-light-bright);
     font-family: var(--font-code);
     font-size: 0.875em;
+    font-variant-ligatures: none;
+    font-variant-numeric: slashed-zero;
     overflow-wrap: anywhere;
   }
 

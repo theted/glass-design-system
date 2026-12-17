@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { GlassBackdrop, GlassSegmented, cx } from 'glass-design-system';
 import { CodeBlock, CopyButton } from './Code';
 import { getDemo } from './registry';
-import { useTheme } from './theme';
+import { backdropProps, useTheme } from './theme';
 
 interface DemoProps {
   /** Registry id: 'button/Variants'. */
@@ -57,7 +57,7 @@ export const Example = ({ id, title, description }: { id: string; title: string;
       </header>
       {view === 'Preview' ? (
         <div className="glass-stage example__stage">
-          <GlassBackdrop palette={theme.palette} motion={false} texture={theme.texture} />
+          <GlassBackdrop {...backdropProps(theme)} motion={false} />
           <Component />
         </div>
       ) : (

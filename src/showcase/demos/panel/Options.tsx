@@ -11,6 +11,10 @@ export default function PanelOptions() {
         <h3 className="glass-h4">prism</h3>
         <p className="glass-small">Thick glass splitting the light along the rim.</p>
       </GlassPanel>
+      <GlassPanel refract radius="card">
+        <h3 className="glass-h4">refract</h3>
+        <p className="glass-small">A bright bevel just inside the edge, so the pane reads as thick.</p>
+      </GlassPanel>
       <GlassPanel tilt radius="card">
         <h3 className="glass-h4">tilt</h3>
         <p className="glass-small">Leans away from the pointer, like pressing on a pane.</p>

@@ -7,13 +7,13 @@ export const SYSTEM: ComponentDoc[] = [
     slug: 'theming',
     name: 'Theming',
     group: 'System',
-    summary: 'Six knobs retune every pane: in CSS, or with a provider.',
+    summary: 'Seven knobs retune every pane: in CSS, or with a provider.',
     intro: (
       <>
-        <InlineCode>--glass-blur</InlineCode>, <InlineCode>--glass-opacity</InlineCode> and{' '}
-        <InlineCode>--glass-sheen</InlineCode> set the material; <InlineCode>--glass-hue</InlineCode> and{' '}
-        <InlineCode>--light-hue</InlineCode> set the palette, and <InlineCode>--glass-roundness</InlineCode> scales
-        every corner. They’re CSS custom properties: set them on{' '}
+        <InlineCode>--glass-blur</InlineCode>, <InlineCode>--glass-opacity</InlineCode>,{' '}
+        <InlineCode>--glass-glint</InlineCode> and <InlineCode>--glass-sheen</InlineCode> set the material;{' '}
+        <InlineCode>--glass-hue</InlineCode> and{' '}
+        <InlineCode>--light-hue</InlineCode> set the palette. They’re CSS custom properties: set them on{' '}
         <InlineCode>:root</InlineCode> for the app, on any element for a region, or with{' '}
         <InlineCode>GlassProvider</InlineCode> from React. You don’t need a provider at all.
       </>
@@ -21,7 +21,7 @@ export const SYSTEM: ComponentDoc[] = [
     imports: "import { GlassProvider, glassVars, useGlass } from 'glass-design-system';",
     thumb: (
       <span style={{ display: 'flex', gap: 6 }}>
-        {[262, 160, 320].map((hue) => (
+        {[218, 160, 320].map((hue) => (
           <GlassProvider key={hue} hue={hue}>
             <GlassPanel glow radius="chip" padding="none" pointerLight={false} style={{ width: '2.5rem', height: '2.5rem' }} />
           </GlassProvider>
@@ -30,7 +30,8 @@ export const SYSTEM: ComponentDoc[] = [
     ),
     demos: [
       { id: 'theming/Provider', title: 'Nested providers', description: 'Each provider retunes only its subtree.', layout: 'fill' },
-      { id: 'theming/Css', title: 'Plain CSS', description: 'Blur, opacity and sheen work on any element; the hues and roundness need :root or .glass-scope.' },
+      { id: 'theming/Light', title: 'Lit or unlit', description: 'Glint and sheen are the light. At 0, a pane is an even sheet of frosted glass with nothing catching it. Hover each pane.', layout: 'fill' },
+      { id: 'theming/Css', title: 'Plain CSS', description: 'Blur, opacity, glint and sheen work on any element; the hues need :root or .glass-scope.' },
     ],
     props: [
       {
@@ -38,9 +39,10 @@ export const SYSTEM: ComponentDoc[] = [
         rows: [
           { name: 'blur', type: 'number', default: '40', description: 'Backdrop blur in px. → --glass-blur' },
           { name: 'opacity', type: 'number', default: '0.66', description: 'Tint density, 0 clear → 1 smoked. → --glass-opacity' },
-          { name: 'sheen', type: 'number', default: '0.22', description: 'Brightness of the light under the pointer. → --glass-sheen' },
-          { name: 'hue', type: 'number', default: '262', description: 'Glass, ground and every neutral (OKLCH degrees). → --glass-hue' },
-          { name: 'lightHue', type: 'number', default: '76', description: 'Rims, focus and the primary action. → --light-hue' },
+          { name: 'glint', type: 'number', default: '0.6', description: 'How much the rim catches the light, 0 (an even, unlit edge) → 1. → --glass-glint' },
+          { name: 'sheen', type: 'number', default: '0.12', description: 'How much a pane lights up under the pointer: the pool of light, and how far the rim brightens. 0 (hovering changes nothing) → 0.5. → --glass-sheen' },
+          { name: 'hue', type: 'number', default: '218', description: 'Glass, ground and every neutral (OKLCH degrees). → --glass-hue' },
+          { name: 'lightHue', type: 'number', default: '52', description: 'Glints, focus and the primary action. → --light-hue' },
           { name: 'roundness', type: 'number', default: '1', description: 'Scales every corner radius but the pill’s, 0 square → 2 twice as round. → --glass-roundness' },
         ],
       },
@@ -48,9 +50,9 @@ export const SYSTEM: ComponentDoc[] = [
     css: `:root {
   --glass-blur: 32px;
   --glass-opacity: 0.75;
+  --glass-glint: 0;   /* no light source: even rims */
   --glass-hue: 250;   /* bluer glass */
-  --light-hue: 60;    /* a lower, oranger sun */
-  --glass-roundness: 0.5; /* crisper corners */
+  --light-hue: 60;    /* oranger focus and actions */
 }
 
 .sidebar { --glass-opacity: 0.9; }`,

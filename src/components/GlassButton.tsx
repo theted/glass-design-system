@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import type { ElementType } from 'react';
-import { cx } from '../utils';
+import { useGlassPointer } from '../hooks/useGlassPointer';
+import { cx, useMergedRef } from '../utils';
 import type { PolymorphicProps } from '../utils';
 
 export type GlassButtonVariant = 'secondary' | 'primary' | 'ghost' | 'danger';
@@ -49,13 +51,20 @@ export const GlassButton = <E extends ElementType = 'button'>({
   block = false,
   className,
   children,
+  ref,
   ...rest
 }: GlassButtonProps<E>) => {
   const Tag: ElementType = as ?? 'button';
   const isButton = Tag === 'button';
+  const own = useRef<HTMLElement | null>(null);
+  const setRef = useMergedRef(own, ref);
+
+  // A hovered button gets a small pool of light under the pointer.
+  useGlassPointer(own);
 
   return (
     <Tag
+      ref={setRef}
       type={isButton ? 'button' : undefined}
       aria-pressed={pressed}
       aria-busy={loading || undefined}

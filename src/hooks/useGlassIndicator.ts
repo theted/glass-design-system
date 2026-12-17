@@ -33,8 +33,17 @@ export const useGlassIndicator = (ref: RefObject<HTMLElement | null>, selector: 
       const item = root.querySelector<HTMLElement>(`:scope > ${selector}`);
       root.style.setProperty('--indicator-on', item ? '1' : '0');
       if (!item) return;
-      root.style.setProperty('--indicator-x', `${item.offsetLeft}px`);
+      const x = `${item.offsetLeft}px`;
+      const previous = root.style.getPropertyValue('--indicator-x');
+      root.style.setProperty('--indicator-x', x);
       root.style.setProperty('--indicator-w', `${item.offsetWidth}px`);
+      // A move after the first placement restarts the stretch, so the
+      // indicator bends a little as it travels (see controls.css).
+      if (previous && previous !== x && root.dataset.indicator === 'ready') {
+        delete root.dataset.moving;
+        void root.offsetWidth;
+        root.dataset.moving = '';
+      }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(place);
@@ -62,6 +71,7 @@ export const useGlassIndicator = (ref: RefObject<HTMLElement | null>, selector: 
       resize?.disconnect();
       mutations.disconnect();
       delete root.dataset.indicator;
+      delete root.dataset.moving;
     };
   }, [ref, selector]);
 };

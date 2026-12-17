@@ -3,29 +3,41 @@ import { Fragment as l, jsx as u, jsxs as d } from "react/jsx-runtime";
 import { createPortal as f } from "react-dom";
 //#region src/utils.ts
 var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
-	for (let n of e) typeof n == "function" ? n(t) : n && (n.current = t);
+	let n = e.map((e) => {
+		if (typeof e == "function") {
+			let n = e(t);
+			return typeof n == "function" ? n : () => void e(null);
+		}
+		if (e) return e.current = t, () => {
+			e.current = null;
+		};
+	});
+	return () => n.forEach((e) => e?.());
 }, h = (...e) => o(() => m(...e), e), g = (e) => `var(--space-${e})`, _ = {
 	blur: 40,
 	opacity: .66,
-	sheen: .22,
-	hue: 262,
-	lightHue: 76,
+	glint: .6,
+	sheen: .12,
+	hue: 218,
+	lightHue: 52,
 	roundness: 1
 }, v = t(_), y = {
 	blur: (e) => ["--glass-blur", `${e}px`],
 	opacity: (e) => ["--glass-opacity", String(e)],
+	glint: (e) => ["--glass-glint", String(e)],
 	sheen: (e) => ["--glass-sheen", String(e)],
 	hue: (e) => ["--glass-hue", String(e)],
 	lightHue: (e) => ["--light-hue", String(e)],
 	roundness: (e) => ["--glass-roundness", String(e)]
 }, b = (e) => Object.fromEntries(Object.keys(y).filter((t) => e[t] !== void 0).map((t) => y[t](e[t]))), x = ({ children: e, className: t, style: r, ...i }) => {
-	let a = n(v), { blur: s, opacity: c, sheen: l, hue: d, lightHue: f, roundness: m } = i, h = o(() => ({
+	let a = n(v), { blur: s, opacity: c, glint: l, sheen: d, hue: f, lightHue: m, roundness: h } = i, g = o(() => ({
 		blur: s ?? a.blur,
 		opacity: c ?? a.opacity,
-		sheen: l ?? a.sheen,
-		hue: d ?? a.hue,
-		lightHue: f ?? a.lightHue,
-		roundness: m ?? a.roundness
+		glint: l ?? a.glint,
+		sheen: d ?? a.sheen,
+		hue: f ?? a.hue,
+		lightHue: m ?? a.lightHue,
+		roundness: h ?? a.roundness
 	}), [
 		s,
 		c,
@@ -33,10 +45,11 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		d,
 		f,
 		m,
+		h,
 		a
 	]);
 	return /* @__PURE__ */ u(v.Provider, {
-		value: h,
+		value: g,
 		children: /* @__PURE__ */ u("div", {
 			className: p("glass-scope", t),
 			style: {
@@ -46,15 +59,15 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 			children: e
 		})
 	});
-}, ee = () => n(v), S = {
+}, S = () => n(v), C = {
 	x: .72,
 	y: .18,
 	angle: 45
-}, C = (e, t = !0) => {
+}, w = (e, t = !0) => {
 	r(() => {
 		let n = e.current;
 		if (!n || !t) return;
-		let r = 0, i = S.angle, a = null, o = (e) => {
+		let r = 0, i = C.angle, a = null, o = (e) => {
 			i += ((e - i) % 360 + 540) % 360 - 180, n.style.setProperty("--glass-angle", `${i}deg`);
 		}, s = (e, t) => {
 			n.style.setProperty("--glass-x", e.toFixed(4)), n.style.setProperty("--glass-y", t.toFixed(4));
@@ -70,13 +83,13 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 				y: Math.min(1, Math.max(0, (e.clientY - t.top) / t.height))
 			}, r ||= requestAnimationFrame(c);
 		}, u = () => {
-			a = null, s(S.x, S.y), o(S.angle);
+			a = null, s(C.x, C.y), o(C.angle);
 		};
 		return n.addEventListener("pointermove", l), n.addEventListener("pointerleave", u), () => {
 			cancelAnimationFrame(r), n.removeEventListener("pointermove", l), n.removeEventListener("pointerleave", u);
 		};
 	}, [e, t]);
-}, w = (e, t = !0) => {
+}, T = (e, t = !0) => {
 	a(() => {
 		let n = e.current;
 		if (!n || !t || typeof IntersectionObserver > "u") return;
@@ -89,64 +102,104 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		});
 		return r.observe(n), () => r.disconnect();
 	}, [e, t]);
-}, T = ({ as: e, intensity: t = "medium", padding: n = "md", radius: r, glow: i = !1, prism: a = !1, tilt: o = !1, reveal: c = !1, pointerLight: l = !0, className: d, ref: f, ...m }) => {
-	let g = e ?? "div", _ = s(null), v = h(_, f);
-	return C(_, l), w(_, c), /* @__PURE__ */ u(g, {
-		ref: v,
-		className: p("glass", t !== "medium" && `glass--${t}`, n !== "none" && `glass--pad-${n}`, r && `glass--radius-${r}`, i && "glass--glow", a && "glass--prism", o && "glass--tilt", c && "glass--reveal", d),
-		...m
+}, E = ({ as: e, intensity: t = "medium", padding: n = "md", radius: r, glow: i = !1, prism: a = !1, refract: o = !1, tilt: c = !1, reveal: l = !1, pointerLight: d = !0, className: f, ref: m, ...g }) => {
+	let _ = e ?? "div", v = s(null), y = h(v, m);
+	return w(v, d), T(v, l), /* @__PURE__ */ u(_, {
+		ref: y,
+		className: p("glass", t !== "medium" && `glass--${t}`, n !== "none" && `glass--pad-${n}`, r && `glass--radius-${r}`, i && "glass--glow", a && "glass--prism", o && "glass--refract", c && "glass--tilt", l && "glass--reveal", f),
+		...g
 	});
-}, E = [
+}, ee = [
+	"tide",
 	"kiln",
+	"glacier",
+	"noir",
+	"abyss",
+	"graphite",
+	"nebula",
+	"orchid",
+	"ember",
+	"forest",
+	"aurora",
+	"fjord",
+	"ink",
+	"velvet",
+	"jade",
+	"opal",
+	"bloom",
+	"reef",
 	"dusk",
 	"dawn",
-	"ember",
-	"aurora",
-	"forest",
-	"lagoon",
-	"fjord",
-	"abyss"
-], D = [
+	"lagoon"
+], te = [
+	"drift",
+	"swirl",
+	"breathe",
+	"flow",
+	"sway"
+], ne = [
 	"none",
 	"grain",
 	"dots",
-	"grid"
-], O = ({ palette: e = "kiln", motion: t = !0, speed: n, strength: r, texture: i = "none", fixed: a = !1, className: o, style: s }) => /* @__PURE__ */ u("div", {
-	"aria-hidden": "true",
-	className: p("glass-backdrop", e !== "kiln" && `glass-backdrop--${e}`, !t && "glass-backdrop--still", i !== "none" && `glass-backdrop--${i}`, a && "glass-backdrop--fixed", o),
-	style: {
-		...n !== void 0 && { "--backdrop-speed": `${n}s` },
-		...r !== void 0 && { "--backdrop-strength": r },
-		...s
-	},
-	children: Array.from({ length: 6 }, (e, t) => /* @__PURE__ */ u("span", { className: "glass-backdrop__orb" }, t))
-}), k = ({ as: e, variant: t = "secondary", size: n = "md", pressed: r, loading: i = !1, icon: a = !1, block: o = !1, className: s, children: c, ...f }) => {
-	let m = e ?? "button";
-	return /* @__PURE__ */ u(m, {
-		type: m === "button" ? "button" : void 0,
+	"grid",
+	"lines",
+	"cross",
+	"waves",
+	"hex",
+	"rings",
+	"topo",
+	"stars",
+	"iso",
+	"scan"
+], D = [
+	"none",
+	"orbs",
+	"halos",
+	"beams",
+	"shards"
+], O = (e) => {
+	if (e === !1) return "glass-backdrop--still";
+	if (!(e === !0 || e === "drift")) return `glass-backdrop--${e}`;
+}, k = ({ palette: e = "tide", motion: t = !0, speed: n, strength: r, texture: i = "none", shape: a = "none", fixed: o = !1, className: s, style: c }) => {
+	let l = (typeof i == "string" ? [i] : i).filter((e) => e !== "none");
+	return /* @__PURE__ */ d("div", {
+		"aria-hidden": "true",
+		className: p("glass-backdrop", e !== "tide" && `glass-backdrop--${e}`, O(t), ...l.map((e) => `glass-backdrop--${e}`), a !== "none" && `glass-backdrop--shape-${a}`, o && "glass-backdrop--fixed", s),
+		style: {
+			...n !== void 0 && { "--backdrop-speed": `${n}s` },
+			...r !== void 0 && { "--backdrop-strength": r },
+			...c
+		},
+		children: [Array.from({ length: 6 }, (e, t) => /* @__PURE__ */ u("span", { className: "glass-backdrop__orb" }, t)), a !== "none" && Array.from({ length: 5 }, (e, t) => /* @__PURE__ */ u("i", { className: "glass-backdrop__shape" }, t))]
+	});
+}, A = ({ as: e, variant: t = "secondary", size: n = "md", pressed: r, loading: i = !1, icon: a = !1, block: o = !1, className: c, children: f, ref: m, ...g }) => {
+	let _ = e ?? "button", v = _ === "button", y = s(null), b = h(y, m);
+	return w(y), /* @__PURE__ */ u(_, {
+		ref: b,
+		type: v ? "button" : void 0,
 		"aria-pressed": r,
 		"aria-busy": i || void 0,
-		className: p("glass-button", t !== "secondary" && `glass-button--${t}`, n !== "md" && `glass-button--${n}`, a && "glass-button--icon", o && "glass-button--block", s),
-		...f,
+		className: p("glass-button", t !== "secondary" && `glass-button--${t}`, n !== "md" && `glass-button--${n}`, a && "glass-button--icon", o && "glass-button--block", c),
+		...g,
 		children: i ? /* @__PURE__ */ d(l, { children: [/* @__PURE__ */ u("span", {
 			className: "glass-button__label",
-			children: c
+			children: f
 		}), /* @__PURE__ */ u("span", {
 			className: "glass-spinner",
 			"aria-hidden": "true"
-		})] }) : c
+		})] }) : f
 	});
-}, A = t(null), j = () => n(A), M = (e) => {
-	let t = j(), n = e.invalid ?? t?.invalid;
+}, j = t(null), M = () => n(j), N = (e) => {
+	let t = M(), n = e.invalid ?? t?.invalid;
 	return {
 		id: t?.id ?? e.id,
 		required: e.required ?? t?.required,
 		"aria-invalid": n || void 0,
 		"aria-describedby": p(t?.describedBy, e["aria-describedby"]) || void 0
 	};
-}, N = ({ label: e, hint: t, error: n, required: r, optional: a, id: o, className: s, children: c }) => {
+}, re = ({ label: e, hint: t, error: n, required: r, optional: a, id: o, className: s, children: c }) => {
 	let l = i(), f = o ?? `field-${l}`, m = t ? `${f}-hint` : void 0, h = n ? `${f}-error` : void 0;
-	return /* @__PURE__ */ u(A.Provider, {
+	return /* @__PURE__ */ u(j.Provider, {
 		value: {
 			id: f,
 			describedBy: p(m, h) || void 0,
@@ -178,8 +231,8 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 			]
 		})
 	});
-}, P = (e, t) => t !== "md" && `${e}--${t}`, te = ({ size: e = "md", invalid: t, leading: n, trailing: r, className: i, style: a, ref: o, id: c, required: l, "aria-describedby": f, ...m }) => {
-	let g = s(null), _ = h(g, o), v = M({
+}, P = (e, t) => t !== "md" && `${e}--${t}`, F = ({ size: e = "md", invalid: t, leading: n, trailing: r, className: i, style: a, ref: o, id: c, required: l, "aria-describedby": f, ...m }) => {
+	let g = s(null), _ = h(g, o), v = N({
 		id: c,
 		invalid: t,
 		required: l,
@@ -203,8 +256,8 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 			r
 		]
 	}) : b;
-}, F = ({ invalid: e, autoGrow: t = !1, className: n, id: r, required: i, "aria-describedby": a, ...o }) => {
-	let s = M({
+}, I = ({ invalid: e, autoGrow: t = !1, className: n, id: r, required: i, "aria-describedby": a, ...o }) => {
+	let s = N({
 		id: r,
 		invalid: e,
 		required: i,
@@ -215,8 +268,8 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		...s,
 		...o
 	});
-}, I = ({ size: e = "md", invalid: t, className: n, id: r, required: i, "aria-describedby": a, ...o }) => {
-	let s = M({
+}, L = ({ size: e = "md", invalid: t, className: n, id: r, required: i, "aria-describedby": a, ...o }) => {
+	let s = N({
 		id: r,
 		invalid: t,
 		required: i,
@@ -227,7 +280,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		...s,
 		...o
 	});
-}, L = (e, { label: t, description: n, wrapperClassName: r }) => t == null ? e : /* @__PURE__ */ d("label", {
+}, R = (e, { label: t, description: n, wrapperClassName: r }) => t == null ? e : /* @__PURE__ */ d("label", {
 	className: p("glass-check", r),
 	children: [e, /* @__PURE__ */ d("span", {
 		className: "glass-check__text",
@@ -236,11 +289,11 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 			children: n
 		})]
 	})]
-}), R = ({ label: e, description: t, invalid: n, wrapperClassName: r, indeterminate: i = !1, className: o, ref: c, ...l }) => {
+}), z = ({ label: e, description: t, invalid: n, wrapperClassName: r, indeterminate: i = !1, className: o, ref: c, ...l }) => {
 	let d = s(null), f = h(d, c);
 	return a(() => {
 		d.current && (d.current.indeterminate = i);
-	}, [i]), L(/* @__PURE__ */ u("input", {
+	}, [i]), R(/* @__PURE__ */ u("input", {
 		ref: f,
 		type: "checkbox",
 		"aria-invalid": n || void 0,
@@ -251,7 +304,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		description: t,
 		wrapperClassName: r
 	});
-}, z = ({ label: e, description: t, invalid: n, wrapperClassName: r, className: i, ...a }) => L(/* @__PURE__ */ u("input", {
+}, B = ({ label: e, description: t, invalid: n, wrapperClassName: r, className: i, ...a }) => R(/* @__PURE__ */ u("input", {
 	type: "radio",
 	"aria-invalid": n || void 0,
 	className: p("glass-checkbox", i),
@@ -260,7 +313,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 	label: e,
 	description: t,
 	wrapperClassName: r
-}), B = ({ checked: e, defaultChecked: t = !1, onChange: n, children: r, size: i = "md", block: a = !1, className: o, wrapperClassName: s, onClick: l, ...f }) => {
+}), V = ({ checked: e, defaultChecked: t = !1, onChange: n, children: r, size: i = "md", block: a = !1, className: o, wrapperClassName: s, onClick: l, ...f }) => {
 	let [m, h] = c(t), g = e ?? m, _ = /* @__PURE__ */ u("button", {
 		type: "button",
 		role: "switch",
@@ -279,7 +332,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		className: p("glass-switch-row", a && "glass-switch-row--block", s),
 		children: [/* @__PURE__ */ u("span", { children: r }), _]
 	});
-}, V = ({ value: e, defaultValue: t, onChange: n, min: r = 0, max: i = 100, step: a = 1, label: o, showValue: s = !0, format: l = String, className: f, wrapperClassName: m, style: h, ...g }) => {
+}, H = ({ value: e, defaultValue: t, onChange: n, min: r = 0, max: i = 100, step: a = 1, label: o, showValue: s = !0, format: l = String, className: f, wrapperClassName: m, style: h, ...g }) => {
 	let [_, v] = c(t ?? r), y = e ?? _, b = i === r ? 0 : (y - r) / (i - r) * 100, x = /* @__PURE__ */ u("input", {
 		type: "range",
 		min: r,
@@ -307,14 +360,16 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 			})]
 		}), x]
 	});
-}, H = (e, t) => {
+}, U = (e, t) => {
 	a(() => {
 		let n = e.current;
 		if (!n) return;
 		let r = 0, i = () => {
 			r = 0;
 			let e = n.querySelector(`:scope > ${t}`);
-			n.style.setProperty("--indicator-on", e ? "1" : "0"), e && (n.style.setProperty("--indicator-x", `${e.offsetLeft}px`), n.style.setProperty("--indicator-w", `${e.offsetWidth}px`));
+			if (n.style.setProperty("--indicator-on", e ? "1" : "0"), !e) return;
+			let i = `${e.offsetLeft}px`, a = n.style.getPropertyValue("--indicator-x");
+			n.style.setProperty("--indicator-x", i), n.style.setProperty("--indicator-w", `${e.offsetWidth}px`), a && a !== i && n.dataset.indicator === "ready" && (delete n.dataset.moving, n.offsetWidth, n.dataset.moving = "");
 		}, a = () => {
 			r ||= requestAnimationFrame(i);
 		};
@@ -336,22 +391,22 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 				"aria-pressed"
 			]
 		}), document.fonts?.ready.then(a), () => {
-			cancelAnimationFrame(r), cancelAnimationFrame(o), s?.disconnect(), c.disconnect(), delete n.dataset.indicator;
+			cancelAnimationFrame(r), cancelAnimationFrame(o), s?.disconnect(), c.disconnect(), delete n.dataset.indicator, delete n.dataset.moving;
 		};
 	}, [e, t]);
-}, U = {
+}, W = {
 	ArrowRight: 1,
 	ArrowDown: 1,
 	ArrowLeft: -1,
 	ArrowUp: -1
-}, W = (e) => typeof e == "string" ? {
+}, G = (e) => typeof e == "string" ? {
 	value: e,
 	label: e
-} : e, G = ({ options: e, value: t, onChange: n, size: r = "md", block: i = !1, className: a, "aria-label": o }) => {
-	let c = s(null), l = e.map(W), f = Math.max(0, l.findIndex((e) => e.value === t));
-	H(c, "[aria-checked=\"true\"]");
+} : e, K = ({ options: e, value: t, onChange: n, size: r = "md", block: i = !1, className: a, "aria-label": o }) => {
+	let c = s(null), l = e.map(G), f = Math.max(0, l.findIndex((e) => e.value === t));
+	U(c, "[aria-checked=\"true\"]");
 	let m = (e) => {
-		let t = U[e.key];
+		let t = W[e.key];
 		if (!t) return;
 		e.preventDefault();
 		let r = (f + t + l.length) % l.length;
@@ -376,9 +431,9 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 			children: e.label
 		}, e.value))]
 	});
-}, K = ({ size: e = "sm", className: t, children: n, ref: r, ...i }) => {
+}, q = ({ size: e = "sm", className: t, children: n, ref: r, ...i }) => {
 	let a = s(null), o = h(a, r);
-	return H(a, "[aria-current]:not([aria-current=\"false\"])"), /* @__PURE__ */ d("nav", {
+	return U(a, "[aria-current]:not([aria-current=\"false\"])"), /* @__PURE__ */ d("nav", {
 		ref: o,
 		className: p("glass-nav", e === "md" && "glass-nav--lg", t),
 		...i,
@@ -387,7 +442,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 			className: "glass-indicator"
 		}), n]
 	});
-}, q = () => /* @__PURE__ */ u("svg", {
+}, J = () => /* @__PURE__ */ u("svg", {
 	viewBox: "0 0 20 20",
 	fill: "none",
 	"aria-hidden": "true",
@@ -397,7 +452,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		strokeWidth: "1.6",
 		strokeLinecap: "round"
 	})
-}), J = ({ open: e, onClose: t, title: n, description: a, footer: o, size: c = "md", dismissible: l = !0, className: f, children: m }) => {
+}), Y = ({ open: e, onClose: t, title: n, description: a, footer: o, size: c = "md", dismissible: l = !0, className: f, children: m }) => {
 	let h = s(null), g = i(), _ = n == null ? void 0 : `${g}-title`, v = a == null ? void 0 : `${g}-description`;
 	return r(() => {
 		let t = h.current;
@@ -417,7 +472,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		onClick: (e) => {
 			l && e.target === e.currentTarget && t();
 		},
-		children: /* @__PURE__ */ d(T, {
+		children: /* @__PURE__ */ d(E, {
 			intensity: "strong",
 			padding: "none",
 			className: "glass-dialog__panel",
@@ -435,13 +490,13 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 							className: "glass-dialog__description",
 							children: a
 						})]
-					}), l && /* @__PURE__ */ u(k, {
+					}), l && /* @__PURE__ */ u(A, {
 						variant: "ghost",
 						size: "sm",
 						icon: !0,
 						"aria-label": "Close",
 						onClick: t,
-						children: /* @__PURE__ */ u(q, {})
+						children: /* @__PURE__ */ u(J, {})
 					})]
 				}),
 				m != null && /* @__PURE__ */ u("div", {
@@ -455,7 +510,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 			]
 		})
 	});
-}, Y = 8, X = 8, ne = ({ trigger: t, children: n, placement: a = "bottom-start", padded: o = !1, onOpenChange: c, "aria-label": f, className: h }) => {
+}, X = 8, Z = 8, ie = ({ trigger: t, children: n, placement: a = "bottom-start", padded: o = !1, onOpenChange: c, "aria-label": f, className: h }) => {
 	let g = `glass-popover-${i().replace(/[^\w-]/g, "")}`, _ = s(null), v = s(null), y = s(c);
 	r(() => {
 		y.current = c;
@@ -472,14 +527,14 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 				left: "",
 				right: "",
 				translate: ""
-			}), s ? e.style.bottom = `${o - i.top + Y}px` : e.style.top = `${i.bottom + Y}px`, n === "start" ? e.style.left = `${i.left}px` : n === "end" ? e.style.right = `${a - i.right}px` : (e.style.left = `${i.left + i.width / 2}px`, e.style.translate = "-50% 0");
+			}), s ? e.style.bottom = `${o - i.top + X}px` : e.style.top = `${i.bottom + X}px`, n === "start" ? e.style.left = `${i.left}px` : n === "end" ? e.style.right = `${a - i.right}px` : (e.style.left = `${i.left + i.width / 2}px`, e.style.translate = "-50% 0");
 		}, i = () => {
 			r();
 			let { clientWidth: n, clientHeight: i } = document.documentElement, a = e.getBoundingClientRect(), o = v.current?.getBoundingClientRect();
-			o && (a.bottom > i - X || a.top < X) && (t === "top" ? i - o.bottom - Y - X : o.top - Y - X) >= a.height && (r(!0), a = e.getBoundingClientRect()), (a.left < X || a.right > n - X) && Object.assign(e.style, {
+			o && (a.bottom > i - Z || a.top < Z) && (t === "top" ? i - o.bottom - X - Z : o.top - X - Z) >= a.height && (r(!0), a = e.getBoundingClientRect()), (a.left < Z || a.right > n - Z) && Object.assign(e.style, {
 				right: "",
 				translate: "",
-				left: `${Math.max(X, Math.min(a.left, n - X - a.width))}px`
+				left: `${Math.max(Z, Math.min(a.left, n - Z - a.width))}px`
 			});
 		}, o = (e) => {
 			e.newState === "open" && r();
@@ -498,7 +553,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 	return /* @__PURE__ */ d(l, { children: [e(t, {
 		popoverTarget: g,
 		ref: m(x.ref, v)
-	}), /* @__PURE__ */ u(T, {
+	}), /* @__PURE__ */ u(E, {
 		ref: _,
 		id: g,
 		popover: "auto",
@@ -509,12 +564,12 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		className: p("glass-popover", o && "glass-popover--padded", h),
 		children: typeof n == "function" ? n(b) : n
 	})] });
-}, Z = "[role=\"menuitem\"]:not([disabled]):not([aria-disabled=\"true\"])", re = ({ className: e, onKeyDown: t, ...n }) => /* @__PURE__ */ u("div", {
+}, ae = "[role=\"menuitem\"]:not([disabled]):not([aria-disabled=\"true\"])", oe = ({ className: e, onKeyDown: t, ...n }) => /* @__PURE__ */ u("div", {
 	role: "menu",
 	className: p("glass-menu", e),
 	onKeyDown: (e) => {
 		t?.(e);
-		let n = [...e.currentTarget.querySelectorAll(Z)];
+		let n = [...e.currentTarget.querySelectorAll(ae)];
 		if (!n.length || ![
 			"ArrowDown",
 			"ArrowUp",
@@ -531,7 +586,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		}[e.key]]?.focus();
 	},
 	...n
-}), ie = ({ as: e, icon: t, hint: n, danger: r = !1, className: i, children: a, ...o }) => {
+}), se = ({ as: e, icon: t, hint: n, danger: r = !1, className: i, children: a, ...o }) => {
 	let s = e ?? "button";
 	return /* @__PURE__ */ d(s, {
 		role: "menuitem",
@@ -547,30 +602,30 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 			})
 		]
 	});
-}, ae = (e) => e.split(/\s+/).filter(Boolean).slice(0, 2).map((e) => e[0].toUpperCase()).join(""), oe = (e) => [...e].reduce((e, t) => (e * 31 + t.charCodeAt(0)) % 360, 7), se = ({ name: e, src: t, size: n = "md", className: r, style: i, ...a }) => /* @__PURE__ */ u("span", {
+}, ce = (e) => e.split(/\s+/).filter(Boolean).slice(0, 2).map((e) => e[0].toUpperCase()).join(""), le = (e) => [...e].reduce((e, t) => (e * 31 + t.charCodeAt(0)) % 360, 7), ue = ({ name: e, src: t, size: n = "md", className: r, style: i, ...a }) => /* @__PURE__ */ u("span", {
 	role: t ? void 0 : "img",
 	"aria-label": t ? void 0 : e,
 	className: p("glass-avatar", n !== "md" && `glass-avatar--${n}`, r),
 	style: {
-		"--avatar-hue": oe(e),
+		"--avatar-hue": le(e),
 		...i
 	},
 	...a,
 	children: t ? /* @__PURE__ */ u("img", {
 		src: t,
 		alt: e
-	}) : ae(e)
-}), ce = ({ tone: e = "neutral", dot: t = !1, className: n, children: r, ...i }) => /* @__PURE__ */ d("span", {
+	}) : ce(e)
+}), de = ({ tone: e = "neutral", dot: t = !1, className: n, children: r, ...i }) => /* @__PURE__ */ d("span", {
 	className: p("glass-badge", `glass-badge--${e}`, n),
 	...i,
 	children: [t && /* @__PURE__ */ u("span", {
 		"aria-hidden": "true",
 		className: "glass-badge__dot"
 	}), r]
-}), le = ({ className: e, ...t }) => /* @__PURE__ */ u("kbd", {
+}), fe = ({ className: e, ...t }) => /* @__PURE__ */ u("kbd", {
 	className: p("glass-kbd", e),
 	...t
-}), ue = ({ label: e, orientation: t = "horizontal", className: n }) => t === "vertical" ? /* @__PURE__ */ u("div", {
+}), pe = ({ label: e, orientation: t = "horizontal", className: n }) => t === "vertical" ? /* @__PURE__ */ u("div", {
 	role: "separator",
 	"aria-orientation": "vertical",
 	className: p("glass-divider glass-divider--vertical", n)
@@ -578,11 +633,11 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 	role: "separator",
 	className: p("glass-divider glass-divider--labelled", n),
 	children: e
-}), de = {
+}), me = {
 	success: "M5 10.5l3.2 3.2L15 7",
 	error: "M6.5 6.5l7 7M13.5 6.5l-7 7",
 	info: "M10 6v.5M10 9.5V14"
-}, fe = ({ open: e, onClose: t, duration: n = 4500, tone: i = "success", action: a, className: o, children: s }) => {
+}, Q = ({ open: e, onClose: t, duration: n = 4500, tone: i = "success", action: a, className: o, children: s }) => {
 	r(() => {
 		if (!e || !n || !t) return;
 		let r = setTimeout(t, n);
@@ -607,7 +662,7 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 					viewBox: "0 0 20 20",
 					fill: "none",
 					children: /* @__PURE__ */ u("path", {
-						d: de[i],
+						d: me[i],
 						stroke: "currentColor",
 						strokeWidth: "1.8",
 						strokeLinecap: "round",
@@ -626,37 +681,73 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 		]
 	});
 	return typeof document > "u" ? c : f(c, document.body);
-}, Q = (e, t, n) => ({
+}, he = (e, t) => `${Math.round(e / t * 100)}%`, ge = ({ value: e, max: t = 100, label: n, showValue: r = !0, format: a = he, size: o = "md", className: s, wrapperClassName: c, style: l, ...f }) => {
+	let m = i(), h = e !== void 0, g = Number.isFinite(t) && t > 0 ? t : 100, _ = h ? Math.min(g, Math.max(0, e)) : 0, v = /* @__PURE__ */ u("div", {
+		role: "progressbar",
+		"aria-valuemin": 0,
+		"aria-valuemax": g,
+		"aria-valuenow": h ? _ : void 0,
+		"aria-valuetext": h ? a(_, g) : void 0,
+		"aria-labelledby": n == null ? void 0 : m,
+		className: p("glass-progress", o !== "md" && `glass-progress--${o}`, !h && "glass-progress--indeterminate", s),
+		style: {
+			"--value": _ / g,
+			...l
+		},
+		...f,
+		children: /* @__PURE__ */ u("div", { className: "glass-progress__bar" })
+	});
+	return n == null ? v : /* @__PURE__ */ d("div", {
+		className: p("glass-progress-field", c),
+		children: [/* @__PURE__ */ d("div", {
+			className: "glass-progress-field__head",
+			children: [/* @__PURE__ */ u("span", {
+				id: m,
+				children: n
+			}), r && h && /* @__PURE__ */ u("span", {
+				className: "glass-progress-field__value",
+				children: a(_, g)
+			})]
+		}), v]
+	});
+}, _e = ({ summary: e, className: t, children: n, ...r }) => /* @__PURE__ */ d("details", {
+	className: p("glass-disclosure", t),
+	...r,
+	children: [/* @__PURE__ */ u("summary", { children: e }), /* @__PURE__ */ u("div", {
+		className: "glass-disclosure__body",
+		children: n
+	})]
+}), $ = (e, t, n) => ({
 	...e !== void 0 && { "--glass-gap": g(e) },
 	...Object.fromEntries(Object.entries(n ?? {}).filter(([, e]) => e !== void 0)),
 	...t
-}), pe = ({ as: e, width: t = "default", className: n, ...r }) => /* @__PURE__ */ u(e ?? "div", {
+}), ve = ({ as: e, width: t = "default", className: n, ...r }) => /* @__PURE__ */ u(e ?? "div", {
 	className: p("glass-container", t !== "default" && `glass-container--${t}`, n),
 	...r
-}), $ = ({ as: e, gap: t, className: n, style: r, ...i }) => /* @__PURE__ */ u(e ?? "div", {
+}), ye = ({ as: e, gap: t, className: n, style: r, ...i }) => /* @__PURE__ */ u(e ?? "div", {
 	className: p("glass-stack", n),
-	style: Q(t, r),
+	style: $(t, r),
 	...i
-}), me = {
+}), be = {
 	start: void 0,
 	center: "center",
 	end: "flex-end",
 	between: "space-between"
-}, he = ({ as: e, gap: t, justify: n = "start", className: r, style: i, ...a }) => /* @__PURE__ */ u(e ?? "div", {
+}, xe = ({ as: e, gap: t, justify: n = "start", className: r, style: i, ...a }) => /* @__PURE__ */ u(e ?? "div", {
 	className: p("glass-cluster", r),
-	style: Q(t, {
-		justifyContent: me[n],
+	style: $(t, {
+		justifyContent: be[n],
 		...i
 	}),
 	...a
-}), ge = ({ as: e, gap: t, min: n, className: r, style: i, ...a }) => /* @__PURE__ */ u(e ?? "div", {
+}), Se = ({ as: e, gap: t, min: n, className: r, style: i, ...a }) => /* @__PURE__ */ u(e ?? "div", {
 	className: p("glass-grid", r),
-	style: Q(t, i, { "--glass-min": n }),
+	style: $(t, i, { "--glass-min": n }),
 	...a
-}), _e = ({ as: e, gap: t, side: n, sideAt: r = "start", className: i, style: a, ...o }) => /* @__PURE__ */ u(e ?? "div", {
+}), Ce = ({ as: e, gap: t, side: n, sideAt: r = "start", className: i, style: a, ...o }) => /* @__PURE__ */ u(e ?? "div", {
 	className: p("glass-split", r === "end" && "glass-split--end", i),
-	style: Q(t, a, { "--glass-side": n }),
+	style: $(t, a, { "--glass-side": n }),
 	...o
 });
 //#endregion
-export { _ as GLASS_DEFAULTS, E as GLASS_PALETTES, S as GLASS_REST, D as GLASS_TEXTURES, se as GlassAvatar, O as GlassBackdrop, ce as GlassBadge, k as GlassButton, R as GlassCheckbox, he as GlassCluster, pe as GlassContainer, J as GlassDialog, ue as GlassDivider, N as GlassField, ge as GlassGrid, te as GlassInput, le as GlassKbd, re as GlassMenu, ie as GlassMenuItem, K as GlassNav, T as GlassPanel, ne as GlassPopover, x as GlassProvider, z as GlassRadio, G as GlassSegmented, I as GlassSelect, V as GlassSlider, _e as GlassSplit, $ as GlassStack, B as GlassSwitch, F as GlassTextarea, fe as GlassToast, p as cx, b as glassVars, ee as useGlass, j as useGlassField, H as useGlassIndicator, C as useGlassPointer, w as useGlassReveal };
+export { _ as GLASS_DEFAULTS, te as GLASS_MOTIONS, ee as GLASS_PALETTES, C as GLASS_REST, D as GLASS_SHAPES, ne as GLASS_TEXTURES, ue as GlassAvatar, k as GlassBackdrop, de as GlassBadge, A as GlassButton, z as GlassCheckbox, xe as GlassCluster, ve as GlassContainer, Y as GlassDialog, _e as GlassDisclosure, pe as GlassDivider, re as GlassField, Se as GlassGrid, F as GlassInput, fe as GlassKbd, oe as GlassMenu, se as GlassMenuItem, q as GlassNav, E as GlassPanel, ie as GlassPopover, ge as GlassProgress, x as GlassProvider, B as GlassRadio, K as GlassSegmented, L as GlassSelect, H as GlassSlider, Ce as GlassSplit, ye as GlassStack, V as GlassSwitch, I as GlassTextarea, Q as GlassToast, p as cx, b as glassVars, S as useGlass, M as useGlassField, U as useGlassIndicator, w as useGlassPointer, T as useGlassReveal };

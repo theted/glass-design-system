@@ -44,11 +44,11 @@ const PRINCIPLES = [
   },
   {
     title: 'Cool glass, warm light',
-    body: 'The glass and every neutral share one cool hue. The light is the only warm colour: rims, focus, the primary action, anything switched on. Nothing else is amber.',
+    body: 'The glass and every neutral share one cool hue. The light is the only warm colour: rims, focus, the primary action, anything switched on. Nothing else is warm.',
   },
   {
-    title: 'Six knobs',
-    body: 'Blur, opacity, sheen, two hues and roundness, as CSS custom properties. Set them on :root, on a sidebar, or from React. Change one and every pane follows.',
+    title: 'Seven knobs',
+    body: 'Blur, opacity, glint, sheen, two hues and roundness, as CSS custom properties. Set them on :root, on a sidebar, or from React. Change one and every pane follows.',
   },
 ];
 
@@ -120,6 +120,7 @@ const Knobs = () => {
         <GlassStack gap={6}>
           <GlassSlider label="Blur" min={0} max={80} value={theme.blur} onChange={(blur) => setTheme({ blur })} format={(v) => `${v}px`} />
           <GlassSlider label="Opacity" min={0} max={1} step={0.01} value={theme.opacity} onChange={(opacity) => setTheme({ opacity })} format={(v) => v.toFixed(2)} />
+          <GlassSlider label="Rim glint" min={0} max={1} step={0.01} value={theme.glint} onChange={(glint) => setTheme({ glint })} format={(v) => v.toFixed(2)} />
           <GlassSlider label="Glass hue" className="hue-track" min={0} max={359} value={theme.hue} onChange={(hue) => setTheme({ hue })} format={(v) => `${v}°`} />
           <GlassSlider label="Light hue" className="hue-track" min={0} max={359} value={theme.lightHue} onChange={(lightHue) => setTheme({ lightHue })} format={(v) => `${v}°`} />
           <GlassSlider label="Roundness" min={0} max={2} step={0.05} value={theme.roundness} onChange={(roundness) => setTheme({ roundness })} format={(v) => v.toFixed(2)} />
@@ -134,9 +135,10 @@ const Knobs = () => {
       <CodeBlock title="CSS" collapsible={false}>{`:root {
   --glass-blur: ${theme.blur}px;
   --glass-opacity: ${theme.opacity};
+  --glass-glint: ${theme.glint};
   --glass-sheen: ${theme.sheen};
-  --glass-hue: ${theme.hue};${theme.hue === THEME_DEFAULTS.hue ? '   /* cobalt */' : ''}
-  --light-hue: ${theme.lightHue};${theme.lightHue === THEME_DEFAULTS.lightHue ? '    /* amber */' : ''}
+  --glass-hue: ${theme.hue};${theme.hue === THEME_DEFAULTS.hue ? '   /* petrol */' : ''}
+  --light-hue: ${theme.lightHue};${theme.lightHue === THEME_DEFAULTS.lightHue ? '    /* apricot */' : ''}
   --glass-roundness: ${theme.roundness};
 }`}</CodeBlock>
     </div>
@@ -148,12 +150,12 @@ const Home = () => (
     <section className="hero">
       <div className="hero__copy">
         <GlassBadge tone="light" style={{ alignSelf: 'flex-start' }}>
-          Version 1.0
+          Version 1.1
         </GlassBadge>
         <h1 className="glass-display hero__title">Cool glass, warm light.</h1>
         <p className="glass-lede">
-          A design system for React where every surface is one frosted material, lit from the upper right. Six CSS
-          variables tune all of it.
+          A design system for React where every surface is one frosted material over deep, slowly moving colour. Seven
+          CSS variables tune all of it.
         </p>
         <GlassCluster gap={3}>
           <GlassButton as={Link} to="/start" variant="primary" size="lg">
@@ -168,7 +170,7 @@ const Home = () => (
       <HeroScene />
     </section>
 
-    <Section title="The idea" lede="Glass is only interesting when there’s light behind it and one material in front of it.">
+    <Section title="The idea" lede="Glass is only interesting when there’s colour behind it and one material in front of it.">
       <GlassGrid min="16rem" gap={8}>
         {PRINCIPLES.map((p) => (
           <GlassStack key={p.title} gap={3} className="principle">
@@ -182,7 +184,7 @@ const Home = () => (
     <Section
       id="knobs"
       title="Turn the knobs"
-      lede="These four sliders drive this whole site. The same values are the CSS on the right."
+      lede="These five sliders drive this whole site. The same values are the CSS on the right."
     >
       <Knobs />
     </Section>
@@ -192,7 +194,7 @@ const Home = () => (
       lede="Every example is a single file you can copy. These two are live."
       aside={
         <GlassButton as={Link} to="/examples">
-          All twelve examples <ArrowRightIcon />
+          All twenty-three examples <ArrowRightIcon />
         </GlassButton>
       }
     >

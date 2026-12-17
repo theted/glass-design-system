@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Glass 1.0: a frosted-glass design system for React 19+. Ships an ES module, a stylesheet, a Tailwind v4 bridge and a 0.x compatibility sheet. Every surface is one material, drawn by one class (`.glass`), tuned by five CSS custom properties: `--glass-blur`, `--glass-opacity`, `--glass-sheen`, `--glass-hue`, `--light-hue`.
+Glass 1.0: a frosted-glass design system for React 19+. Ships an ES module, a stylesheet, a Tailwind v4 bridge and a 0.x compatibility sheet. Every surface is one material, drawn by one class (`.glass`), tuned by seven CSS custom properties: `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue`, `--glass-roundness`. The house look (1.1) is petrol glass (hue 218) under apricot light (hue 52), set in Funnel Display and Funnel Sans, on the `tide` backdrop.
 
 Dependents: the portfolio (theted/sundbergsolutions) and Snippets (theted/snippets). Both install from GitHub and pin a commit in their lockfile.
 
@@ -32,15 +32,17 @@ src/
 │   ├── fonts.css             ← @layer theme: @font-face for the self-hosted woff2 in fonts/ (latin + latin-ext,
 │   │                            from @fontsource-variable; `?no-inline` keeps the lib build from base64-ing them)
 │   ├── base.css              ← @layer base: box-sizing, body, element resets, ::selection
-│   ├── material.css          ← .glass (+ --subtle/--strong/--pad-*/--radius-*/--glow/--prism/--tilt/--reveal),
+│   ├── material.css          ← .glass (+ --subtle/--strong/--pad-*/--radius-*/--glow/--prism/--refract/--tilt/--reveal),
 │   │                            @property --glass-x/-y/-hover/-angle
 │   ├── type.css              ← .glass-display, -h1…-h4, -lede, -body, -small, -caption, -label, -code, -link, -prose
-│   ├── layout.css            ← .glass-scope, -container, -section, -stack, -cluster, -grid, -split, -measure, -sr-only
+│   ├── layout.css            ← .glass-scope, -container, -section, -stack, -cluster, -grid, -split, -measure, -scroll, -sr-only
 │   ├── controls.css          ← button, spinner, field, input/textarea/select, checkbox/radio, switch, slider,
 │   │                            segmented, .glass-indicator
-│   ├── display.css           ← badge, avatar, kbd, divider, nav, toast
+│   ├── display.css           ← badge, avatar, kbd, divider, nav, toast, progress, disclosure
 │   ├── overlay.css           ← dialog, popover, menu
-│   ├── backdrop.css          ← .glass-backdrop: palettes × motion × texture, .glass-stage
+│   ├── backdrop.css          ← .glass-backdrop: palettes in three families (fields, mesh, lit) × motion kinds ×
+│   │                            shapes (.glass-backdrop__shape: orbs, halos, beams, shards) × grain/pattern,
+│   │                            .glass-stage
 │   ├── tailwind.css          ← @theme inline reference bridge (copied to dist/, not bundled)
 │   └── compat.css            ← 0.x token aliases + text-bevel (copied to dist/, not bundled)
 ├── components/               ← One file per component (layout.tsx holds the five layout primitives)
@@ -59,14 +61,15 @@ src/
 - **CSS first.** Every component is a class in `src/styles/`; React components only compose class names, wire ARIA and add behaviour. If something can be CSS (focus, hover, states via `aria-*`/`data-*`), it is CSS.
 - **Layers.** Tokens in `@layer theme`, resets in `@layer base`, components in `@layer components`. tokens.css declares `@layer theme, base, components, utilities;` first. Never write unlayered rules in the library.
 - **Colour:** OKLCH, derived from `--glass-hue` (cool) and `--light-hue` (warm). Use tokens; when a component needs a one-off alpha, write `oklch(… var(--glass-hue) / a)`. Colour tokens live on `:root, .glass-scope`; a token that depends on a hue must go there too.
-- **Cool glass, warm light:** only things that catch the light are warm: rims, focus rings, the primary button, switched-on controls, the slider fill. Never amber as decoration.
+- **Cool glass, warm light:** only things that catch the light are warm: rim glints, focus rings, the primary button, switched-on controls, the slider and progress fill. Never the light's colour as decoration.
+- **Light is optional:** nothing may need a light source. Backdrops are deep, smooth colour; only the three lit palettes (dusk, dawn, lagoon) have a sun. Fields palettes screen their colour onto the dark; mesh palettes (`--_blend: normal`) paint it over each other with no dark between. The rim glint scales to nothing with `--glass-glint`; `--glass-sheen` sets the whole hover response (the sheen and the rim's lift), so at 0 hovering changes nothing. Backdrop fields are huge and soft (one bell-curve falloff), and their motion is large and slow.
 - **The material:** `.glass` draws the rim (`::before`, on the 1px edge, z-index 1) and the sheen (`::after`, z-index −1 in the isolated pane). Consumers can't use `::before`/`::after` on a `.glass` element. Pointer state is written by `useGlassPointer` straight to the element; `--glass-hover` comes from CSS `:hover`. Never React state on pointer move.
 - **Intensity tiers:** `subtle` (regions, rows), `medium` (cards; default), `strong` (dialogs, popovers, focused forms). Never a thinner pane on a thicker one.
 - **Fixed inside glass:** `backdrop-filter` makes a containing block, so `position: fixed` inside a pane is pinned to the pane. Toasts portal to `document.body`; dialogs and popovers use the top layer.
 - **Polymorphic components** (`GlassPanel`, `GlassButton`, `GlassMenuItem`, layout) take `as` and use `PolymorphicProps<E, Own>` so the rendered element's props stay typed. `ref` is a plain prop (React 19).
 - **Events:** native controls (input, textarea, select, checkbox, radio) keep native `onChange`; custom controls (switch, slider, segmented) call `onChange(value)`.
 - **Spacing:** only `--space-1 2 3 4 6 8 12 16 24 32`, plus fluid `--space-gutter/section/panel/grid`. Layout components accept only `SpaceStep`. Big gaps hold small ones.
-- **Radius:** `--radius-chip/field/card/panel/sheet/round`; nested corners concentric (inner = outer − padding).
+- **Radius:** `--radius-chip/field/card/panel/sheet/round`, plus `--radius-control` for buttons, tabs and segmented controls (rounded rectangles, not pills); nested corners concentric (inner = outer − padding).
 - **Controls share heights:** `--control-xs/sm/md/lg` for buttons, inputs, selects, segmented.
 - **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass`; durations `--dur-1…4`. Motion answers a user action; `reveal` and backdrop motion are opt-in/ambient. Respect `prefers-reduced-motion`.
 - **Gradient sizes:** Chrome drops a `radial-gradient` whose size mixes lengths and percentages. Use one unit.
@@ -78,7 +81,7 @@ src/
 - Every demo and example is a real file whose source is shown with `?raw` (see `site/registry.ts`). Demos import only from `'glass-design-system'` and `../icons` (or `../demos/icons`), use only library classes plus inline styles, and export a default component. Keep them copy-pasteable.
 - Add a component page by adding an entry to a file in `docs/` (slug, intro, demos, props, css, guidelines). Pages and the index are generated from `DOCS`.
 - Site CSS lives in `showcase.css` and uses only tokens. `showcase.css` imports `../styles/index.css` like a consumer would; `build:showcase` checks the bundle for library selectors.
-- Browser checks: headless Chromium (`/opt/pw-browsers/chromium`) via Playwright renders the site; full-page screenshots break the fixed backdrop, so scroll and stitch instead.
+- Browser checks: headless Chromium via Playwright renders the site (the repo has no Playwright of its own; borrow one from a sibling project and point it at a Chromium in `~/.cache/ms-playwright`); full-page screenshots break the fixed backdrop, so scroll and stitch instead.
 
 ## Guidelines for changes
 

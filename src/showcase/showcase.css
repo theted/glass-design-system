@@ -111,6 +111,12 @@ html {
   gap: var(--space-4);
 }
 
+.theme-controls__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
 
 /* A slider whose whole track is the hue wheel. */
 .hue-track::-webkit-slider-runnable-track {
@@ -404,6 +410,20 @@ html {
   box-shadow: inset 0 0 0 1px var(--color-line), var(--elevation-2);
 }
 
+
+/* ── Backdrop tiles ─────────────────────────────────────────────────────── */
+
+.backdrop-tile {
+  display: grid;
+  place-items: center;
+  min-height: 17rem;
+  border-radius: var(--radius-sheet);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.backdrop-tile__pane {
+  width: min(80%, 15rem);
+}
 
 /* ── Props and guidelines ───────────────────────────────────────────────── */
 

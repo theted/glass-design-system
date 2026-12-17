@@ -4,11 +4,13 @@ export interface GlassConfig {
     blur: number;
     /** Tint density, 0 (clear) → 1 (smoked). Default 0.66. */
     opacity: number;
-    /** Brightness of the light under the pointer, 0 → 1. Default 0.22. */
+    /** How much the rim catches the light, 0 (an even, unlit edge) → 1. Default 0.6. */
+    glint: number;
+    /** How much a pane lights up under the pointer: the sheen, and how far the rim brightens. 0 (hovering changes nothing) → 0.5. Default 0.12. */
     sheen: number;
-    /** Hue of the glass, the ground and every neutral (OKLCH degrees). Default 262, cobalt. */
+    /** Hue of the glass, the ground and every neutral (OKLCH degrees). Default 218, petrol. */
     hue: number;
-    /** Hue of the light: rims, focus, the primary action. Default 76, amber. */
+    /** Hue of the light: glints, focus, the primary action. Default 52, apricot. */
     lightHue: number;
     /** Scales every corner radius except the pill's: 0 square → 2 twice as round. Default 1. */
     roundness: number;

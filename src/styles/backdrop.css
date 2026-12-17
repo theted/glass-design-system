@@ -1,38 +1,42 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Backdrop — the light the glass refracts.
+   Backdrop — the colour the glass refracts.
 
    Glass is only as good as what's behind it: on a flat colour, backdrop
-   blur has nothing to blur. A backdrop is a ground gradient plus six soft
-   orbs of colour, laid out the same way in every palette: one big cool field
-   top left, a low sun top right (the corner every rim catches light from), a
-   bridge colour between them, an accent low on the left, a wash along the
-   bottom.
+   blur has nothing to blur. A backdrop is a deep ground gradient plus six
+   very large, very soft fields of colour that melt into each other. Only
+   three palettes have a light source: dusk, dawn and lagoon.
 
-     <div class="glass-backdrop glass-backdrop--kiln glass-backdrop--fixed">
+     <div class="glass-backdrop glass-backdrop--nebula glass-backdrop--fixed">
        <span class="glass-backdrop__orb"></span> × 6
      </div>
 
-   <GlassBackdrop> renders that for you. Palettes only set colours; motion
-   and texture are separate modifiers. Orbs are sized in container units, so
-   a backdrop fills whatever box it's in: the viewport when fixed, or any
-   position: relative; isolation: isolate parent (.glass-stage) otherwise.
-   All motion is transform and opacity; softness comes from gradient
-   falloff, never filter: blur.
+   <GlassBackdrop> renders that for you. Three kinds of modifier combine:
+
+     palette   --abyss, --ink, --dusk …  colours, and where the fields sit
+     shape     --shape-orbs …            things with edges, floating on top
+     motion    --swirl, --breathe …      how the fields move (drift by default)
+     texture   --grain, --dots …         grain, plus one pattern on top
+
+   Fields are sized in container units, so a backdrop fills whatever box
+   it's in: the viewport when fixed, or any position: relative;
+   isolation: isolate parent (.glass-stage) otherwise. All motion is
+   transform and opacity; softness comes from gradient falloff, never
+   filter: blur.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @layer components {
 
   .glass-backdrop {
-    /* Palette: kiln, the house look. Cobalt field, violet bridge, a cool
-       teal accent, and the warm sun. */
-    --_ground: oklch(0.15 0.035 var(--glass-hue));
-    --_deep: oklch(0.08 0.03 calc(var(--glass-hue) + 2));
-    --_field: oklch(0.46 0.2 calc(var(--glass-hue) + 2));
-    --_bridge: oklch(0.46 0.19 calc(var(--glass-hue) + 33));
-    --_accent: oklch(0.6 0.11 calc(var(--glass-hue) - 67));
-    --_wash: oklch(0.36 0.17 var(--glass-hue));
-    --_sun-hue: var(--light-hue);
-    --_sun: 1;
+    /* Palette: tide, the house look. Petrol and deep-sea blue with a
+       sea-green undertone, all following --glass-hue. */
+    --_ground: oklch(0.125 0.03 var(--glass-hue));
+    --_deep: oklch(0.055 0.02 calc(var(--glass-hue) + 10));
+    --_c1: oklch(0.33 0.085 calc(var(--glass-hue) - 16));
+    --_c2: oklch(0.31 0.12 calc(var(--glass-hue) + 34));
+    --_c3: oklch(0.39 0.08 calc(var(--glass-hue) - 46));
+    --_c4: oklch(0.23 0.075 calc(var(--glass-hue) + 10));
+    --_c5: oklch(0.25 0.08 calc(var(--glass-hue) - 4));
+    --_c6: oklch(0.36 0.085 calc(var(--glass-hue) + 64));
     --_speed: var(--backdrop-speed, 8s);
 
     position: absolute;
@@ -41,9 +45,7 @@
     overflow: hidden;
     pointer-events: none;
     container-type: size;
-    background:
-      radial-gradient(ellipse 120% 70% at 50% 110%, color-mix(in oklch, var(--_deep) 90%, transparent), transparent 70%),
-      linear-gradient(180deg, var(--_ground), var(--_deep));
+    background: linear-gradient(var(--_tilt, 175deg) in oklab, var(--_ground), var(--_deep));
     animation: glass-fade-in 1.6s ease-out both;
   }
 
@@ -58,11 +60,13 @@
     overflow: hidden;
   }
 
-  /* Every orb shares one falloff, a bell curve ((1 − t²)³ from the centre
+  /* Every field shares one falloff, a bell curve ((1 − t²)³ from the centre
      to the edge of its box): flat at the heart and flat where it meets
-     transparent, so no orb shows a rim or a hot spot and neighbours melt
-     into each other. Each orb sets its centre (--_x, --_y), size (--_s, or
-     --_w × --_h), colour (--_c) and peak strength (--_a). */
+     transparent, so no field shows a rim or a hot spot and neighbours melt
+     into each other. Each one has a centre (--_x, --_y), a size (--_s, or
+     --_w × --_h), a colour (--_c) and a peak strength (--_a). Fields are
+     screened onto the dark, so they glow out of it; mesh palettes paint
+     them over each other instead (--_blend: normal). */
   .glass-backdrop__orb {
     --_w: var(--_s);
     --_h: var(--_s);
@@ -72,9 +76,9 @@
     width: var(--_w);
     height: var(--_h);
     opacity: var(--backdrop-strength, 1);
-    mix-blend-mode: screen;
+    mix-blend-mode: var(--_blend, screen);
     will-change: transform;
-    animation: var(--_move) calc(var(--_speed) * var(--_beats)) ease-in-out infinite alternate;
+    animation: var(--_drift) calc(var(--_speed) * var(--_beats)) ease-in-out infinite alternate;
     background: radial-gradient(
       closest-side,
       color-mix(in oklch, var(--_c) calc(var(--_a) * 100%), transparent) 0%,
@@ -91,265 +95,793 @@
     );
   }
 
-  /* 1 · the cool field, top left */
+  /* The default layout: one big field top left, a second across the right,
+     a third low on the left, a deep pool in the middle, a wash along the
+     bottom and a last colour high on the right. Palettes recolour these
+     (--_c1 … --_c6, strengths --_a1 … --_a6) and may move them. */
   .glass-backdrop__orb:nth-child(1) {
-    --_s: max(160cqw, 130cqh);
-    --_x: 12cqw;
-    --_y: 6cqh;
-    --_c: var(--_field);
-    --_a: 0.95;
-    --_move: glass-orb-1;
-    --_beats: 6;
-  }
-
-  /* 2 · the sun, top right. Laid on normally: screen would bleach it.
-     Amber over blue turns grey, so the amber stays close to the core and
-     the long halo turns through rose into violet before it meets the cool
-     field. */
-  .glass-backdrop__orb:nth-child(2) {
-    --_s: max(110cqw, 90cqh);
-    --_x: 86cqw;
-    --_y: 4cqh;
-    --_move: glass-orb-sun;
-    --_beats: 8;
-    mix-blend-mode: normal;
-    opacity: calc(var(--_sun) * var(--backdrop-strength, 1));
-    background: radial-gradient(
-      closest-side,
-      oklch(0.93 0.12 calc(var(--_sun-hue) + 10) / 0.72) 0%,
-      oklch(0.88 0.15 calc(var(--_sun-hue) + 4) / 0.62) 6%,
-      oklch(0.8 0.18 calc(var(--_sun-hue) - 14) / 0.46) 13%,
-      oklch(0.71 0.2 calc(var(--_sun-hue) - 38) / 0.3) 22%,
-      oklch(0.63 0.2 calc(var(--_sun-hue) - 62) / 0.17) 33%,
-      oklch(0.56 0.2 calc(var(--_sun-hue) - 84) / 0.09) 46%,
-      oklch(0.5 0.19 calc(var(--_sun-hue) - 102) / 0.04) 61%,
-      oklch(0.46 0.18 calc(var(--_sun-hue) - 114) / 0.012) 78%,
-      transparent 100%
-    );
-  }
-
-  /* 3 · the accent, low left */
-  .glass-backdrop__orb:nth-child(3) {
-    --_s: max(110cqw, 90cqh);
-    --_x: 14cqw;
-    --_y: 94cqh;
-    --_c: var(--_accent);
-    --_a: 0.55;
-    --_move: glass-orb-3;
+    --_c: var(--_c1);
+    --_a: var(--_a1, 0.95);
+    --_s: max(170cqw, 140cqh);
+    --_x: 8cqw;
+    --_y: 0cqh;
+    --_drift: glass-drift-1;
     --_beats: 7;
   }
 
-  /* 4 · the bridge, right */
-  .glass-backdrop__orb:nth-child(4) {
-    --_s: max(110cqw, 90cqh);
-    --_x: 92cqw;
-    --_y: 54cqh;
-    --_c: var(--_bridge);
-    --_a: 0.8;
-    --_move: glass-orb-4;
+  .glass-backdrop__orb:nth-child(2) {
+    --_c: var(--_c2);
+    --_a: var(--_a2, 0.8);
+    --_s: max(130cqw, 110cqh);
+    --_x: 96cqw;
+    --_y: 42cqh;
+    --_drift: glass-drift-2;
     --_beats: 9;
   }
 
-  /* 5 · the wash along the bottom */
+  .glass-backdrop__orb:nth-child(3) {
+    --_c: var(--_c3);
+    --_a: var(--_a3, 0.6);
+    --_s: max(120cqw, 100cqh);
+    --_x: 12cqw;
+    --_y: 100cqh;
+    --_drift: glass-drift-3;
+    --_beats: 8;
+  }
+
+  .glass-backdrop__orb:nth-child(4) {
+    --_c: var(--_c4);
+    --_a: var(--_a4, 0.6);
+    --_s: max(110cqw, 90cqh);
+    --_x: 60cqw;
+    --_y: 62cqh;
+    --_drift: glass-drift-4;
+    --_beats: 11;
+  }
+
   .glass-backdrop__orb:nth-child(5) {
-    --_w: 200cqw;
-    --_h: max(80cqw, 70cqh);
+    --_c: var(--_c5);
+    --_a: var(--_a5, 0.9);
+    --_w: 220cqw;
+    --_h: max(90cqw, 80cqh);
     --_x: 50cqw;
-    --_y: 108cqh;
-    --_c: var(--_wash);
-    --_a: 0.9;
-    --_move: glass-orb-5;
+    --_y: 118cqh;
+    --_drift: glass-drift-5;
     --_beats: 10;
   }
 
-  /* 6 · the sun's hot core, screened on so it glows instead of greying.
-     A glow, not a bell: 1/(1 + 16t²) tapered to nothing at the edge, so it
-     peaks gently under the sun and fades out over a long tail. */
   .glass-backdrop__orb:nth-child(6) {
-    --_s: max(56cqw, 46cqh);
-    --_x: 85cqw;
-    --_y: 5cqh;
-    --_c: oklch(0.92 0.12 calc(var(--_sun-hue) + 8));
-    --_move: glass-orb-core;
-    --_beats: 8;
-    opacity: calc(var(--_sun) * var(--backdrop-strength, 1));
+    --_c: var(--_c6);
+    --_a: var(--_a6, 0.5);
+    --_s: max(90cqw, 80cqh);
+    --_x: 82cqw;
+    --_y: 4cqh;
+    --_drift: glass-drift-6;
+    --_beats: 12;
+  }
+
+  /* ── Palettes ───────────────────────────────────────────────────────────
+     All of them deep: dark grounds, colours that never get bright enough
+     to glare through a pane. Three families:
+
+       fields  colour glowing out of the dark: tide (above), kiln, glacier,
+               noir, abyss, graphite, nebula, orchid, ember, forest,
+               aurora, fjord
+       mesh    colour everywhere, each field blending into the next with
+               no dark between: ink, velvet, jade, opal, bloom, reef
+       lit     fields under a low sun in the top right: dusk, dawn, lagoon */
+
+  /* The first house look: deep cobalt into violet with a teal undertone.
+     Follows --glass-hue, and is at its best around 262. */
+  .glass-backdrop--kiln {
+    --_ground: oklch(0.14 0.045 var(--glass-hue));
+    --_deep: oklch(0.065 0.03 calc(var(--glass-hue) + 4));
+    --_c1: oklch(0.37 0.17 calc(var(--glass-hue) + 2));
+    --_c2: oklch(0.37 0.17 calc(var(--glass-hue) + 36));
+    --_c3: oklch(0.46 0.1 calc(var(--glass-hue) - 62));
+    --_c4: oklch(0.3 0.15 calc(var(--glass-hue) + 14));
+    --_c5: oklch(0.3 0.14 var(--glass-hue));
+    --_c6: oklch(0.4 0.13 calc(var(--glass-hue) + 52));
+    --_a6: 0.5;
+  }
+
+  /* Meltwater: pale, cold blues, the brightest of the fields. */
+  .glass-backdrop--glacier {
+    --_ground: oklch(0.15 0.022 228);
+    --_deep: oklch(0.07 0.018 240);
+    --_c1: oklch(0.56 0.07 216);
+    --_c2: oklch(0.46 0.06 244);
+    --_c3: oklch(0.62 0.06 196);
+    --_c4: oklch(0.3 0.045 232);
+    --_c5: oklch(0.27 0.045 226);
+    --_c6: oklch(0.72 0.03 212);
+    --_a1: 0.7;
+    --_a3: 0.45;
+    --_a6: 0.3;
+  }
+
+  /* No colour at all: black, and a little smoke. */
+  .glass-backdrop--noir {
+    --_ground: oklch(0.11 0 0);
+    --_deep: oklch(0.04 0 0);
+    --_c1: oklch(0.34 0 0);
+    --_c2: oklch(0.26 0 0);
+    --_c3: oklch(0.3 0 0);
+    --_c4: oklch(0.16 0 0);
+    --_c5: oklch(0.2 0 0);
+    --_c6: oklch(0.4 0 0);
+    --_a1: 0.7;
+    --_a6: 0.35;
+  }
+
+  /* Almost nothing: a dim cool field for apps where content leads.
+     Follows --glass-hue. */
+  .glass-backdrop--abyss {
+    --_ground: oklch(0.12 0.025 var(--glass-hue));
+    --_deep: oklch(0.06 0.015 var(--glass-hue));
+    --_c1: oklch(0.3 0.1 calc(var(--glass-hue) - 8));
+    --_c2: oklch(0.26 0.08 calc(var(--glass-hue) + 16));
+    --_c3: oklch(0.3 0.06 calc(var(--glass-hue) - 40));
+    --_c4: oklch(0.2 0.06 calc(var(--glass-hue) + 6));
+    --_c5: oklch(0.22 0.08 var(--glass-hue));
+    --_c6: oklch(0.24 0.06 calc(var(--glass-hue) + 30));
+    --_a4: 0.4;
+    --_a6: 0.4;
+  }
+
+  /* Charcoal with the faintest tint of --glass-hue: for monochrome apps
+     and photography. */
+  .glass-backdrop--graphite {
+    --_ground: oklch(0.16 0.008 var(--glass-hue));
+    --_deep: oklch(0.07 0.004 var(--glass-hue));
+    --_c1: oklch(0.36 0.018 var(--glass-hue));
+    --_c2: oklch(0.3 0.024 calc(var(--glass-hue) + 24));
+    --_c3: oklch(0.32 0.014 calc(var(--glass-hue) - 30));
+    --_c4: oklch(0.22 0.012 var(--glass-hue));
+    --_c5: oklch(0.2 0.012 var(--glass-hue));
+    --_c6: oklch(0.42 0.016 calc(var(--glass-hue) - 10));
+    --_a6: 0.4;
+  }
+
+  /* Deep space: magenta and cyan clouds adrift in indigo. */
+  .glass-backdrop--nebula {
+    --_ground: oklch(0.1 0.045 288);
+    --_deep: oklch(0.05 0.02 275);
+    --_c1: oklch(0.36 0.17 268);
+    --_c2: oklch(0.42 0.19 334);
+    --_c3: oklch(0.48 0.12 208);
+    --_c4: oklch(0.34 0.18 300);
+    --_c5: oklch(0.22 0.11 280);
+    --_c6: oklch(0.46 0.15 352);
+    --_a2: 0.75;
+    --_a3: 0.55;
+    --_a6: 0.45;
+  }
+
+  .glass-backdrop--nebula > .glass-backdrop__orb:nth-child(2) { --_s: max(100cqw, 90cqh); --_x: 30cqw; --_y: 46cqh; }
+  .glass-backdrop--nebula > .glass-backdrop__orb:nth-child(3) { --_s: max(100cqw, 90cqh); --_x: 88cqw; --_y: 88cqh; }
+  .glass-backdrop--nebula > .glass-backdrop__orb:nth-child(4) { --_x: 72cqw; --_y: 30cqh; }
+  .glass-backdrop--nebula > .glass-backdrop__orb:nth-child(6) { --_s: max(70cqw, 60cqh); --_x: 58cqw; --_y: 72cqh; }
+
+  /* Violet and magenta, velvet dark. */
+  .glass-backdrop--orchid {
+    --_ground: oklch(0.13 0.05 318);
+    --_deep: oklch(0.065 0.03 300);
+    --_c1: oklch(0.38 0.17 312);
+    --_c2: oklch(0.42 0.18 340);
+    --_c3: oklch(0.4 0.14 280);
+    --_c4: oklch(0.28 0.13 325);
+    --_c5: oklch(0.26 0.12 300);
+    --_c6: oklch(0.5 0.13 355);
+    --_a6: 0.4;
+  }
+
+  /* Coals: dark above, deep reds and orange glowing up from below. */
+  .glass-backdrop--ember {
+    --_ground: oklch(0.07 0.02 18);
+    --_deep: oklch(0.12 0.045 30);
+    --_c1: oklch(0.35 0.15 26);
+    --_c2: oklch(0.32 0.14 8);
+    --_c3: oklch(0.46 0.14 44);
+    --_c4: oklch(0.3 0.13 355);
+    --_c5: oklch(0.3 0.13 30);
+    --_c6: oklch(0.22 0.07 330);
+    --_a3: 0.55;
+    --_tilt: 180deg;
+  }
+
+  .glass-backdrop--ember > .glass-backdrop__orb:nth-child(1) { --_s: max(150cqw, 120cqh); --_x: 20cqw; --_y: 100cqh; }
+  .glass-backdrop--ember > .glass-backdrop__orb:nth-child(2) { --_x: 92cqw; --_y: 70cqh; }
+  .glass-backdrop--ember > .glass-backdrop__orb:nth-child(3) { --_w: 140cqw; --_h: max(70cqw, 70cqh); --_x: 58cqw; --_y: 110cqh; }
+  .glass-backdrop--ember > .glass-backdrop__orb:nth-child(4) { --_x: 50cqw; --_y: 52cqh; }
+  .glass-backdrop--ember > .glass-backdrop__orb:nth-child(6) { --_s: max(120cqw, 100cqh); --_x: 70cqw; --_y: -10cqh; }
+
+  /* Pine and moss, deep in the woods. */
+  .glass-backdrop--forest {
+    --_ground: oklch(0.12 0.03 165);
+    --_deep: oklch(0.06 0.02 172);
+    --_c1: oklch(0.36 0.1 158);
+    --_c2: oklch(0.34 0.08 186);
+    --_c3: oklch(0.42 0.1 136);
+    --_c4: oklch(0.3 0.03 175);
+    --_c5: oklch(0.26 0.07 160);
+    --_c6: oklch(0.4 0.09 128);
+    --_a4: 0.45;
+    --_a6: 0.4;
+  }
+
+  .glass-backdrop--forest > .glass-backdrop__orb:nth-child(6) { --_w: 120cqw; --_h: max(80cqw, 70cqh); --_x: 46cqw; --_y: -8cqh; }
+
+  /* Northern lights: green, cyan and magenta curtains over a dark sky. */
+  .glass-backdrop--aurora {
+    --_ground: oklch(0.1 0.03 232);
+    --_deep: oklch(0.05 0.02 250);
+    --_c1: oklch(0.52 0.14 162);
+    --_c2: oklch(0.42 0.18 322);
+    --_c3: oklch(0.5 0.12 196);
+    --_c4: oklch(0.36 0.15 292);
+    --_c5: oklch(0.2 0.07 250);
+    --_c6: oklch(0.4 0.1 150);
+    --_a1: 0.75;
+    --_a2: 0.7;
+    --_a3: 0.6;
+    --_a6: 0.45;
+  }
+
+  .glass-backdrop--aurora > .glass-backdrop__orb:nth-child(-n + 4) { --_w: 54cqw; --_h: max(140cqh, 60cqw); }
+  .glass-backdrop--aurora > .glass-backdrop__orb:nth-child(1) { --_x: 24cqw; --_y: 14cqh; }
+  .glass-backdrop--aurora > .glass-backdrop__orb:nth-child(2) { --_x: 74cqw; --_y: 8cqh; }
+  .glass-backdrop--aurora > .glass-backdrop__orb:nth-child(3) { --_w: 46cqw; --_x: 48cqw; --_y: 22cqh; }
+  .glass-backdrop--aurora > .glass-backdrop__orb:nth-child(4) { --_x: 96cqw; --_y: 30cqh; }
+  .glass-backdrop--aurora > .glass-backdrop__orb:nth-child(6) { --_s: max(90cqw, 80cqh); --_x: 4cqw; --_y: 66cqh; }
+
+  /* Cold water and low cloud: quiet colour in long horizontal bands. */
+  .glass-backdrop--fjord {
+    --_ground: oklch(0.15 0.025 232);
+    --_deep: oklch(0.07 0.02 240);
+    --_c1: oklch(0.4 0.06 236);
+    --_c2: oklch(0.36 0.05 262);
+    --_c3: oklch(0.46 0.05 200);
+    --_c4: oklch(0.28 0.05 230);
+    --_c5: oklch(0.24 0.05 230);
+    --_c6: oklch(0.5 0.03 220);
+    --_a3: 0.55;
+    --_a6: 0.35;
+  }
+
+  .glass-backdrop--fjord > .glass-backdrop__orb:nth-child(1) { --_w: 280cqw; --_h: max(90cqh, 50cqw); --_x: 40cqw; --_y: 0cqh; }
+  .glass-backdrop--fjord > .glass-backdrop__orb:nth-child(2) { --_w: 220cqw; --_h: max(64cqh, 40cqw); --_x: 90cqw; --_y: 34cqh; }
+  .glass-backdrop--fjord > .glass-backdrop__orb:nth-child(3) { --_w: 260cqw; --_h: max(46cqh, 28cqw); --_x: 40cqw; --_y: 58cqh; }
+  .glass-backdrop--fjord > .glass-backdrop__orb:nth-child(4) { --_w: 220cqw; --_h: max(56cqh, 32cqw); --_x: 70cqw; --_y: 82cqh; }
+  .glass-backdrop--fjord > .glass-backdrop__orb:nth-child(6) { --_w: 200cqw; --_h: max(44cqh, 30cqw); --_x: 0cqw; --_y: 36cqh; }
+
+  /* ── Mesh ───────────────────────────────────────────────────────────────
+     Colour everywhere: a field in each corner, a deep pool in the middle
+     and one more colour high on the right, painted over each other rather
+     than screened, so every point is a blend of the colours around it and
+     nothing glows. */
+
+  .glass-backdrop:is(.glass-backdrop--ink, .glass-backdrop--velvet, .glass-backdrop--jade, .glass-backdrop--opal, .glass-backdrop--bloom, .glass-backdrop--reef) {
+    --_blend: normal;
+    --_a1: 1;
+    --_a2: 1;
+    --_a3: 1;
+    --_a4: 1;
+    --_a5: 0.85;
+    --_a6: 0.7;
+  }
+
+  .glass-backdrop:is(.glass-backdrop--ink, .glass-backdrop--velvet, .glass-backdrop--jade, .glass-backdrop--opal, .glass-backdrop--bloom, .glass-backdrop--reef) > .glass-backdrop__orb:nth-child(1) { --_s: max(200cqw, 200cqh); --_x: 0cqw; --_y: 0cqh; }
+  .glass-backdrop:is(.glass-backdrop--ink, .glass-backdrop--velvet, .glass-backdrop--jade, .glass-backdrop--opal, .glass-backdrop--bloom, .glass-backdrop--reef) > .glass-backdrop__orb:nth-child(2) { --_s: max(190cqw, 190cqh); --_x: 100cqw; --_y: 0cqh; }
+  .glass-backdrop:is(.glass-backdrop--ink, .glass-backdrop--velvet, .glass-backdrop--jade, .glass-backdrop--opal, .glass-backdrop--bloom, .glass-backdrop--reef) > .glass-backdrop__orb:nth-child(3) { --_s: max(190cqw, 190cqh); --_x: 0cqw; --_y: 100cqh; }
+  .glass-backdrop:is(.glass-backdrop--ink, .glass-backdrop--velvet, .glass-backdrop--jade, .glass-backdrop--opal, .glass-backdrop--bloom, .glass-backdrop--reef) > .glass-backdrop__orb:nth-child(4) { --_s: max(200cqw, 200cqh); --_x: 100cqw; --_y: 100cqh; }
+  .glass-backdrop:is(.glass-backdrop--ink, .glass-backdrop--velvet, .glass-backdrop--jade, .glass-backdrop--opal, .glass-backdrop--bloom, .glass-backdrop--reef) > .glass-backdrop__orb:nth-child(5) { --_w: 150cqw; --_h: max(110cqh, 60cqw); --_x: 42cqw; --_y: 58cqh; }
+  .glass-backdrop:is(.glass-backdrop--ink, .glass-backdrop--velvet, .glass-backdrop--jade, .glass-backdrop--opal, .glass-backdrop--bloom, .glass-backdrop--reef) > .glass-backdrop__orb:nth-child(6) { --_s: max(100cqw, 90cqh); --_x: 72cqw; --_y: 30cqh; }
+
+  /* Blue-black ink: indigo, petrol and plum. Follows --glass-hue. */
+  .glass-backdrop--ink {
+    --_ground: oklch(0.2 0.07 var(--glass-hue));
+    --_deep: oklch(0.13 0.06 calc(var(--glass-hue) + 10));
+    --_c1: oklch(0.32 0.12 calc(var(--glass-hue) + 18));
+    --_c2: oklch(0.31 0.07 calc(var(--glass-hue) - 52));
+    --_c3: oklch(0.24 0.1 calc(var(--glass-hue) - 4));
+    --_c4: oklch(0.27 0.11 calc(var(--glass-hue) + 46));
+    --_c5: oklch(0.23 0.08 calc(var(--glass-hue) + 6));
+    --_c6: oklch(0.33 0.09 calc(var(--glass-hue) - 28));
+  }
+
+  /* Wine, plum and aubergine. */
+  .glass-backdrop--velvet {
+    --_ground: oklch(0.19 0.07 340);
+    --_deep: oklch(0.13 0.05 325);
+    --_c1: oklch(0.31 0.12 352);
+    --_c2: oklch(0.28 0.11 318);
+    --_c3: oklch(0.25 0.1 12);
+    --_c4: oklch(0.28 0.11 298);
+    --_c5: oklch(0.23 0.09 335);
+    --_c6: oklch(0.34 0.11 2);
+  }
+
+  /* Jade, petrol and pine. */
+  .glass-backdrop--jade {
+    --_ground: oklch(0.2 0.05 192);
+    --_deep: oklch(0.13 0.04 205);
+    --_c1: oklch(0.33 0.075 172);
+    --_c2: oklch(0.3 0.065 212);
+    --_c3: oklch(0.27 0.065 150);
+    --_c4: oklch(0.25 0.075 238);
+    --_c5: oklch(0.25 0.055 186);
+    --_c6: oklch(0.36 0.07 184);
+  }
+
+  /* The inside of a shell: teal, blue, violet and rose, all of them dark. */
+  .glass-backdrop--opal {
+    --_ground: oklch(0.2 0.07 272);
+    --_deep: oklch(0.13 0.06 288);
+    --_c1: oklch(0.33 0.08 202);
+    --_c2: oklch(0.3 0.12 302);
+    --_c3: oklch(0.27 0.11 256);
+    --_c4: oklch(0.31 0.11 350);
+    --_c5: oklch(0.24 0.09 275);
+    --_c6: oklch(0.33 0.1 330);
+  }
+
+  /* Petals at night: rose, peach and mauve. */
+  .glass-backdrop--bloom {
+    --_ground: oklch(0.2 0.06 8);
+    --_deep: oklch(0.13 0.05 350);
+    --_c1: oklch(0.34 0.1 18);
+    --_c2: oklch(0.3 0.1 346);
+    --_c3: oklch(0.29 0.08 48);
+    --_c4: oklch(0.27 0.1 318);
+    --_c5: oklch(0.23 0.07 2);
+    --_c6: oklch(0.37 0.09 34);
+  }
+
+  /* Warm coral growing out of cold water. */
+  .glass-backdrop--reef {
+    --_ground: oklch(0.2 0.05 215);
+    --_deep: oklch(0.13 0.045 235);
+    --_c1: oklch(0.34 0.075 192);
+    --_c2: oklch(0.33 0.1 24);
+    --_c3: oklch(0.26 0.08 236);
+    --_c4: oklch(0.3 0.09 352);
+    --_c5: oklch(0.24 0.06 212);
+    --_c6: oklch(0.37 0.085 52);
+  }
+
+  /* ── Lit ────────────────────────────────────────────────────────────────
+     The only palettes with a light source: a low sun in the top right, the
+     corner rims catch the light from. Huge and soft, a warm bloom with no
+     edge, its halo turning through rose into violet so it meets the cool
+     fields without greying. It takes the place of the sixth field, and its
+     hue follows --light-hue. */
+
+  /* Evening: violet sky over a rose horizon, the sun going down. */
+  .glass-backdrop--dusk {
+    --_ground: oklch(0.09 0.035 278);
+    --_deep: oklch(0.14 0.06 330);
+    --_c1: oklch(0.32 0.15 285);
+    --_c2: oklch(0.36 0.15 318);
+    --_c3: oklch(0.5 0.12 40);
+    --_c4: oklch(0.36 0.16 350);
+    --_c5: oklch(0.44 0.15 10);
+    --_a3: 0.5;
+    --_a5: 0.85;
+    --_sun-hue: calc(var(--light-hue) - 14);
+  }
+
+  .glass-backdrop--dusk > .glass-backdrop__orb:nth-child(1) { --_x: 30cqw; --_y: -10cqh; }
+  .glass-backdrop--dusk > .glass-backdrop__orb:nth-child(2) { --_y: 30cqh; }
+  .glass-backdrop--dusk > .glass-backdrop__orb:nth-child(3) { --_w: 120cqw; --_h: max(60cqw, 60cqh); --_x: 70cqw; --_y: 108cqh; }
+  .glass-backdrop--dusk > .glass-backdrop__orb:nth-child(4) { --_w: 160cqw; --_h: max(70cqw, 70cqh); --_x: 30cqw; --_y: 96cqh; }
+
+  /* First light: lilac and rose under a pale gold sun, peach low on the
+     left. */
+  .glass-backdrop--dawn {
+    --_ground: oklch(0.12 0.04 285);
+    --_deep: oklch(0.1 0.045 335);
+    --_c1: oklch(0.36 0.12 298);
+    --_c2: oklch(0.42 0.14 352);
+    --_c3: oklch(0.52 0.11 48);
+    --_c4: oklch(0.36 0.1 255);
+    --_c5: oklch(0.38 0.12 18);
+    --_a3: 0.55;
+    --_sun-hue: calc(var(--light-hue) + 6);
+  }
+
+  .glass-backdrop--dawn > .glass-backdrop__orb:nth-child(1) { --_x: 70cqw; --_y: -6cqh; }
+  .glass-backdrop--dawn > .glass-backdrop__orb:nth-child(2) { --_x: 4cqw; --_y: 52cqh; }
+  .glass-backdrop--dawn > .glass-backdrop__orb:nth-child(3) { --_s: max(130cqw, 110cqh); --_x: 0cqw; --_y: 104cqh; }
+
+  /* Shallow turquoise over deep blue under a high, pale sun. */
+  .glass-backdrop--lagoon {
+    --_ground: oklch(0.16 0.05 215);
+    --_deep: oklch(0.07 0.035 248);
+    --_c1: oklch(0.46 0.11 200);
+    --_c2: oklch(0.44 0.1 180);
+    --_c3: oklch(0.36 0.14 248);
+    --_c4: oklch(0.4 0.1 210);
+    --_c5: oklch(0.24 0.1 256);
+    --_a1: 0.85;
+    --_a2: 0.5;
+    --_sun-hue: calc(var(--light-hue) - 22);
+  }
+
+  .glass-backdrop--lagoon > .glass-backdrop__orb:nth-child(1) { --_w: 210cqw; --_h: max(90cqw, 90cqh); --_x: 50cqw; --_y: -14cqh; }
+  .glass-backdrop--lagoon > .glass-backdrop__orb:nth-child(2) { --_x: 24cqw; --_y: 62cqh; }
+  .glass-backdrop--lagoon > .glass-backdrop__orb:nth-child(3) { --_x: 8cqw; --_y: 92cqh; }
+
+  .glass-backdrop:is(.glass-backdrop--dusk, .glass-backdrop--dawn, .glass-backdrop--lagoon) > .glass-backdrop__orb:nth-child(6) {
+    --_w: max(150cqw, 130cqh);
+    --_h: max(150cqw, 130cqh);
+    --_x: 90cqw;
+    --_y: -4cqh;
     background: radial-gradient(
       closest-side,
-      color-mix(in oklch, var(--_c) 56%, transparent) 0%,
-      color-mix(in oklch, var(--_c) 47%, transparent) 10%,
-      color-mix(in oklch, var(--_c) 31.5%, transparent) 20%,
-      color-mix(in oklch, var(--_c) 19%, transparent) 30%,
-      color-mix(in oklch, var(--_c) 11%, transparent) 40%,
-      color-mix(in oklch, var(--_c) 6.3%, transparent) 50%,
-      color-mix(in oklch, var(--_c) 3.4%, transparent) 60%,
-      color-mix(in oklch, var(--_c) 1.6%, transparent) 70%,
-      color-mix(in oklch, var(--_c) 0.6%, transparent) 80%,
+      oklch(0.86 0.12 calc(var(--_sun-hue) + 8) / 0.5) 0%,
+      oklch(0.84 0.13 calc(var(--_sun-hue) + 4) / 0.485) 10%,
+      oklch(0.8 0.15 calc(var(--_sun-hue) - 6) / 0.44) 20%,
+      oklch(0.74 0.16 calc(var(--_sun-hue) - 22) / 0.375) 30%,
+      oklch(0.68 0.17 calc(var(--_sun-hue) - 42) / 0.3) 40%,
+      oklch(0.62 0.17 calc(var(--_sun-hue) - 64) / 0.21) 50%,
+      oklch(0.56 0.17 calc(var(--_sun-hue) - 84) / 0.13) 60%,
+      oklch(0.5 0.16 calc(var(--_sun-hue) - 100) / 0.066) 70%,
+      oklch(0.46 0.15 calc(var(--_sun-hue) - 110) / 0.023) 80%,
+      oklch(0.42 0.14 calc(var(--_sun-hue) - 116) / 0.004) 90%,
       transparent 100%
     );
   }
 
-  /* ── Palettes ─────────────────────────────────────────────────────────── */
+  /* ── Motion ─────────────────────────────────────────────────────────────
+     Every kind is very large and very slow: a beat is --backdrop-speed
+     (8s), and each field takes 7 to 40 beats. The default, drift, wanders
+     and settles back. */
 
-  /* Violet evening with a low amber sun. */
-  .glass-backdrop--dusk {
-    --_ground: oklch(0.14 0.04 295);
-    --_deep: oklch(0.08 0.03 300);
-    --_field: oklch(0.44 0.2 300);
-    --_bridge: oklch(0.46 0.19 345);
-    --_accent: oklch(0.55 0.15 250);
-    --_wash: oklch(0.34 0.16 285);
-    --_sun-hue: 62;
-  }
-
-  /* First light: rose and peach under a pale gold sun. */
-  .glass-backdrop--dawn {
-    --_ground: oklch(0.15 0.04 350);
-    --_deep: oklch(0.08 0.03 340);
-    --_field: oklch(0.5 0.17 356);
-    --_bridge: oklch(0.56 0.14 38);
-    --_accent: oklch(0.58 0.13 300);
-    --_wash: oklch(0.32 0.12 320);
-    --_sun-hue: 82;
-  }
-
-  /* Northern lights: teal and magenta, no sun. */
-  .glass-backdrop--aurora {
-    --_ground: oklch(0.13 0.03 215);
-    --_deep: oklch(0.07 0.025 235);
-    --_field: oklch(0.5 0.15 185);
-    --_bridge: oklch(0.46 0.2 320);
-    --_accent: oklch(0.62 0.15 150);
-    --_wash: oklch(0.34 0.14 250);
-    --_sun: 0;
-  }
-
-  /* Coals: deep red and orange under a hot sun. */
-  .glass-backdrop--ember {
-    --_ground: oklch(0.13 0.035 28);
-    --_deep: oklch(0.07 0.02 18);
-    --_field: oklch(0.44 0.17 28);
-    --_bridge: oklch(0.42 0.17 355);
-    --_accent: oklch(0.52 0.15 50);
-    --_wash: oklch(0.32 0.13 20);
-    --_sun-hue: 64;
-  }
-
-  /* Pine and moss at golden hour. */
-  .glass-backdrop--forest {
-    --_ground: oklch(0.14 0.035 160);
-    --_deep: oklch(0.07 0.025 170);
-    --_field: oklch(0.44 0.12 152);
-    --_bridge: oklch(0.42 0.1 180);
-    --_accent: oklch(0.6 0.12 128);
-    --_wash: oklch(0.3 0.09 165);
-    --_sun-hue: 70;
-  }
-
-  /* Shallow turquoise over deep blue, under a high pale sun. */
-  .glass-backdrop--lagoon {
-    --_ground: oklch(0.15 0.04 225);
-    --_deep: oklch(0.08 0.03 240);
-    --_field: oklch(0.55 0.13 200);
-    --_bridge: oklch(0.48 0.15 238);
-    --_accent: oklch(0.68 0.12 172);
-    --_wash: oklch(0.34 0.12 250);
-    --_sun-hue: 92;
-  }
-
-  /* Cold water under a pale sun: low chroma, calm. */
-  .glass-backdrop--fjord {
-    --_ground: oklch(0.15 0.025 232);
-    --_deep: oklch(0.08 0.02 240);
-    --_field: oklch(0.44 0.09 228);
-    --_bridge: oklch(0.42 0.08 260);
-    --_accent: oklch(0.6 0.08 190);
-    --_wash: oklch(0.32 0.08 230);
-    --_sun-hue: 96;
-  }
-
-  /* Almost nothing: a dim cool field for apps where content leads. */
-  .glass-backdrop--abyss {
-    --_ground: oklch(0.12 0.025 var(--glass-hue));
-    --_deep: oklch(0.06 0.015 var(--glass-hue));
-    --_field: oklch(0.3 0.1 calc(var(--glass-hue) - 8));
-    --_bridge: oklch(0.26 0.08 calc(var(--glass-hue) + 16));
-    --_accent: oklch(0.3 0.06 calc(var(--glass-hue) - 40));
-    --_wash: oklch(0.22 0.08 var(--glass-hue));
-    --_sun: 0;
-  }
-
-  /* ── Motion and texture ───────────────────────────────────────────────── */
-
-  .glass-backdrop--still .glass-backdrop__orb {
+  .glass-backdrop--still > .glass-backdrop__orb {
     animation: none;
   }
 
-  .glass-backdrop--grain::after,
-  .glass-backdrop--dots::after,
-  .glass-backdrop--grid::after {
+  /* Swirl: the whole field turns about the middle, each colour at its own
+     pace, a few minutes a turn. */
+  .glass-backdrop--swirl > .glass-backdrop__orb {
+    transform-origin: calc(50cqw - var(--_x) + var(--_w) / 2) calc(50cqh - var(--_y) + var(--_h) / 2);
+    animation: glass-swirl calc(var(--_speed) * var(--_turn)) linear infinite;
+  }
+
+  /* Breathe: each field swells and fades in place, out of step with the
+     others. */
+  .glass-backdrop--breathe > .glass-backdrop__orb {
+    animation: glass-breathe calc(var(--_speed) * var(--_beats) * 0.7) ease-in-out calc(var(--_speed) * var(--_phase) * -1) infinite alternate;
+  }
+
+  /* Flow: colour streams sideways like a slow current, layers passing
+     each other. */
+  .glass-backdrop--flow > .glass-backdrop__orb {
+    animation: glass-flow calc(var(--_speed) * var(--_beats) * 1.2) ease-in-out calc(var(--_speed) * var(--_phase) * -1) infinite alternate;
+  }
+
+  /* Sway: fields lean and swing from the top, like curtains of light.
+     Made for aurora. */
+  .glass-backdrop--sway > .glass-backdrop__orb {
+    transform-origin: 50% 0;
+    animation: glass-sway calc(var(--_speed) * var(--_beats) * 0.8) ease-in-out calc(var(--_speed) * var(--_phase) * -1) infinite alternate;
+  }
+
+  .glass-backdrop__orb:nth-child(1) { --_turn: 24; --_phase: 0; --_far: 22cqw; --_rise: 4cqh; --_lean: 9deg; }
+  .glass-backdrop__orb:nth-child(2) { --_turn: 31; --_phase: 3; --_far: -28cqw; --_rise: -6cqh; --_lean: -11deg; }
+  .glass-backdrop__orb:nth-child(3) { --_turn: 37; --_phase: 5; --_far: 32cqw; --_rise: -5cqh; --_lean: 8deg; }
+  .glass-backdrop__orb:nth-child(4) { --_turn: 27; --_phase: 1.5; --_far: -24cqw; --_rise: 8cqh; --_lean: -12deg; }
+  .glass-backdrop__orb:nth-child(5) { --_turn: 43; --_phase: 4; --_far: 16cqw; --_rise: -3cqh; --_lean: 5deg; }
+  .glass-backdrop__orb:nth-child(6) { --_turn: 34; --_phase: 2.5; --_far: -26cqw; --_rise: 5cqh; --_lean: -9deg; }
+
+  @keyframes glass-drift-1 {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(9cqw, 7cqh) scale(1.08); }
+    100% { transform: translate(3cqw, 14cqh) scale(0.95); }
+  }
+
+  @keyframes glass-drift-2 {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(-10cqw, 9cqh) scale(1.1); }
+    100% { transform: translate(-4cqw, 20cqh) scale(0.94); }
+  }
+
+  @keyframes glass-drift-3 {
+    0%   { transform: translate(0, 0) scale(1); }
+    40%  { transform: translate(12cqw, -8cqh) scale(1.06); }
+    100% { transform: translate(22cqw, 3cqh) scale(0.98); }
+  }
+
+  @keyframes glass-drift-4 {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(-12cqw, -6cqh) scale(1.12); }
+    100% { transform: translate(8cqw, -12cqh) scale(0.92); }
+  }
+
+  @keyframes glass-drift-5 {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-10cqw, -5cqh) scale(1.04); }
+  }
+
+  @keyframes glass-drift-6 {
+    0%   { transform: translate(0, 0) scale(1); }
+    60%  { transform: translate(-8cqw, 6cqh) scale(1.1); }
+    100% { transform: translate(-14cqw, 10cqh) scale(1); }
+  }
+
+  @keyframes glass-swirl {
+    to { transform: rotate(1turn); }
+  }
+
+  @keyframes glass-breathe {
+    from {
+      opacity: calc(var(--backdrop-strength, 1) * 0.4);
+      transform: scale(0.8);
+    }
+    to {
+      opacity: var(--backdrop-strength, 1);
+      transform: scale(1.18);
+    }
+  }
+
+  @keyframes glass-flow {
+    from { transform: translate(calc(var(--_far) * -1), calc(var(--_rise) * -1)) scale(1.04); }
+    to   { transform: translate(var(--_far), var(--_rise)) scale(0.96); }
+  }
+
+  @keyframes glass-sway {
+    from { transform: translateX(calc(var(--_far) * -0.35)) skewX(calc(var(--_lean) * -1)) scaleY(0.92); }
+    to   { transform: translateX(calc(var(--_far) * 0.35)) skewX(var(--_lean)) scaleY(1.08); }
+  }
+
+  /* ── Shapes ─────────────────────────────────────────────────────────────
+     Five things with edges, floating over the fields: something for the
+     glass in front to blur and bend. Each takes its colour from the palette
+     (--_tint), so a shape belongs to whatever backdrop it's on.
+
+       orbs    glass balls, softly shaded
+       halos   thin arcs of light, turning
+       beams   shafts falling from above
+       shards  facets, like splinters of a prism */
+
+  .glass-backdrop__shape {
+    position: absolute;
+    left: calc(var(--_x) - var(--_d) / 2);
+    top: calc(var(--_y) - var(--_d) / 2);
+    width: var(--_d);
+    height: var(--_d);
+    opacity: var(--backdrop-strength, 1);
+    will-change: transform;
+    animation: glass-float calc(var(--_speed) * var(--_beats)) ease-in-out calc(var(--_speed) * var(--_phase) * -1) infinite alternate;
+  }
+
+  .glass-backdrop__shape:nth-of-type(1) { --_tint: var(--_c1); --_d: 38cqmin; --_x: 78cqw; --_y: 30cqh; --_beats: 6; --_phase: 0; --_dx: -3cqw; --_dy: 5cqh; --_turn: 14deg; }
+  .glass-backdrop__shape:nth-of-type(2) { --_tint: var(--_c3); --_d: 18cqmin; --_x: 16cqw; --_y: 22cqh; --_beats: 5; --_phase: 2; --_dx: 4cqw; --_dy: 6cqh; --_turn: -22deg; }
+  .glass-backdrop__shape:nth-of-type(3) { --_tint: var(--_c2); --_d: 27cqmin; --_x: 30cqw; --_y: 78cqh; --_beats: 7; --_phase: 1; --_dx: 5cqw; --_dy: -5cqh; --_turn: 18deg; }
+  .glass-backdrop__shape:nth-of-type(4) { --_tint: var(--_c6); --_d: 11cqmin; --_x: 58cqw; --_y: 14cqh; --_beats: 4; --_phase: 3; --_dx: -4cqw; --_dy: 4cqh; --_turn: -30deg; }
+  .glass-backdrop__shape:nth-of-type(5) { --_tint: var(--_c1); --_d: 21cqmin; --_x: 90cqw; --_y: 84cqh; --_beats: 8; --_phase: 4; --_dx: -6cqw; --_dy: -4cqh; --_turn: 26deg; }
+
+  @keyframes glass-float {
+    from { transform: translate(0, 0) rotate(0deg); }
+    to   { transform: translate(var(--_dx), var(--_dy)) rotate(var(--_turn)); }
+  }
+
+  /* Orbs: a ball of the palette's glass. Brighter towards the upper left,
+     a soft bounce of light low on the far side, a thin rim. */
+  .glass-backdrop--shape-orbs > .glass-backdrop__shape {
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 31% 27%, oklch(from var(--_tint) calc(l + 0.4) calc(c * 0.45) h / 0.55), transparent 26%),
+      radial-gradient(circle at 70% 78%, oklch(from var(--_tint) calc(l + 0.16) c calc(h + 24) / 0.5), transparent 42%),
+      radial-gradient(
+        circle at 38% 32%,
+        oklch(from var(--_tint) calc(l + 0.16) calc(c * 1.1) h),
+        oklch(from var(--_tint) l c h) 46%,
+        oklch(from var(--_tint) calc(l - 0.14) calc(c * 0.8) h) 82%,
+        oklch(from var(--_tint) calc(l - 0.06) c h)
+      );
+    box-shadow:
+      inset 0 0 0 1px oklch(from var(--_tint) calc(l + 0.3) calc(c * 0.6) h / 0.22),
+      0 calc(var(--_d) * 0.16) calc(var(--_d) * 0.4) calc(var(--_d) * -0.12) oklch(0.03 0.02 var(--glass-hue) / 0.7);
+  }
+
+  /* Halos: most of a thin ring, bright at one end and fading to nothing,
+     with a wider, fainter one inside it. Twice the size of the other shapes. */
+  .glass-backdrop--shape-halos > .glass-backdrop__shape {
+    scale: 2;
+    border-radius: 50%;
+    border: 1.5px solid oklch(from var(--_tint) calc(l + 0.38) calc(c * 0.9) h / 0.85);
+    box-shadow: inset 0 0 0 calc(var(--_d) * 0.09) oklch(from var(--_tint) calc(l + 0.2) c h / 0.07);
+    -webkit-mask-image: conic-gradient(from var(--_turn), #000, transparent 72%, #000);
+    mask-image: conic-gradient(from var(--_turn), #000, transparent 72%, #000);
+    animation: glass-swirl calc(var(--_speed) * var(--_beats) * 4) linear calc(var(--_speed) * var(--_phase) * -1) infinite;
+  }
+
+  .glass-backdrop--shape-halos > .glass-backdrop__shape:nth-of-type(even) {
+    animation-direction: reverse;
+  }
+
+  /* Beams: tall shafts leaning in from above, brightest at the top. */
+  .glass-backdrop--shape-beams > .glass-backdrop__shape {
+    top: -20cqh;
+    left: calc(var(--_x) - var(--_d) / 3);
+    width: calc(var(--_d) * 0.66);
+    height: 150cqh;
+    rotate: 16deg;
+    transform-origin: 50% 0;
+    mix-blend-mode: screen;
+    background: linear-gradient(
+      oklch(from var(--_tint) calc(l + 0.3) c h / 0.42),
+      oklch(from var(--_tint) calc(l + 0.2) c h / 0.14) 55%,
+      transparent 88%
+    );
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent);
+    animation: glass-beam calc(var(--_speed) * var(--_beats)) ease-in-out calc(var(--_speed) * var(--_phase) * -1) infinite alternate;
+  }
+
+  @keyframes glass-beam {
+    from { opacity: calc(var(--backdrop-strength, 1) * 0.45); transform: skewX(-3deg); }
+    to   { opacity: var(--backdrop-strength, 1); transform: skewX(3deg); }
+  }
+
+  /* Shards: three-cornered facets, lit along one edge and clear at the
+     other. */
+  .glass-backdrop--shape-shards > .glass-backdrop__shape {
+    scale: 1.5;
+    clip-path: polygon(50% 2%, 98% 86%, 6% 70%);
+    background: linear-gradient(
+      calc(140deg + var(--_turn)),
+      oklch(from var(--_tint) calc(l + 0.36) calc(c * 0.8) h / 0.75),
+      oklch(from var(--_tint) calc(l + 0.1) c h / 0.3) 42%,
+      oklch(from var(--_tint) l c h / 0.04)
+    );
+    animation-duration: calc(var(--_speed) * var(--_beats) * 2);
+  }
+
+  .glass-backdrop--shape-shards > .glass-backdrop__shape:nth-of-type(2) { clip-path: polygon(12% 8%, 94% 34%, 40% 96%); }
+  .glass-backdrop--shape-shards > .glass-backdrop__shape:nth-of-type(3) { clip-path: polygon(4% 40%, 84% 4%, 96% 92%); }
+  .glass-backdrop--shape-shards > .glass-backdrop__shape:nth-of-type(4) { clip-path: polygon(30% 4%, 96% 60%, 8% 94%); }
+  .glass-backdrop--shape-shards > .glass-backdrop__shape:nth-of-type(5) { clip-path: polygon(60% 4%, 92% 96%, 4% 52%); }
+
+  .glass-backdrop--still > .glass-backdrop__shape {
+    animation: none;
+  }
+
+  /* ── Texture ────────────────────────────────────────────────────────────
+     Grain (on ::before) hides gradient banding on big screens and combines
+     with one pattern (on ::after). Patterns are overlaid, so each line
+     takes on the colour beneath it: bright where the backdrop is lit,
+     gone in the dark. */
+
+  .glass-backdrop--grain::before {
     content: '';
     position: absolute;
     inset: 0;
-    mix-blend-mode: soft-light;
-  }
-
-  .glass-backdrop--grain::after {
+    z-index: 1;
     opacity: 0.35;
+    mix-blend-mode: soft-light;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
     background-size: 256px;
   }
 
-  .glass-backdrop--dots::after {
-    opacity: 0.22;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='9' cy='9' r='1.2' fill='white'/%3E%3C/svg%3E");
-    background-size: 18px;
+  .glass-backdrop:is(
+    .glass-backdrop--dots,
+    .glass-backdrop--grid,
+    .glass-backdrop--lines,
+    .glass-backdrop--cross,
+    .glass-backdrop--waves,
+    .glass-backdrop--hex,
+    .glass-backdrop--rings,
+    .glass-backdrop--topo,
+    .glass-backdrop--stars,
+    .glass-backdrop--iso,
+    .glass-backdrop--scan
+  )::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: var(--_ink, 0.5);
+    mix-blend-mode: overlay;
+    background-image: var(--_pattern);
+    background-size: var(--_tile);
+    background-position: var(--_at, 0 0);
+    mask-image: var(--_fade, radial-gradient(ellipse 85% 75% at 50% 40%, #000 30%, transparent));
   }
 
-  .glass-backdrop--grid::after {
-    opacity: 0.16;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M32 0H0v32' fill='none' stroke='white' stroke-width='0.6'/%3E%3C/svg%3E");
-    background-size: 32px;
-    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000, transparent);
+  /* A dot every 18px. */
+  .glass-backdrop--dots {
+    --_pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='9' cy='9' r='1.1' fill='white'/%3E%3C/svg%3E");
+    --_tile: 18px;
+    --_fade: none;
+    --_ink: 0.45;
   }
 
-  @keyframes glass-orb-1 {
-    0%   { transform: translate(0, 0) scale(1); }
-    50%  { transform: translate(6cqw, 5cqh) scale(1.06); }
-    100% { transform: translate(2cqw, 10cqh) scale(0.97); }
+  /* Graph paper, fading out from the middle. */
+  .glass-backdrop--grid {
+    --_pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M32 0H0v32' fill='none' stroke='white' stroke-width='0.75'/%3E%3C/svg%3E");
+    --_tile: 32px;
+    --_ink: 0.42;
   }
 
-  @keyframes glass-orb-sun {
-    0%   { transform: translate(0, 0) scale(0.96); }
-    60%  { transform: translate(-3cqw, 3cqh) scale(1.03); }
-    100% { transform: translate(-5cqw, 5cqh) scale(1.06); }
+  /* Fine diagonal hatching. */
+  .glass-backdrop--lines {
+    --_pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M-3.5 3.5l7-7M0 14L14 0M10.5 17.5l7-7' stroke='white' stroke-width='0.7'/%3E%3C/svg%3E");
+    --_tile: 14px;
+    --_ink: 0.4;
   }
 
-  @keyframes glass-orb-3 {
-    0%   { transform: translate(0, 0); }
-    40%  { transform: translate(10cqw, -6cqh); }
-    100% { transform: translate(18cqw, 4cqh); }
+  /* A blueprint's registration marks. */
+  .glass-backdrop--cross {
+    --_pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 19v10M19 24h10' stroke='white' stroke-width='1'/%3E%3C/svg%3E");
+    --_tile: 48px;
+    --_ink: 0.6;
   }
 
-  @keyframes glass-orb-4 {
-    0%   { transform: translate(0, 0) scale(1); }
-    50%  { transform: translate(-8cqw, 10cqh) scale(1.08); }
-    100% { transform: translate(-3cqw, 18cqh) scale(0.95); }
+  /* Long, low swell. */
+  .glass-backdrop--waves {
+    --_pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28'%3E%3Cpath d='M0 14C20 4 40 4 60 14S100 24 120 14' fill='none' stroke='white' stroke-width='0.8'/%3E%3C/svg%3E");
+    --_tile: 120px 28px;
+    --_fade: linear-gradient(transparent, #000 35%, #000 70%, transparent);
   }
 
-  @keyframes glass-orb-5 {
-    0%   { transform: translate(0, 0); }
-    100% { transform: translate(-8cqw, -4cqh); }
+  /* Honeycomb. */
+  .glass-backdrop--hex {
+    --_pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='45'%3E%3Cpath d='M0 0l13 7.5L26 0M13 7.5v15M0 30l13-7.5L26 30M0 30v15M26 30v15' fill='none' stroke='white' stroke-width='0.7'/%3E%3C/svg%3E");
+    --_tile: 26px 45px;
+    --_ink: 0.4;
   }
 
-  @keyframes glass-orb-core {
-    0%   { transform: translate(0, 0) scale(1); }
-    60%  { transform: translate(-3cqw, 3cqh) scale(1.12); }
-    100% { transform: translate(-5cqw, 5cqh) scale(1); }
+  /* Ripples spreading from the top right. */
+  .glass-backdrop--rings {
+    --_pattern: repeating-radial-gradient(
+      circle at 100% 0%,
+      transparent 0 calc(2.5rem - 1.5px),
+      white calc(2.5rem - 0.5px) calc(2.5rem + 0.5px),
+      transparent calc(2.5rem + 1.5px) 5rem
+    );
+    --_tile: auto;
+    --_fade: radial-gradient(circle at 100% 0%, #000 20%, transparent 85%);
+    --_ink: 0.4;
+  }
+
+  /* Contour lines, like a relief map. */
+  .glass-backdrop--topo {
+    --_pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0' result='b'/%3E%3CfeMorphology operator='dilate' radius='1'/%3E%3CfeComposite in2='b' operator='out'/%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23t)'/%3E%3C/svg%3E");
+    --_tile: 640px;
+    --_fade: radial-gradient(ellipse 90% 85% at 50% 45%, #000 40%, transparent);
+    --_ink: 0.4;
+  }
+
+  /* A clear night: stars of different sizes, scattered. */
+  .glass-backdrop--stars {
+    --_pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='white'%3E%3Ccircle cx='22' cy='31' r='1.1'/%3E%3Ccircle cx='97' cy='12' r='.6' opacity='.7'/%3E%3Ccircle cx='171' cy='44' r='1.4'/%3E%3Ccircle cx='224' cy='96' r='.7' opacity='.8'/%3E%3Ccircle cx='58' cy='88' r='.7' opacity='.6'/%3E%3Ccircle cx='128' cy='104' r='1' opacity='.9'/%3E%3Ccircle cx='14' cy='148' r='.8' opacity='.7'/%3E%3Ccircle cx='86' cy='172' r='1.3'/%3E%3Ccircle cx='152' cy='160' r='.6' opacity='.6'/%3E%3Ccircle cx='204' cy='188' r='1' opacity='.8'/%3E%3Ccircle cx='44' cy='222' r='.6' opacity='.7'/%3E%3Ccircle cx='118' cy='226' r='.9' opacity='.8'/%3E%3Ccircle cx='188' cy='14' r='.5' opacity='.6'/%3E%3Ccircle cx='232' cy='232' r='.7' opacity='.7'/%3E%3C/svg%3E");
+    --_tile: 240px;
+    --_fade: linear-gradient(#000, transparent 85%);
+    --_ink: 0.85;
+  }
+
+  /* Isometric paper: a lattice of triangles. */
+  .glass-backdrop--iso {
+    --_pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5'%3E%3Cpath d='M0 .35h28M0 24.25h28M0 0l28 48.5M28 0L0 48.5' fill='none' stroke='white' stroke-width='0.7'/%3E%3C/svg%3E");
+    --_tile: 28px 48.5px;
+    --_ink: 0.36;
+  }
+
+  /* Scan lines, like an old tube. */
+  .glass-backdrop--scan {
+    --_pattern: repeating-linear-gradient(transparent 0 3px, white 3px 4px);
+    --_tile: auto;
+    --_fade: none;
+    --_ink: 0.16;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .glass-backdrop,
-    .glass-backdrop__orb {
+    .glass-backdrop > .glass-backdrop__shape,
+    .glass-backdrop > .glass-backdrop__orb {
       animation: none;
     }
   }

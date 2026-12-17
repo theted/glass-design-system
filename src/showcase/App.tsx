@@ -3,7 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { GlassBackdrop, glassVars } from 'glass-design-system';
 import { Header } from './site/Header';
 import { Footer } from './site/Footer';
-import { ThemeProvider, useTheme } from './site/theme';
+import { ThemeProvider, backdropProps, useTheme } from './site/theme';
 import Home from './pages/Home';
 import GetStarted from './pages/GetStarted';
 import Foundations from './pages/Foundations';
@@ -27,7 +27,7 @@ const ScrollRestore = () => {
 
 const Site = () => {
   const { theme } = useTheme();
-  const { palette, texture, motion, ...knobs } = theme;
+  const { palette, texture, grain, motion, ...knobs } = theme;
 
   // The site's knobs go on :root, so everything follows them: toasts in
   // document.body, the page background, the scrollbars.
@@ -38,7 +38,7 @@ const Site = () => {
 
   return (
     <>
-      <GlassBackdrop fixed palette={palette} texture={texture} motion={motion} />
+      <GlassBackdrop fixed {...backdropProps(theme)} />
       <ScrollRestore />
       <div className="site">
         <Header />

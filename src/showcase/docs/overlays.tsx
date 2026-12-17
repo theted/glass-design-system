@@ -1,4 +1,4 @@
-import { GlassAvatar, GlassBadge, GlassDivider, GlassKbd, GlassNav, GlassPanel } from 'glass-design-system';
+import { GlassAvatar, GlassBadge, GlassDisclosure, GlassDivider, GlassKbd, GlassNav, GlassPanel, GlassProgress } from 'glass-design-system';
 import { InlineCode } from '../site/Page';
 import type { ComponentDoc } from './types';
 
@@ -227,5 +227,89 @@ export const OVERLAYS: ComponentDoc[] = [
         ],
       },
     ],
+  },
+  {
+    slug: 'progress',
+    name: 'Progress',
+    group: 'Display',
+    summary: 'How far along something is, filled with the light.',
+    intro: (
+      <>
+        A recessed track that the light fills. Pass a <InlineCode>value</InlineCode> and it glides to it; leave it out
+        while you can’t tell, and a soft band of light sweeps across instead.
+      </>
+    ),
+    imports: "import { GlassProgress } from 'glass-design-system';",
+    thumb: (
+      <span style={{ width: '9rem' }}>
+        <GlassProgress aria-label="Example" value={62} />
+      </span>
+    ),
+    demos: [
+      { id: 'progress/Basic', title: 'Values and sizes', description: 'A label names it and shows the value; format says it in your words.' },
+      { id: 'progress/Live', title: 'A changing value', description: 'The fill glides to each new value.' },
+      { id: 'progress/Indeterminate', title: 'Indeterminate', description: 'No value: a band of light sweeps across until you know more.' },
+    ],
+    props: [
+      {
+        rows: [
+          { name: 'value', type: 'number', description: 'From 0 to max. Leave it out for indeterminate.' },
+          { name: 'max', type: 'number', default: '100', description: 'The value that fills the track.' },
+          { name: 'label', type: 'ReactNode', description: 'Shown above the track and names it. Without it, pass aria-label.' },
+          { name: 'showValue', type: 'boolean', default: 'true', description: 'Show the value opposite the label.' },
+          { name: 'format', type: '(value, max) => string', default: 'whole %', description: 'How the value reads, on screen and to screen readers.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Track thickness: 4, 6 or 10px.' },
+        ],
+      },
+    ],
+    css: `<div class="glass-progress" role="progressbar" aria-label="Upload"
+     aria-valuemin="0" aria-valuemax="100" aria-valuenow="42" style="--value: 0.42">
+  <div class="glass-progress__bar"></div>
+</div>`,
+    guidelines: {
+      dos: ['Say what’s happening in the label, and what’s left in the value.', 'Indeterminate until the first real number arrives.'],
+      donts: ['A progress bar for anything under a second: show the result.', 'Faking smooth progress. Real, uneven numbers are fine.'],
+    },
+  },
+  {
+    slug: 'disclosure',
+    name: 'Disclosure',
+    group: 'Display',
+    summary: 'A row that opens to show more; an accordion when they share a name.',
+    intro: (
+      <>
+        The browser’s own <InlineCode>&lt;details&gt;</InlineCode>, styled: it works with the keyboard, with
+        find-in-page and without JavaScript. Give several the same <InlineCode>name</InlineCode> and only one stays
+        open. Opening glides where the browser can animate to <InlineCode>height: auto</InlineCode>.
+      </>
+    ),
+    imports: "import { GlassDisclosure } from 'glass-design-system';",
+    thumb: (
+      <span style={{ width: '9rem', pointerEvents: 'none' }}>
+        <GlassDisclosure summary="Details">More</GlassDisclosure>
+      </span>
+    ),
+    demos: [
+      { id: 'disclosure/Basic', title: 'A list of rows', description: 'Hairlines between them; the last one drops its own.' },
+      { id: 'disclosure/Accordion', title: 'Accordion', description: 'name="faq" on each: opening one closes the rest. No state.' },
+    ],
+    props: [
+      {
+        rows: [
+          { name: 'summary', type: 'ReactNode', description: 'The row that’s always visible.' },
+          { name: 'name', type: 'string', description: 'Share it between disclosures to make an accordion.' },
+          { name: 'open', type: 'boolean', description: 'Open it. Pair with onToggle to follow the user.' },
+          { name: 'onToggle', type: '(event) => void', description: 'Called after it opens or closes; read event.currentTarget.open.' },
+        ],
+      },
+    ],
+    css: `<details class="glass-disclosure" name="faq">
+  <summary>Can I use it without React?</summary>
+  <div class="glass-disclosure__body">Yes: every component is a class first.</div>
+</details>`,
+    guidelines: {
+      dos: ['Questions, settings and details people look for, not things everyone needs.', 'Write summaries that answer “what’s in here?”.'],
+      donts: ['Hiding the one thing the screen is for.', 'Nesting disclosures inside disclosures.'],
+    },
   },
 ];
