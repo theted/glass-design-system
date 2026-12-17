@@ -9,9 +9,15 @@
    Everything is drawn by the element itself and its two pseudo-elements:
      background     the tint, density scaled by --glass-opacity
      box-shadow     elevation plus a hairline of light on the top lip
-     ::before       the rim: the 1px edge, catching the light (on top)
+     ::before       the rim: an even 1px edge, and a soft glint where it
+                    catches the light, scaled by --glass-glint (on top)
      ::after        the sheen: a pool of light under the pointer (beneath
                     your content, so children need no wrapper)
+
+   --glass-sheen is how much a pane answers the pointer: it sets both the
+   sheen and how far hovering brightens the rim. At 0, hovering changes
+   nothing; with --glass-glint at 0 as well, a pane is an even, unlit sheet
+   of frosted glass.
 
    The light follows four registered properties. Hovering sets --glass-hover
    in CSS; useGlassPointer() (built into <GlassPanel>) writes the rest
@@ -33,6 +39,10 @@
 @layer components {
 
   .glass {
+    /* How far hovering lifts the light, 0 → 1. At the default sheen (0.12)
+       it's about half of what it could be. */
+    --_lift: min(1, var(--glass-hover) * var(--glass-sheen) * 4);
+
     /* Per-intensity values; the modifiers below change only these. */
     --_tint: 0.3;
     --_edge: 0.3;
@@ -41,14 +51,23 @@
     --_saturate: 1.5;
     --_elevation: var(--elevation-2);
 
+    /* Opt-in layers: a warm glow (.glass--glow) and the grain. Each pane sets
+       its own, so a nested pane never inherits its parent's glow. */
+    --_glow: linear-gradient(transparent, transparent);
+    --_depth: 0;
+    --_grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='192' height='192' filter='url(%23n)'/%3E%3C/svg%3E");
+
     position: relative;
     isolation: isolate;
     border-radius: var(--radius-panel);
-    background-color: oklch(0.21 0.034 var(--glass-hue) / calc(var(--_tint) * var(--glass-opacity)));
+    /* A pane nested in another is a shade lighter: depth by lightness, not
+       by opacity, so it never reads as thinner glass. */
+    background-color: oklch(calc(0.21 + var(--_depth) * 0.035) 0.034 var(--glass-hue) / calc(var(--_tint) * var(--glass-opacity)));
+    background-image: var(--_glow), var(--_grain);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--_saturate));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--_saturate));
     box-shadow:
-      inset 0 1px 0 oklch(0.95 0.06 calc(var(--light-hue) + 6) / var(--_lip)),
+      inset 0 1px 0 oklch(0.95 calc(0.015 + 0.045 * var(--glass-glint)) calc(var(--light-hue) + 6) / var(--_lip)),
       inset 0 -1px 0 oklch(0.05 0.02 var(--glass-hue) / 0.25),
       var(--_elevation);
     transition:
@@ -76,18 +95,34 @@
     --_elevation: var(--elevation-3);
   }
 
-  /* The rim, drawn only on the 1px edge: a uniform hairline with the
-     catch-light laid over it, turned toward wherever the light comes from. */
+  /* The rim, drawn only on the 1px edge: an even hairline, with a glint
+     laid over it, turned toward wherever the light comes from. The glint
+     is broad and soft (it fades over a third of the way round, on a bell
+     curve) and hovering lifts it by --_lift. --glass-glint scales all of
+     it; at 0 the rim is just the hairline. */
   .glass::before {
+    --_glint: calc(var(--glass-glint) * (0.55 + 0.45 * var(--_lift)));
     --_rim-light: conic-gradient(
       from var(--glass-angle),
-      var(--rim-hot) 0deg,
-      var(--rim-warm) 12deg,
-      transparent 70deg,
-      var(--rim-cool) 180deg,
-      transparent 290deg,
-      var(--rim-warm) 348deg,
-      var(--rim-hot) 360deg
+      color-mix(in oklch, var(--rim-hot) calc(var(--_glint) * 80%), transparent) 0deg,
+      color-mix(in oklch, var(--rim-hot) calc(var(--_glint) * 74%), transparent) 10deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 70%), transparent) 22deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 50%), transparent) 38deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 28%), transparent) 56deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 11%), transparent) 76deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 2%), transparent) 98deg,
+      transparent 118deg,
+      color-mix(in oklch, var(--rim-cool) calc(var(--_glint) * 58%), transparent) 160deg,
+      color-mix(in oklch, var(--rim-cool) calc(var(--_glint) * 76%), transparent) 180deg,
+      color-mix(in oklch, var(--rim-cool) calc(var(--_glint) * 58%), transparent) 200deg,
+      transparent 242deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 2%), transparent) 262deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 11%), transparent) 284deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 28%), transparent) 304deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 50%), transparent) 322deg,
+      color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 70%), transparent) 338deg,
+      color-mix(in oklch, var(--rim-hot) calc(var(--_glint) * 74%), transparent) 350deg,
+      color-mix(in oklch, var(--rim-hot) calc(var(--_glint) * 80%), transparent) 360deg
     );
     --_rim-edge: linear-gradient(
       oklch(0.85 0.04 calc(var(--glass-hue) - 8) / var(--_edge)) 0 0
@@ -100,7 +135,7 @@
     border-radius: inherit;
     pointer-events: none;
     background: var(--_rim-light), var(--_rim-edge);
-    opacity: calc(var(--_rim) + var(--glass-hover) * (1 - var(--_rim)));
+    opacity: calc(var(--_rim) + var(--_lift) * (1 - var(--_rim)) * 0.5);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -110,7 +145,7 @@
       linear-gradient(#000 0 0);
   }
 
-  /* The sheen: a broad pool of warm light under the pointer, 30rem across
+  /* The sheen: a broad pool of warm light under the pointer, 36rem across
      whatever the pane's size, so it lifts a whole card rather than lighting
      a spot. Its falloff is the backdrop's bell curve: flat under the pointer
      and flat where it fades out, with no edge to find. */
@@ -122,7 +157,7 @@
     border-radius: inherit;
     pointer-events: none;
     background: radial-gradient(
-      circle 30rem at calc(var(--glass-x) * 100%) calc(var(--glass-y) * 100%),
+      circle 36rem at calc(var(--glass-x) * 100%) calc(var(--glass-y) * 100%),
       oklch(0.95 0.05 calc(var(--light-hue) + 8) / calc(var(--glass-sheen) * 0.36)) 0%,
       oklch(0.95 0.05 calc(var(--light-hue) + 8) / calc(var(--glass-sheen) * 0.35)) 10%,
       oklch(0.94 0.05 calc(var(--light-hue) + 7) / calc(var(--glass-sheen) * 0.32)) 20%,
@@ -148,7 +183,7 @@
   /* Opt-in: the warm light pooling in the top-right corner, where it comes
      from. For the one pane a screen is about. */
   .glass--glow {
-    background-image: radial-gradient(
+    --_glow: radial-gradient(
       90% 110% at 100% 0%,
       oklch(0.82 0.12 var(--light-hue) / calc(var(--glass-opacity) * 0.16)) 0%,
       oklch(0.82 0.12 var(--light-hue) / calc(var(--glass-opacity) * 0.142)) 20%,
@@ -157,6 +192,41 @@
       oklch(0.8 0.12 var(--light-hue) / calc(var(--glass-opacity) * 0.0075)) 80%,
       transparent 100%
     );
+  }
+
+  /* Nested panes sit a shade lighter (see --_depth on .glass). */
+  .glass .glass {
+    --_depth: 1;
+  }
+
+  /* Dense panes get a faint spectral fringe on the rim, so they read as thick
+     glass. It is scaled by --glass-glint, so it vanishes with the glint. */
+  .glass--strong::before {
+    background:
+      conic-gradient(
+        from calc(var(--glass-angle) + 14deg),
+        transparent 0deg,
+        oklch(0.8 0.16 25 / calc(0.22 * var(--glass-glint))) 14deg,
+        oklch(0.86 0.15 155 / calc(0.2 * var(--glass-glint))) 30deg,
+        oklch(0.74 0.15 235 / calc(0.22 * var(--glass-glint))) 46deg,
+        transparent 62deg
+      ),
+      var(--_rim-light),
+      var(--_rim-edge);
+    background-blend-mode: screen, normal, normal;
+  }
+
+  /* Opt-in: the pane reads as thick glass, with a bright bevel just inside
+     the edge. The bevel is drawn as an inset shadow, which works in every
+     browser; a true lens distortion of the backdrop needs an SVG filter and
+     is not included here. */
+  .glass--refract {
+    box-shadow:
+      inset 0 0 22px -8px oklch(0.97 0.03 var(--glass-hue) / calc(0.34 * var(--glass-glint))),
+      inset 0 0 0 1px oklch(0.97 0.02 var(--glass-hue) / calc(0.08 + 0.12 * var(--glass-glint))),
+      inset 0 1px 0 oklch(0.95 calc(0.015 + 0.045 * var(--glass-glint)) calc(var(--light-hue) + 6) / var(--_lip)),
+      inset 0 -1px 0 oklch(0.05 0.02 var(--glass-hue) / 0.25),
+      var(--_elevation);
   }
 
   /* Opt-in: thick glass splitting the light just past the catch-light. */
@@ -198,9 +268,15 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Focus is a soft warm bloom around the pane, with a hairline ring, so it
+     reads as light falling on the glass rather than a hard outline. */
   :is(a, button).glass:focus-visible {
-    outline: 2px solid var(--color-light);
+    outline: 1px solid oklch(0.9 0.1 var(--light-hue) / 0.8);
     outline-offset: 3px;
+    box-shadow:
+      var(--_elevation),
+      0 0 0 4px oklch(0.85 0.12 var(--light-hue) / 0.14),
+      0 0 22px -2px oklch(0.85 0.12 var(--light-hue) / 0.34);
   }
 
   /* Tilt: the pane leans away from the pointer, like pressing on glass. */
@@ -217,13 +293,17 @@
     opacity: 0;
   }
 
+  /* --reveal-index staggers a run of panes: set it inline, 0, 1, 2 …, and each
+     one starts 40ms after the last. */
   .glass--reveal[data-reveal='in'] {
     animation: glass-condense var(--dur-4) var(--ease-glass) both;
+    animation-delay: calc(var(--reveal-index, 0) * 40ms);
   }
 
   @keyframes glass-condense {
     from {
       opacity: 0;
+      filter: blur(8px);
       transform: translateY(1.25rem) scale(0.985);
       -webkit-backdrop-filter: blur(0px);
       backdrop-filter: blur(0px);

@@ -22,6 +22,8 @@ export interface GlassPanelOwnProps {
   glow?: boolean;
   /** A spectral fringe where the rim splits the light. Default false. */
   prism?: boolean;
+  /** A bright bevel just inside the edge, so the pane reads as thick glass. Default false. */
+  refract?: boolean;
   /** Lean away from the pointer, like pressing on a pane. Default false. */
   tilt?: boolean;
   /** Frost condenses onto the pane the first time it scrolls into view. Default false. */
@@ -53,6 +55,7 @@ export const GlassPanel = <E extends ElementType = 'div'>({
   radius,
   glow = false,
   prism = false,
+  refract = false,
   tilt = false,
   reveal = false,
   pointerLight = true,
@@ -77,6 +80,7 @@ export const GlassPanel = <E extends ElementType = 'div'>({
         radius && `glass--radius-${radius}`,
         glow && 'glass--glow',
         prism && 'glass--prism',
+        refract && 'glass--refract',
         tilt && 'glass--tilt',
         reveal && 'glass--reveal',
         className,

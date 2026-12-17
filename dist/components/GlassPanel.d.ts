@@ -16,6 +16,8 @@ export interface GlassPanelOwnProps {
     glow?: boolean;
     /** A spectral fringe where the rim splits the light. Default false. */
     prism?: boolean;
+    /** A bright bevel just inside the edge, so the pane reads as thick glass. Default false. */
+    refract?: boolean;
     /** Lean away from the pointer, like pressing on a pane. Default false. */
     tilt?: boolean;
     /** Frost condenses onto the pane the first time it scrolls into view. Default false. */
@@ -38,4 +40,4 @@ export type GlassPanelProps<E extends ElementType = 'div'> = PolymorphicProps<E,
  * <GlassPanel as="a" href="/work" radius="card" tilt>…</GlassPanel>
  * ```
  */
-export declare const GlassPanel: <E extends ElementType = "div">({ as, intensity, padding, radius, glow, prism, tilt, reveal, pointerLight, className, ref, ...rest }: GlassPanelProps<E>) => import("react/jsx-runtime").JSX.Element;
+export declare const GlassPanel: <E extends ElementType = "div">({ as, intensity, padding, radius, glow, prism, refract, tilt, reveal, pointerLight, className, ref, ...rest }: GlassPanelProps<E>) => import("react/jsx-runtime").JSX.Element;

@@ -1,6 +1,6 @@
 # Upgrading from 0.x to 1.0
 
-1.0 rebuilds Glass around one idea: **the material is CSS**. A pane used to be seven decorative divs plus inline styles computed in JavaScript; now it's `class="glass"`, tuned by five CSS custom properties. Components are thin, typed wrappers around classes. Backdrop presets, patterns and orbs became one `GlassBackdrop` with nine palettes.
+1.0 rebuilds Glass around one idea: **the material is CSS**. A pane used to be seven decorative divs plus inline styles computed in JavaScript; now it's `class="glass"`, tuned by a handful of CSS custom properties. Components are thin, typed wrappers around classes. Backdrop presets, patterns and orbs became one `GlassBackdrop` with sixteen palettes, five kinds of motion and eight patterns.
 
 Most apps upgrade in three passes: rename components, swap removed props, then move off the old token names (or import `compat.css` and do that last).
 
@@ -111,11 +111,12 @@ The field is now the native element itself (`.glass-input`), with focus in pure 
 | 0.x | 1.0 |
 |---|---|
 | `preset="kiln"` | `palette="kiln"` (the default) |
-| other orb presets | the nearest palette: `drift`/`float`/`breathe` → `kiln`; `aurora`/`silk` → `aurora`; `tide` → `lagoon`; `nebula`/`orbit`/`lava` → `dusk`; `ember`/`pulse` → `ember` |
+| other orb presets | the nearest palette and motion: `drift`/`float` → `kiln`; `breathe`/`pulse` → `motion="breathe"`; `orbit` → `motion="swirl"`; `aurora`/`silk` → `aurora` with `motion="sway"`; `tide` → `lagoon` with `motion="flow"`; `nebula` → `nebula`; `lava`/`ember` → `ember` |
 | `opacity` | `strength` |
 | `blendMode` | removed |
-| `BG_PRESETS` (15 gradients) | `palette` (9), or `--glass-hue` with `kiln` / `abyss` |
-| `PATTERNS` (12 tiles) | `texture="grain" \| "dots" \| "grid"` |
+| `BG_PRESETS` (15 gradients) | `palette` (16; `ink`, `velvet`, `jade` and `opal` are mesh gradients), or `--glass-hue` with `kiln`, `abyss`, `graphite` or `ink` |
+| `PATTERNS` (12 tiles) | `texture`: `grain`, `dots`, `grid`, `lines`, `cross`, `waves`, `hex`, `rings`, `topo`, or grain plus one as an array |
+| the sun in the top right | `palette="dusk"`, `"dawn"` or `"lagoon"`, the only palettes with one |
 
 The backdrop sits at `z-index: -1`, so page content needs no `position: relative; z-index: 1`. Without `fixed` it fills the nearest `.glass-stage`.
 
@@ -136,14 +137,14 @@ A custom surface is a class now, not a style object:
 + return <div className="glass glass--glow glass--radius-sheet">{children}</div>;
 ```
 
-Add `useGlassPointer(ref)` if the light should follow the pointer (`GlassPanel` does this for you). Modifiers: `glass--subtle`, `glass--strong`, `glass--pad-sm|md|lg`, `glass--radius-*`, `glass--glow`, `glass--prism`, `glass--tilt`, `glass--reveal`.
+Add `useGlassPointer(ref)` if the light should follow the pointer (`GlassPanel` does this for you). Modifiers: `glass--subtle`, `glass--strong`, `glass--pad-sm|md|lg`, `glass--radius-*`, `glass--glow`, `glass--prism`, `glass--refract`, `glass--tilt`, `glass--reveal`.
 
 ### `GlassProvider`
 
 | 0.x | 1.0 |
 |---|---|
 | `blur`, `opacity` | unchanged |
-| `lightAlpha` | `sheen` |
+| `lightAlpha` | `sheen` (and `glint` for the rim) |
 | `shadowAlpha` | removed (the shade layer is gone) |
 | | `hue`, `lightHue` (new): the palette |
 
@@ -196,7 +197,7 @@ Kept: `--font-*`, `--color-text`, `--color-text-muted`, `--color-text-subtle`, `
 | `--glass-rim-*`, `--glass-spectrum` | `--rim-hot`, `--rim-warm`, `--rim-cool`; `glass--prism` | |
 | `text-bevel`, `text-bevel-strong`, `text-bevel-ink` | nothing: text on glass doesn't need it | ✓ |
 
-New: the knobs (`--glass-hue`, `--light-hue`, `--glass-blur`, `--glass-opacity`, `--glass-sheen`), `--color-line*`, `--color-fill*`, `--color-well`, `--color-shadow`, `--color-on-light`, `--color-info`, `--control-xs/sm/md/lg`, `--page-narrow`.
+New: the knobs (`--glass-hue`, `--light-hue`, `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`), `--color-line*`, `--color-fill*`, `--color-well`, `--color-shadow`, `--color-on-light`, `--color-info`, `--control-xs/sm/md/lg`, `--page-narrow`.
 
 ---
 
@@ -215,3 +216,26 @@ New: the knobs (`--glass-hue`, `--light-hue`, `--glass-blur`, `--glass-opacity`,
 ### The portfolio
 
 Done in the same change as 1.0: `GlassBackdrop` replaces the hand-built backdrop, `GlassNav` the hand-rolled sliding marker, `GlassField` the labels, and the Tailwind bridge the arbitrary-value colours.
+
+## 6. Within 1.x: light became optional
+
+If you installed an earlier 1.0 commit, bumping changes how things look, not what compiles:
+
+- **Only three backdrops have a sun.** Every palette is deeper and smoother, with its own layout, and `kiln` has no sun any more. For a light source, use `dusk`, `dawn` or `lagoon`; their sun follows `--light-hue`.
+- **The rim's glint is softer and has a knob.** `--glass-glint` (0.6; `glint` on `GlassProvider`) scales it; 1 is about as bright as before, 0 is an even, unlit rim.
+- **Hovering is subtler, and one knob sets all of it.** `--glass-sheen` now sets how far hovering brightens the rim as well as the pool of light under the pointer, and defaults to 0.12 (was 0.22). At 0, hovering changes nothing. Set it on `:root` to taste; about 0.25 is close to the old look.
+- **`motion` takes a kind** (`'drift'`, `'swirl'`, `'breathe'`, `'flow'`, `'sway'`) as well as a boolean, and `texture` takes an array so grain combines with a pattern. `true`, `false` and single textures work as before.
+- **New:** `GlassProgress`, `GlassDisclosure`, `GLASS_MOTIONS`, the palettes `graphite`, `nebula` and `orchid`, and four mesh palettes, `ink`, `velvet`, `jade` and `opal`.
+
+## 7. 1.1: a new house look
+
+Nothing was removed or renamed, so everything compiles. What you see changes:
+
+- **Petrol glass, apricot light.** `--glass-hue` defaults to 218 (was 262, cobalt) and `--light-hue` to 52 (was 76, amber). For the old colours, set them back on `:root`:
+  ```css
+  :root { --glass-hue: 262; --light-hue: 76; }
+  ```
+- **The default backdrop is `tide`**, petrol and deep-sea blue. The old default is still there as `palette="kiln"` (it follows `--glass-hue`, and wants about 262).
+- **New fonts.** Funnel Display for headings and Funnel Sans for text replace Bricolage Grotesque and Schibsted Grotesk; the woff2 files in `dist/fonts/` are renamed to match. If you preload them by filename, preload `funnel-display-latin-wght-normal` and `funnel-sans-latin-wght-normal` instead. To keep your own fonts, set `--font-display` and `--font-body`.
+- **Buttons, tabs and segmented controls are rounded rectangles**, not pills: they use the new `--radius-control`, which follows `--glass-roundness`. For pills again: `:root, .glass-scope { --radius-control: var(--radius-round); }`.
+- **New on `GlassBackdrop`:** `shape` (`'orbs'`, `'halos'`, `'beams'`, `'shards'`; `GLASS_SHAPES` lists them), the palettes `tide`, `glacier`, `noir`, `bloom` and `reef`, and the patterns `stars`, `iso` and `scan`.

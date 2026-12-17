@@ -1,6 +1,6 @@
 {
   "name": "glass-design-system",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -41,7 +41,7 @@
     "typescript": "^5.9.3",
     "vite": "^8.0.0"
   },
-  "description": "Cool glass, warm light: a frosted-glass design system for React 19. One material, five CSS knobs.",
+  "description": "Cool glass, warm light: a frosted-glass design system for React 19. One material, seven CSS knobs.",
   "keywords": [
     "react",
     "design-system",

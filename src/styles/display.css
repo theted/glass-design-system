@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Display — badges, keys, dividers, navigation, toasts.
+   Display — badges, keys, dividers, navigation, toasts, progress,
+   disclosures.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @layer components {
@@ -30,6 +31,14 @@
   .glass-badge:not(.glass-badge--neutral) {
     border-color: color-mix(in oklch, var(--_tone) 34%, transparent);
     background-color: color-mix(in oklch, var(--_tone) 13%, transparent);
+  }
+
+  /* Status badges catch a faint coloured glow on the rim, not a solid fill,
+     so the status reads as light on the glass. */
+  .glass-badge:not(.glass-badge--neutral) {
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.1),
+      0 0 14px -5px color-mix(in oklch, var(--_tone) 55%, transparent);
   }
 
   .glass-badge--neutral { --_tone: var(--color-text-muted); }
@@ -190,7 +199,7 @@
     min-height: var(--_h);
     padding: 0 0.9rem;
     border: 0;
-    border-radius: var(--radius-round);
+    border-radius: calc(var(--radius-control) - 0.125rem);
     background: none;
     color: var(--color-text-subtle);
     font-family: var(--font-body);
@@ -298,10 +307,174 @@
   .glass-toast--error { --_tone: var(--color-danger); }
   .glass-toast--info { --_tone: var(--color-light); }
 
+  /* ── Progress ─────────────────────────────────────────────────────────────
+     How far along something is: a recessed track that the light fills.
+     Without a value it's indeterminate, and a soft band of light sweeps
+     across instead. --value is 0 → 1. */
+
+  .glass-progress-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .glass-progress-field__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+
+  .glass-progress-field__value {
+    color: var(--color-text-subtle);
+    font-family: var(--font-code);
+    font-size: var(--step--2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .glass-progress {
+    --_h: 0.375rem;
+    --value: 0;
+    position: relative;
+    height: var(--_h);
+    overflow: hidden;
+    border-radius: var(--radius-round);
+    background: var(--color-well);
+    box-shadow: inset 0 1px 2px oklch(0.04 0.02 var(--glass-hue) / 0.6), 0 1px 0 oklch(1 0 0 / 0.06);
+  }
+
+  .glass-progress--sm { --_h: 0.25rem; }
+  .glass-progress--lg { --_h: 0.625rem; }
+
+  .glass-progress__bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--value) * 100%);
+    border-radius: inherit;
+    background: linear-gradient(90deg, oklch(0.78 0.14 calc(var(--light-hue) - 10)), oklch(0.9 0.1 calc(var(--light-hue) + 8)));
+    box-shadow: 0 0 10px -2px oklch(0.84 0.13 var(--light-hue) / 0.6);
+    transition: width var(--dur-3) var(--ease-glass);
+  }
+
+  .glass-progress--indeterminate .glass-progress__bar {
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      oklch(0.82 0.13 var(--light-hue) / 0),
+      oklch(0.86 0.12 var(--light-hue) / 0.9) 40% 60%,
+      oklch(0.9 0.1 calc(var(--light-hue) + 8) / 0)
+    );
+    box-shadow: none;
+    animation: glass-progress-sweep 1.8s var(--ease-glass) infinite;
+  }
+
+  @keyframes glass-progress-sweep {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(222%); }
+  }
+
+  /* ── Disclosure ───────────────────────────────────────────────────────────
+     A native <details>: a row that opens to show more. Give several the
+     same name and only one stays open, an accordion. Opening glides where
+     the browser can animate to height: auto, and snaps elsewhere. */
+
+  .glass-disclosure {
+    border-bottom: 1px solid var(--color-line);
+    interpolate-size: allow-keywords;
+  }
+
+  .glass-disclosure:last-child {
+    border-bottom-color: transparent;
+  }
+
+  .glass-disclosure > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-radius: var(--radius-chip);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    font-weight: 500;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .glass-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The chevron: down when closed, up when open. */
+  .glass-disclosure > summary::after {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: var(--space-1);
+    border-right: 1.5px solid var(--color-text-subtle);
+    border-bottom: 1.5px solid var(--color-text-subtle);
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform var(--dur-3) var(--ease-spring), border-color var(--dur-2) var(--ease-glass);
+  }
+
+  .glass-disclosure[open] > summary::after {
+    transform: translateY(25%) rotate(225deg);
+  }
+
+  @media (hover: hover) {
+    .glass-disclosure > summary:hover::after {
+      border-color: var(--color-text);
+    }
+  }
+
+  .glass-disclosure > summary:focus-visible {
+    outline: 2px solid var(--color-light);
+    outline-offset: 2px;
+  }
+
+  .glass-disclosure::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--dur-3) var(--ease-glass),
+      opacity var(--dur-3) var(--ease-glass),
+      content-visibility var(--dur-3) allow-discrete;
+  }
+
+  .glass-disclosure[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  .glass-disclosure__body {
+    padding-bottom: var(--space-4);
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .glass-toast,
     .glass-toast[data-open='true'] {
       transform: translate(-50%, 0);
+    }
+
+    /* Held still: a dim, full track still says it is working. */
+    .glass-progress--indeterminate .glass-progress__bar {
+      width: 100%;
+      opacity: 0.5;
+      animation: none;
     }
   }
 }

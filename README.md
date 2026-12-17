@@ -1,12 +1,13 @@
 # Glass
 
-**Cool glass, warm light.** A frosted-glass design system for React 19 where every surface is one material, lit from the upper right, and five CSS variables tune all of it.
+**Cool glass, warm light.** A frosted-glass design system for React 19 where every surface is one material over deep, slowly moving colour, and seven CSS variables tune all of it.
 
 Live docs, with every component, example and its source: **[glass.sundbergsolutions.se](https://glass.sundbergsolutions.se)**
 
-- **One material, one class.** `class="glass"` draws the tint, the rim that catches the light and the sheen that follows the pointer. The React components are thin, typed wrappers around classes like it, so the whole system also works in plain HTML.
-- **Six knobs.** `--glass-blur`, `--glass-opacity`, `--glass-sheen`, `--glass-hue`, `--light-hue` and `--glass-roundness` are CSS custom properties. Set them on `:root`, on a sidebar, or with `<GlassProvider>`; every pane follows.
-- **Cool glass, warm light.** The glass, the ground and every neutral share one hue. The light is the only warm colour: rims, focus, the primary action, anything switched on.
+- **One material, one class.** `class="glass"` draws the tint, the rim that glints where it catches the light and the sheen that follows the pointer. The React components are thin, typed wrappers around classes like it, so the whole system also works in plain HTML.
+- **Seven knobs.** `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue` and `--glass-roundness` are CSS custom properties. Set them on `:root`, on a sidebar, or with `<GlassProvider>`; every pane follows.
+- **Light is optional.** Colour comes from the backdrop: twenty-one deep, smooth palettes (fields of colour, mesh gradients, and three with a low sun) with five kinds of slow motion, eleven patterns and four kinds of floating shape (orbs, halos, beams, shards). With `--glass-glint` and `--glass-sheen` at 0 nothing is lit at all.
+- **Cool glass, warm light.** The glass, the ground and every neutral share one hue. Whatever catches the light is the only warm colour: glints, focus, the primary action, anything switched on.
 - **No re-renders on mousemove.** The pointer light lives in registered CSS properties written straight onto the element. The browser interpolates them; React stays idle.
 - **Built on the platform.** Dialogs are `<dialog>`, popovers use the `popover` attribute, form controls are the native elements. Focus, Escape, the top layer and form libraries just work.
 - **Tokens all the way down.** OKLCH colour, a fluid type scale, a ten-step spacing scale, radius, elevation and motion tokens, plus a Tailwind v4 bridge that turns them into utilities.
@@ -39,9 +40,23 @@ export const App = () => (
 );
 ```
 
-Glass needs light behind it: backdrop blur on a flat colour is just grey. `GlassBackdrop fixed` covers the viewport once and sits behind everything.
+Glass needs colour behind it: backdrop blur on a flat colour is just grey. `GlassBackdrop fixed` covers the viewport once and sits behind everything.
 
-The stylesheet brings the fonts (Bricolage Grotesque, Schibsted Grotesk, JetBrains Mono), the tokens in `@layer theme`, a few element defaults in `@layer base`, and every component in `@layer components`. Anything you write, Tailwind utilities included, overrides them without a specificity fight.
+```tsx
+<GlassBackdrop fixed palette="nebula" motion="swirl" texture={['grain', 'dots']} />
+
+// Colour everywhere, slowly turning:
+<GlassBackdrop fixed palette="opal" motion="swirl" texture="grain" />
+```
+
+| | |
+|---|---|
+| `palette` | Fields of colour in the dark: `kiln` (default), `abyss`, `graphite`, `nebula`, `orchid`, `ember`, `forest`, `aurora`, `fjord`. Mesh gradients, colour everywhere: `ink`, `velvet`, `jade`, `opal`. With a low sun in `--light-hue`: `dusk`, `dawn`, `lagoon`. `kiln`, `abyss`, `graphite` and `ink` follow `--glass-hue`. |
+| `motion` | `true` (drift), `false`, or `'drift'`, `'swirl'`, `'breathe'`, `'flow'`, `'sway'`. All very large and slow; reduced motion holds still. |
+| `texture` | `'grain'`, a pattern (`'dots'`, `'grid'`, `'lines'`, `'cross'`, `'waves'`, `'hex'`, `'rings'`, `'topo'`), or both as an array. |
+| `speed`, `strength`, `fixed` | Seconds per beat (8), colour strength (1), cover the viewport. |
+
+The stylesheet brings the fonts (Funnel Display, Funnel Sans, JetBrains Mono), the tokens in `@layer theme`, a few element defaults in `@layer base`, and every component in `@layer components`. Anything you write, Tailwind utilities included, overrides them without a specificity fight.
 
 The fonts ship inside the package as woff2 files in `dist/fonts/`. Your bundler copies them next to your own assets, so they load from your origin and nothing waits on a font service before the first paint. A page downloads only the files it uses, usually the latin cuts of the display and body faces (about 125 kB together). To use other fonts, set `--font-display`, `--font-body` or `--font-code`; a family you replace is never downloaded.
 
@@ -49,12 +64,12 @@ The fonts ship inside the package as woff2 files in `dist/fonts/`. Your bundler 
 
 | | |
 |---|---|
-| **Surfaces** | `GlassPanel` (the material, any element via `as`), `GlassBackdrop` (nine palettes) |
+| **Surfaces** | `GlassPanel` (the material, any element via `as`), `GlassBackdrop` (twenty-one palettes, five motions, four shapes, grain and eleven patterns) |
 | **Actions** | `GlassButton` (primary, secondary, ghost, danger; four sizes; toggle, loading, icon) |
 | **Forms** | `GlassField` (label, hint, error, wired up), `GlassInput` (with leading/trailing), `GlassTextarea`, `GlassSelect`, `GlassCheckbox`, `GlassRadio`, `GlassSwitch`, `GlassSlider`, `GlassSegmented` |
 | **Navigation** | `GlassNav` (a pane glides to the link with `aria-current`) |
 | **Overlays** | `GlassDialog`, `GlassPopover`, `GlassMenu`, `GlassMenuItem`, `GlassToast` |
-| **Display** | `GlassBadge`, `GlassKbd`, `GlassAvatar`, `GlassDivider` |
+| **Display** | `GlassBadge`, `GlassKbd`, `GlassAvatar`, `GlassDivider`, `GlassProgress` (determinate or indeterminate), `GlassDisclosure` (native `<details>`; an accordion when they share a `name`) |
 | **Layout** | `GlassContainer`, `GlassStack`, `GlassCluster`, `GlassGrid`, `GlassSplit` (gaps take only steps on the scale) |
 | **Hooks** | `useGlassPointer`, `useGlassIndicator`, `useGlassReveal`, `useGlass` |
 
@@ -110,9 +125,10 @@ export const Contact = () => {
 :root {
   --glass-blur: 40px;     /* how frosted */
   --glass-opacity: 0.66;  /* tint density, 0 clear → 1 smoked */
-  --glass-sheen: 0.22;    /* the light under the pointer */
-  --glass-hue: 262;       /* the glass, the ground, every neutral (cobalt) */
-  --light-hue: 76;        /* the light: rims, focus, the primary action (amber) */
+  --glass-glint: 0.6;     /* how much rims catch the light, 0 unlit → 1 */
+  --glass-sheen: 0.12;    /* how much a pane lights up on hover, 0 → 0.5 */
+  --glass-hue: 218;       /* the glass, the ground, every neutral (petrol) */
+  --light-hue: 52;        /* the light: glints, focus, the primary action (apricot) */
   --glass-roundness: 1;   /* scales every corner but the pill's: 0 square → 2 twice as round */
 }
 
@@ -166,7 +182,7 @@ Hover lights the rim in pure CSS; `useGlassPointer` (built into `GlassPanel`) ma
 
 ## Upgrading from 0.x
 
-1.0 is a clean break: one CSS-first material instead of seven layered divs, nine backdrop palettes instead of 39 presets, and a dozen new components. The main renames are `GlassPill` → `GlassButton` (accent → primary), `GlassPanel`'s `topGlow`/`spectrum`/`rounded` → `glow`/`prism`/`radius`, and `getGlassStyles()` → `class="glass"`. **[MIGRATION.md](./MIGRATION.md)** lists every change with before-and-after code.
+1.0 is a clean break: one CSS-first material instead of seven layered divs, twenty-one backdrop palettes instead of 39 presets, and a dozen new components. The main renames are `GlassPill` → `GlassButton` (accent → primary), `GlassPanel`'s `topGlow`/`spectrum`/`rounded` → `glow`/`prism`/`radius`, and `getGlassStyles()` → `class="glass"`. **[MIGRATION.md](./MIGRATION.md)** lists every change with before-and-after code.
 
 ## Develop
 

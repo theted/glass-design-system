@@ -10,8 +10,8 @@ export type { GlassConfig, GlassProviderProps } from './components/GlassProvider
 // Surfaces
 export { GlassPanel } from './components/GlassPanel';
 export type { GlassPanelProps, GlassPanelOwnProps, GlassIntensity, GlassPadding, GlassRadius } from './components/GlassPanel';
-export { GlassBackdrop, GLASS_PALETTES, GLASS_TEXTURES } from './components/GlassBackdrop';
-export type { GlassBackdropProps, GlassPalette, GlassTexture } from './components/GlassBackdrop';
+export { GlassBackdrop, GLASS_PALETTES, GLASS_MOTIONS, GLASS_TEXTURES, GLASS_SHAPES } from './components/GlassBackdrop';
+export type { GlassBackdropProps, GlassPalette, GlassMotion, GlassTexture, GlassShape } from './components/GlassBackdrop';
 
 // Actions
 export { GlassButton } from './components/GlassButton';
@@ -48,6 +48,10 @@ export { GlassDivider } from './components/GlassDivider';
 export type { GlassDividerProps } from './components/GlassDivider';
 export { GlassToast } from './components/GlassToast';
 export type { GlassToastProps, GlassToastTone } from './components/GlassToast';
+export { GlassProgress } from './components/GlassProgress';
+export type { GlassProgressProps } from './components/GlassProgress';
+export { GlassDisclosure } from './components/GlassDisclosure';
+export type { GlassDisclosureProps } from './components/GlassDisclosure';
 
 // Layout
 export { GlassContainer, GlassStack, GlassCluster, GlassGrid, GlassSplit } from './components/layout';

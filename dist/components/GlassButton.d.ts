@@ -34,4 +34,4 @@ export type GlassButtonProps<E extends ElementType = 'button'> = PolymorphicProp
  * <GlassButton icon aria-label="Close"><XIcon /></GlassButton>
  * ```
  */
-export declare const GlassButton: <E extends ElementType = "button">({ as, variant, size, pressed, loading, icon, block, className, children, ...rest }: GlassButtonProps<E>) => import("react/jsx-runtime").JSX.Element;
+export declare const GlassButton: <E extends ElementType = "button">({ as, variant, size, pressed, loading, icon, block, className, children, ref, ...rest }: GlassButtonProps<E>) => import("react/jsx-runtime").JSX.Element;

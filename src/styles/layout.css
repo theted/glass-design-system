@@ -95,6 +95,15 @@
   }
 
   /* Hidden visually, still read aloud. */
+  /* A scrolling region whose top and bottom dissolve into the glass, so
+     content slides out of view softly rather than being cut off. */
+  .glass-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+    mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+  }
+
   .glass-sr-only {
     position: absolute;
     width: 1px;
