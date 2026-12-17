@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 export type GlassProgressProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & {
     /** How far along, from 0 to max. Leave it out while you can't tell: the bar becomes indeterminate. */
     value?: number;
-    /** Default 100. */
+    /** Default 100. Anything that isn't a positive number (0 for an empty list, say) counts as 100. */
     max?: number;
     /** Visible label above the track. Without it, pass `aria-label`. */
     label?: ReactNode;
@@ -25,4 +25,4 @@ export type GlassProgressProps = Omit<ComponentPropsWithRef<'div'>, 'children'> 
  * <GlassProgress aria-label="Processing" />
  * ```
  */
-export declare const GlassProgress: ({ value, max, label, showValue, format, size, className, wrapperClassName, style, ...rest }: GlassProgressProps) => import("react/jsx-runtime").JSX.Element;
+export declare const GlassProgress: ({ value, max: maxProp, label, showValue, format, size, className, wrapperClassName, style, ...rest }: GlassProgressProps) => import("react/jsx-runtime").JSX.Element;

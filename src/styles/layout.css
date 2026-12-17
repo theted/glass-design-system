@@ -94,16 +94,22 @@
     max-width: var(--measure);
   }
 
-  /* Hidden visually, still read aloud. */
   /* A scrolling region whose top and bottom dissolve into the glass, so
-     content slides out of view softly rather than being cut off. */
+     content slides out of view softly rather than being cut off. The same
+     depth is padded inside, so the first and last rows (and a focus ring
+     scrolled into view) rest clear of the fade. --glass-scroll-fade sets
+     the depth. */
   .glass-scroll {
+    --glass-scroll-fade: 1.5rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    -webkit-mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
-    mask-image: linear-gradient(transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+    padding-block: var(--glass-scroll-fade);
+    scroll-padding-block: var(--glass-scroll-fade);
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--glass-scroll-fade), #000 calc(100% - var(--glass-scroll-fade)), transparent);
+    mask-image: linear-gradient(transparent, #000 var(--glass-scroll-fade), #000 calc(100% - var(--glass-scroll-fade)), transparent);
   }
 
+  /* Hidden visually, still read aloud. */
   .glass-sr-only {
     position: absolute;
     width: 1px;

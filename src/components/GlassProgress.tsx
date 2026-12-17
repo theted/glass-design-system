@@ -5,7 +5,7 @@ import { cx } from '../utils';
 export type GlassProgressProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & {
   /** How far along, from 0 to max. Leave it out while you can't tell: the bar becomes indeterminate. */
   value?: number;
-  /** Default 100. */
+  /** Default 100. Anything that isn't a positive number (0 for an empty list, say) counts as 100. */
   max?: number;
   /** Visible label above the track. Without it, pass `aria-label`. */
   label?: ReactNode;
@@ -33,7 +33,7 @@ const percent = (value: number, max: number) => `${Math.round((value / max) * 10
  */
 export const GlassProgress = ({
   value,
-  max = 100,
+  max: maxProp = 100,
   label,
   showValue = true,
   format = percent,
@@ -45,6 +45,9 @@ export const GlassProgress = ({
 }: GlassProgressProps) => {
   const labelId = useId();
   const known = value !== undefined;
+  // Dividing by a max of 0 would show NaN%, and a negative one would put
+  // the value below aria-valuemin.
+  const max = Number.isFinite(maxProp) && maxProp > 0 ? maxProp : 100;
   const clamped = known ? Math.min(max, Math.max(0, value)) : 0;
 
   const track = (
@@ -61,7 +64,7 @@ export const GlassProgress = ({
         !known && 'glass-progress--indeterminate',
         className,
       )}
-      style={{ '--value': max > 0 ? clamped / max : 0, ...style } as CSSProperties}
+      style={{ '--value': clamped / max, ...style } as CSSProperties}
       {...rest}
     >
       <div className="glass-progress__bar" />

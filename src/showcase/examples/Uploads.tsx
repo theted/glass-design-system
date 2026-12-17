@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GlassBadge, GlassButton, GlassCluster, GlassPanel, GlassProgress, GlassStack } from 'glass-design-system';
 import { CloseIcon, FileIcon, ImageIcon, UploadIcon } from '../demos/icons';
 
@@ -18,9 +18,12 @@ const INITIAL: Upload[] = [
 ];
 
 // A drop zone cut into the pane, then each file with its own progress.
-// The last one is still being checked, so its bar is indeterminate.
+// The last one is still being checked, so its bar is indeterminate. The
+// file input is hidden and a button opens it, so the keyboard lands on
+// something you can see.
 export default function Uploads() {
   const [files, setFiles] = useState(INITIAL);
+  const picker = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -39,7 +42,7 @@ export default function Uploads() {
           <p className="glass-small">Photos and PDFs, up to 50 MB each.</p>
         </GlassStack>
 
-        <label
+        <div
           style={{
             display: 'grid',
             justifyItems: 'center',
@@ -49,15 +52,15 @@ export default function Uploads() {
             borderRadius: 'var(--radius-card)',
             background: 'var(--color-well)',
             textAlign: 'center',
-            cursor: 'pointer',
           }}
         >
           <UploadIcon width="1.75rem" height="1.75rem" style={{ color: 'var(--color-text-muted)' }} />
-          <span className="glass-small">
-            Drop files here, or <span className="glass-link">browse</span>
-          </span>
-          <input type="file" multiple className="glass-sr-only" />
-        </label>
+          <span className="glass-small">Drop files here, or</span>
+          <GlassButton size="sm" onClick={() => picker.current?.click()}>
+            Browse files
+          </GlassButton>
+          <input ref={picker} type="file" multiple hidden />
+        </div>
 
         <GlassStack as="ul" gap={4} style={{ margin: 0, padding: 0, listStyle: 'none' }}>
           {files.map((f) => {

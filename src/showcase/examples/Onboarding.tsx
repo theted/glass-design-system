@@ -13,6 +13,7 @@ export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('Driftwood');
   const [look, setLook] = useState<GlassPalette>('reef');
+  const [invites, setInvites] = useState('');
   const [digest, setDigest] = useState(true);
   const done = step === STEPS.length;
 
@@ -56,7 +57,13 @@ export default function Onboarding() {
           {step === 2 && (
             <GlassStack gap={4}>
               <GlassField label="Email addresses" hint="Separate them with commas.">
-                <GlassInput type="email" multiple placeholder="grace@example.com, alan@example.com" />
+                <GlassInput
+                  type="email"
+                  multiple
+                  placeholder="grace@example.com, alan@example.com"
+                  value={invites}
+                  onChange={(e) => setInvites(e.target.value)}
+                />
               </GlassField>
               <GlassSwitch block checked={digest} onChange={setDigest}>
                 Send everyone a weekly digest

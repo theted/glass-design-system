@@ -102,8 +102,11 @@
      it; at 0 the rim is just the hairline. */
   .glass::before {
     --_glint: calc(var(--glass-glint) * (0.55 + 0.45 * var(--_lift)));
+    /* Where the rim's light comes from: the pointer's direction, or, with
+       --glass-sheen at 0, where it rests (45deg), so the rim holds still. */
+    --_angle: calc(45deg + (var(--glass-angle) - 45deg) * min(1, var(--glass-sheen) * 1000));
     --_rim-light: conic-gradient(
-      from var(--glass-angle),
+      from var(--_angle),
       color-mix(in oklch, var(--rim-hot) calc(var(--_glint) * 80%), transparent) 0deg,
       color-mix(in oklch, var(--rim-hot) calc(var(--_glint) * 74%), transparent) 10deg,
       color-mix(in oklch, var(--rim-warm) calc(var(--_glint) * 70%), transparent) 22deg,
@@ -204,7 +207,7 @@
   .glass--strong::before {
     background:
       conic-gradient(
-        from calc(var(--glass-angle) + 14deg),
+        from calc(var(--_angle) + 14deg),
         transparent 0deg,
         oklch(0.8 0.16 25 / calc(0.22 * var(--glass-glint))) 14deg,
         oklch(0.86 0.15 155 / calc(0.2 * var(--glass-glint))) 30deg,
@@ -229,17 +232,20 @@
       var(--_elevation);
   }
 
-  /* Opt-in: thick glass splitting the light just past the catch-light. */
+  /* Opt-in: thick glass splitting the light just past the catch-light. Like
+     the glint it fades with --glass-glint: full strength from the default
+     (0.6) up, gone at 0. */
   .glass--prism::before {
+    --_spectrum: calc(0.9 * min(1, var(--glass-glint) / 0.6));
     background:
       conic-gradient(
-        from calc(var(--glass-angle) + 14deg),
+        from calc(var(--_angle) + 14deg),
         transparent 0deg,
-        oklch(0.72 0.2 25 / 0.9) 12deg,
-        oklch(0.88 0.17 95 / 0.9) 24deg,
-        oklch(0.82 0.17 155 / 0.9) 36deg,
-        oklch(0.72 0.16 235 / 0.9) 48deg,
-        oklch(0.62 0.22 300 / 0.9) 60deg,
+        oklch(0.72 0.2 25 / var(--_spectrum)) 12deg,
+        oklch(0.88 0.17 95 / var(--_spectrum)) 24deg,
+        oklch(0.82 0.17 155 / var(--_spectrum)) 36deg,
+        oklch(0.72 0.16 235 / var(--_spectrum)) 48deg,
+        oklch(0.62 0.22 300 / var(--_spectrum)) 60deg,
         transparent 76deg
       ),
       var(--_rim-light),

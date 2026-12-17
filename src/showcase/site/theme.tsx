@@ -26,15 +26,25 @@ export const THEME_DEFAULTS: SiteTheme = {
 const KEY = 'glass-showcase-theme';
 
 // Only what differs from the defaults is saved, so a new default reaches
-// everyone who hasn't changed that knob. Older versions saved every knob (a
-// sheen of 0.22 or 0.16 is an old default, not a choice), stored motion as a
-// boolean and grain as the texture, and had a sun switch.
+// everyone who hasn't changed that knob. Older versions saved every knob,
+// stored motion as a boolean and grain as the texture, and had a sun switch.
+// A boolean motion marks such a save: in it, a value equal to a default of
+// its day was never a choice, so it gives way to today's default.
+const OLD_DEFAULTS: Record<string, unknown[]> = {
+  sheen: [0.22, 0.16],
+  hue: [262],
+  lightHue: [76],
+  palette: ['kiln'],
+};
+
 const load = (): SiteTheme => {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    const known = Object.fromEntries(Object.entries(saved).filter(([k]) => k in THEME_DEFAULTS));
+    const old = typeof saved.motion === 'boolean';
+    const known = Object.fromEntries(
+      Object.entries(saved).filter(([k, v]) => k in THEME_DEFAULTS && !(old && OLD_DEFAULTS[k]?.includes(v))),
+    );
     const theme: SiteTheme = { ...THEME_DEFAULTS, ...known };
-    if (saved.sheen === 0.22 || saved.sheen === 0.16) theme.sheen = THEME_DEFAULTS.sheen;
     if (saved.motion === true) theme.motion = 'drift';
     if (saved.motion === false) theme.motion = 'still';
     if (saved.texture === 'grain') Object.assign(theme, { texture: 'none', grain: true });

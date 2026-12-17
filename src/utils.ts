@@ -15,14 +15,26 @@ export type PolymorphicProps<E extends ElementType, Own = object> = Own & {
   as?: E;
 } & Omit<ComponentPropsWithRef<E>, keyof Own | 'as'>;
 
-/** One callback ref that feeds several refs (object or function). */
+/**
+ * One callback ref that feeds several refs (object or function). A callback
+ * ref may return a cleanup (React 19); it runs when the element goes away
+ * or the ref changes. Refs without one are set back to null then.
+ */
 export const mergeRefs =
   <T>(...refs: (Ref<T> | undefined)[]): RefCallback<T> =>
   (node) => {
-    for (const ref of refs) {
-      if (typeof ref === 'function') ref(node);
-      else if (ref) ref.current = node;
-    }
+    const cleanups = refs.map((ref) => {
+      if (typeof ref === 'function') {
+        const cleanup = ref(node);
+        return typeof cleanup === 'function' ? cleanup : () => void ref(null);
+      }
+      if (!ref) return undefined;
+      ref.current = node;
+      return () => {
+        ref.current = null;
+      };
+    });
+    return () => cleanups.forEach((cleanup) => cleanup?.());
   };
 
 /** mergeRefs, kept stable across renders while the refs don't change. */

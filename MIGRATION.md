@@ -222,7 +222,7 @@ Done in the same change as 1.0: `GlassBackdrop` replaces the hand-built backdrop
 If you installed an earlier 1.0 commit, bumping changes how things look, not what compiles:
 
 - **Only three backdrops have a sun.** Every palette is deeper and smoother, with its own layout, and `kiln` has no sun any more. For a light source, use `dusk`, `dawn` or `lagoon`; their sun follows `--light-hue`.
-- **The rim's glint is softer and has a knob.** `--glass-glint` (0.6; `glint` on `GlassProvider`) scales it; 1 is about as bright as before, 0 is an even, unlit rim.
+- **The rim's glint is softer and has a knob.** `--glass-glint` (0.6; `glint` on `GlassProvider`) scales it; 1 is about as bright as before, 0 is an even, unlit rim. `GlassConfig`, what `useGlass()` returns, has a `glint` field for it. The one thing that stops compiling is an object you typed as a whole `GlassConfig` yourself: add `glint`, or type it `Partial<GlassConfig>`, which is what `GlassProvider` and `glassVars` take.
 - **Hovering is subtler, and one knob sets all of it.** `--glass-sheen` now sets how far hovering brightens the rim as well as the pool of light under the pointer, and defaults to 0.12 (was 0.22). At 0, hovering changes nothing. Set it on `:root` to taste; about 0.25 is close to the old look.
 - **`motion` takes a kind** (`'drift'`, `'swirl'`, `'breathe'`, `'flow'`, `'sway'`) as well as a boolean, and `texture` takes an array so grain combines with a pattern. `true`, `false` and single textures work as before.
 - **New:** `GlassProgress`, `GlassDisclosure`, `GLASS_MOTIONS`, the palettes `graphite`, `nebula` and `orchid`, and four mesh palettes, `ink`, `velvet`, `jade` and `opal`.

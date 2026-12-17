@@ -4,21 +4,21 @@ import { CloudIcon, RainIcon, SunIcon, WindIcon } from '../demos/icons';
 
 type Icon = ComponentType<{ width?: string; height?: string }>;
 
-const HOURS: { at: string; icon: Icon; temp: number }[] = [
-  { at: 'Now', icon: CloudIcon, temp: 11 },
-  { at: '14', icon: CloudIcon, temp: 12 },
-  { at: '15', icon: SunIcon, temp: 13 },
-  { at: '16', icon: SunIcon, temp: 13 },
-  { at: '17', icon: CloudIcon, temp: 11 },
-  { at: '18', icon: RainIcon, temp: 9 },
+const HOURS: { at: string; icon: Icon; sky: string; temp: number }[] = [
+  { at: 'Now', icon: CloudIcon, sky: 'Cloudy', temp: 11 },
+  { at: '14', icon: CloudIcon, sky: 'Cloudy', temp: 12 },
+  { at: '15', icon: SunIcon, sky: 'Sunny', temp: 13 },
+  { at: '16', icon: SunIcon, sky: 'Sunny', temp: 13 },
+  { at: '17', icon: CloudIcon, sky: 'Cloudy', temp: 11 },
+  { at: '18', icon: RainIcon, sky: 'Rain', temp: 9 },
 ];
 
-const DAYS: { day: string; icon: Icon; low: number; high: number }[] = [
-  { day: 'Today', icon: CloudIcon, low: 6, high: 13 },
-  { day: 'Fri', icon: RainIcon, low: 5, high: 9 },
-  { day: 'Sat', icon: WindIcon, low: 3, high: 8 },
-  { day: 'Sun', icon: SunIcon, low: 2, high: 11 },
-  { day: 'Mon', icon: SunIcon, low: 4, high: 14 },
+const DAYS: { day: string; icon: Icon; sky: string; low: number; high: number }[] = [
+  { day: 'Today', icon: CloudIcon, sky: 'Cloudy', low: 6, high: 13 },
+  { day: 'Fri', icon: RainIcon, sky: 'Rain', low: 5, high: 9 },
+  { day: 'Sat', icon: WindIcon, sky: 'Windy', low: 3, high: 8 },
+  { day: 'Sun', icon: SunIcon, sky: 'Sunny', low: 2, high: 11 },
+  { day: 'Mon', icon: SunIcon, sky: 'Sunny', low: 4, high: 14 },
 ];
 
 // The week's range, so every day's bar sits on the same scale.
@@ -27,7 +27,8 @@ const MAX = Math.max(...DAYS.map((d) => d.high));
 const at = (t: number) => `${((t - MIN) / (MAX - MIN)) * 100}%`;
 
 // A weather card: strong glass for the card, subtle panes for each hour,
-// and each day's range as a bar cut into a well.
+// and each day's range as a bar cut into a well. The icons are hidden from
+// screen readers, so each one has its word beside it.
 export default function Weather() {
   return (
     <GlassPanel intensity="strong" radius="sheet" padding="sm" style={{ width: 'min(100%, 25rem)' }}>
@@ -46,7 +47,7 @@ export default function Weather() {
         </GlassCluster>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 'var(--space-2)' }}>
-          {HOURS.map(({ at: hour, icon: Icon, temp }) => (
+          {HOURS.map(({ at: hour, icon: Icon, sky, temp }) => (
             <GlassPanel
               key={hour}
               intensity="subtle"
@@ -57,6 +58,7 @@ export default function Weather() {
             >
               <span className="glass-caption">{hour}</span>
               <Icon />
+              <span className="glass-sr-only">{sky}</span>
               <span className="glass-label" style={{ color: 'var(--color-text)' }}>{temp}°</span>
             </GlassPanel>
           ))}
@@ -65,9 +67,12 @@ export default function Weather() {
         <GlassDivider />
 
         <GlassStack as="ul" gap={3} style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-          {DAYS.map(({ day, icon: Icon, low, high }) => (
+          {DAYS.map(({ day, icon: Icon, sky, low, high }) => (
             <li key={day} style={{ display: 'grid', gridTemplateColumns: '3.5rem 1.5rem 2rem 1fr 2rem', alignItems: 'center', gap: 'var(--space-3)' }}>
-              <span className="glass-label" style={{ color: 'var(--color-text)' }}>{day}</span>
+              <span className="glass-label" style={{ color: 'var(--color-text)' }}>
+                {day}
+                <span className="glass-sr-only">: {sky}</span>
+              </span>
               <Icon />
               <span className="glass-small" style={{ textAlign: 'right' }}>{low}°</span>
               <span

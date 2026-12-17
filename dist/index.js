@@ -3,7 +3,16 @@ import { Fragment as l, jsx as u, jsxs as d } from "react/jsx-runtime";
 import { createPortal as f } from "react-dom";
 //#region src/utils.ts
 var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
-	for (let n of e) typeof n == "function" ? n(t) : n && (n.current = t);
+	let n = e.map((e) => {
+		if (typeof e == "function") {
+			let n = e(t);
+			return typeof n == "function" ? n : () => void e(null);
+		}
+		if (e) return e.current = t, () => {
+			e.current = null;
+		};
+	});
+	return () => n.forEach((e) => e?.());
 }, h = (...e) => o(() => m(...e), e), g = (e) => `var(--space-${e})`, _ = {
 	blur: 40,
 	opacity: .66,
@@ -673,22 +682,22 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 	});
 	return typeof document > "u" ? c : f(c, document.body);
 }, he = (e, t) => `${Math.round(e / t * 100)}%`, ge = ({ value: e, max: t = 100, label: n, showValue: r = !0, format: a = he, size: o = "md", className: s, wrapperClassName: c, style: l, ...f }) => {
-	let m = i(), h = e !== void 0, g = h ? Math.min(t, Math.max(0, e)) : 0, _ = /* @__PURE__ */ u("div", {
+	let m = i(), h = e !== void 0, g = Number.isFinite(t) && t > 0 ? t : 100, _ = h ? Math.min(g, Math.max(0, e)) : 0, v = /* @__PURE__ */ u("div", {
 		role: "progressbar",
 		"aria-valuemin": 0,
-		"aria-valuemax": t,
-		"aria-valuenow": h ? g : void 0,
-		"aria-valuetext": h ? a(g, t) : void 0,
+		"aria-valuemax": g,
+		"aria-valuenow": h ? _ : void 0,
+		"aria-valuetext": h ? a(_, g) : void 0,
 		"aria-labelledby": n == null ? void 0 : m,
 		className: p("glass-progress", o !== "md" && `glass-progress--${o}`, !h && "glass-progress--indeterminate", s),
 		style: {
-			"--value": t > 0 ? g / t : 0,
+			"--value": _ / g,
 			...l
 		},
 		...f,
 		children: /* @__PURE__ */ u("div", { className: "glass-progress__bar" })
 	});
-	return n == null ? _ : /* @__PURE__ */ d("div", {
+	return n == null ? v : /* @__PURE__ */ d("div", {
 		className: p("glass-progress-field", c),
 		children: [/* @__PURE__ */ d("div", {
 			className: "glass-progress-field__head",
@@ -697,9 +706,9 @@ var p = (...e) => e.filter(Boolean).join(" "), m = (...e) => (t) => {
 				children: n
 			}), r && h && /* @__PURE__ */ u("span", {
 				className: "glass-progress-field__value",
-				children: a(g, t)
+				children: a(_, g)
 			})]
-		}), _]
+		}), v]
 	});
 }, _e = ({ summary: e, className: t, children: n, ...r }) => /* @__PURE__ */ d("details", {
 	className: p("glass-disclosure", t),
