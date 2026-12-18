@@ -2,7 +2,11 @@
 
 **Cool glass, warm light.** A frosted-glass design system for React 19 where every surface is one material over deep, slowly moving colour, and seven CSS variables tune all of it.
 
+![The docs site's front page: the headline "Cool glass, warm light." beside glass panels holding a list, a music player, a segmented control, a switch and a toast, over a petrol and blue backdrop](docs/screenshot.webp)
+
 Live docs, with every component, example and its source: **[glass.sundbergsolutions.se](https://glass.sundbergsolutions.se)**
+
+![The Components page of the docs: glass tiles previewing the panel, backdrop, button, input, checkbox, switch, slider and segmented control](docs/screenshot-components.webp)
 
 - **One material, one class.** `class="glass"` draws the tint, the rim that glints where it catches the light and the sheen that follows the pointer. The React components are thin, typed wrappers around classes like it, so the whole system also works in plain HTML.
 - **Seven knobs.** `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue` and `--glass-roundness` are CSS custom properties. Set them on `:root`, on a sidebar, or with `<GlassProvider>`; every pane follows.
