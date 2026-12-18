@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import { cx } from '../utils';
@@ -21,6 +21,16 @@ export interface GlassToastProps {
   children: ReactNode;
 }
 
+const subscribe = () => () => {};
+
+/** False on the server and during hydration, true once mounted in the browser. */
+const useMounted = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+
 const ICON: Record<GlassToastTone, string> = {
   success: 'M5 10.5l3.2 3.2L15 7',
   error: 'M6.5 6.5l7 7M13.5 6.5l-7 7',
@@ -30,7 +40,7 @@ const ICON: Record<GlassToastTone, string> = {
 /**
  * A pill of glass that springs up from the bottom edge to say something
  * happened; its icon draws itself in once it lands. Announced politely to
- * screen readers, errors assertively. Rendered into document.body, so it
+ * screen readers, errors assertively. Rendered into document.body after mount (nothing on the server, so prerendered pages hydrate cleanly), so it
  * can sit anywhere in your tree: a fixed element inside glass would
  * otherwise be pinned to the pane (backdrop-filter makes a containing block).
  *
@@ -47,11 +57,20 @@ export const GlassToast = ({
   className,
   children,
 }: GlassToastProps) => {
+  const mounted = useMounted();
+
+  // Latest onClose in a ref, so an inline callback doesn't restart the timer on every parent render.
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    if (!open || !duration || !onClose) return;
-    const timer = setTimeout(onClose, duration);
+    onCloseRef.current = onClose;
+  });
+  const hasOnClose = !!onClose;
+
+  useEffect(() => {
+    if (!open || !duration || !hasOnClose) return;
+    const timer = setTimeout(() => onCloseRef.current?.(), duration);
     return () => clearTimeout(timer);
-  }, [open, duration, onClose]);
+  }, [open, duration, hasOnClose]);
 
   const toast = (
     <div
@@ -70,5 +89,6 @@ export const GlassToast = ({
     </div>
   );
 
-  return typeof document === 'undefined' ? toast : createPortal(toast, document.body);
+  // Server and the hydrating client both render nothing; the portal appears after mount.
+  return mounted ? createPortal(toast, document.body) : null;
 };
