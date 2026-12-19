@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Glass 1.0: a frosted-glass design system for React 19+. Ships an ES module, a stylesheet, a Tailwind v4 bridge and a 0.x compatibility sheet. Every surface is one material, drawn by one class (`.glass`), tuned by seven CSS custom properties: `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue`, `--glass-roundness`. The house look (1.1) is petrol glass (hue 218) under apricot light (hue 52), set in Funnel Display and Funnel Sans, on the `tide` backdrop.
+Glass 1.0: a frosted-glass design system for React 19+. Ships an ES module, a stylesheet and a Tailwind v4 bridge. Every surface is one material, drawn by one class (`.glass`), tuned by seven CSS custom properties: `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue`, `--glass-roundness`. The house look (1.1) is petrol glass (hue 218) under apricot light (hue 52), set in Funnel Display and Funnel Sans, on the `tide` backdrop.
 
 Dependents: the portfolio (theted/sundbergsolutions) and Snippets (theted/snippets). Both install from GitHub and pin a commit in their lockfile.
 
@@ -12,7 +12,7 @@ Dependents: the portfolio (theted/sundbergsolutions) and Snippets (theted/snippe
 npm install
 npm run showcase        # docs site dev server (vite.showcase.config.ts)
 npm run typecheck       # tsc --noEmit over src/, showcase included
-npm run build           # dist/index.js + dist/glass.css, then copies tailwind.css and compat.css
+npm run build           # dist/index.js + dist/glass.css, then copies tailwind.css and the fonts' licence
 npm run build:types     # dist/*.d.ts (drops the stylesheet import from index.d.ts)
 npm run build:showcase  # showcase-dist/, then scripts/check-showcase-css.mjs
 ```
@@ -43,8 +43,7 @@ src/
 │   ├── backdrop.css          ← .glass-backdrop: palettes in three families (fields, mesh, lit) × motion kinds ×
 │   │                            shapes (.glass-backdrop__shape: orbs, halos, beams, shards) × grain/pattern,
 │   │                            .glass-stage
-│   ├── tailwind.css          ← @theme inline reference bridge (copied to dist/, not bundled)
-│   └── compat.css            ← 0.x token aliases + text-bevel (copied to dist/, not bundled)
+│   └── tailwind.css          ← @theme inline reference bridge (copied to dist/, not bundled)
 ├── components/               ← One file per component (layout.tsx holds the five layout primitives)
 ├── hooks/                    ← useGlassPointer, useGlassReveal, useGlassIndicator
 └── showcase/                 ← The docs site (not shipped)

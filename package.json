@@ -12,7 +12,6 @@
     },
     "./styles": "./dist/glass.css",
     "./tailwind": "./dist/tailwind.css",
-    "./compat": "./dist/compat.css",
     "./package.json": "./package.json"
   },
   "files": [
