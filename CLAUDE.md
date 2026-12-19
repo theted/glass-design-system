@@ -86,5 +86,5 @@ src/
 ## Guidelines for changes
 
 - New component: CSS in the matching `styles/*.css` file, component in `components/`, export (and its types) from `src/index.ts`, a docs entry and at least one demo.
-- Keep `README.md` and `MIGRATION.md` in step with the API.
+- Keep `README.md` in step with the API.
 - Keep `dist/` committed and rebuilt.

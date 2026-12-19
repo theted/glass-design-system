@@ -4,7 +4,6 @@ import { Brand, NAV, REPO } from './Header';
 
 const ELSEWHERE = [
   { href: REPO, label: 'Source on GitHub' },
-  { href: `${REPO}/blob/master/MIGRATION.md`, label: 'Upgrading from 0.x' },
   { href: 'https://sundbergsolutions.se', label: 'sundbergsolutions.se' },
   { href: 'https://snippets.sundbergsolutions.se', label: 'Snippets' },
 ];

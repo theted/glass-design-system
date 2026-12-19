@@ -184,10 +184,6 @@ Hover lights the rim in pure CSS; `useGlassPointer` (built into `GlassPanel`) ma
 - **Depth:** three intensities of glass with `--elevation-1` … `-3`.
 - **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass` and `--dur-1` … `-4` (140 → 1120ms). Reduced motion collapses them; reduced transparency makes glass solid; more contrast makes it denser.
 
-## Upgrading from 0.x
-
-1.0 is a clean break: one CSS-first material instead of seven layered divs, twenty-one backdrop palettes instead of 39 presets, and a dozen new components. The main renames are `GlassPill` → `GlassButton` (accent → primary), `GlassPanel`'s `topGlow`/`spectrum`/`rounded` → `glow`/`prism`/`radius`, and `getGlassStyles()` → `class="glass"`. **[MIGRATION.md](./MIGRATION.md)** lists every change with before-and-after code.
-
 ## Develop
 
 ```sh
