@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { GlassButton, GlassCluster, GlassPanel, GlassStack } from 'glass-design-system';
 import { ArrowRightIcon } from '../demos/icons';
 import { CodeBlock, Snippet } from '../site/Code';
-import { InlineCode, Page, PageHeader, PropsTable, Section } from '../site/Page';
+import { InlineCode, Page, PageHeader, Section } from '../site/Page';
 
 const PACKAGE = `"dependencies": {
   "glass-design-system": "github:theted/glass-design-system"
@@ -77,20 +77,6 @@ const HTML = `<link rel="stylesheet" href="node_modules/glass-design-system/dist
     <button class="glass-button glass-button--primary">It works</button>
   </article>
 </main>`;
-
-const Upgrade = () => (
-  <PropsTable
-    rows={[
-      { name: 'GlassPill', type: 'GlassButton', description: <>variant accent → primary, default → secondary, active → pressed (or aria-current).</> },
-      { name: 'GlassPanel', type: 'GlassPanel', description: <>topGlow / bottomGlow → glow (off by default), spectrum → prism (off by default), rounded="rounded-…" → radius="card". padding now defaults to md.</> },
-      { name: 'GlassInputWrap', type: 'GlassInput leading / trailing', description: <>Or put className="glass-input" on your own control. Focus is pure CSS now.</> },
-      { name: 'GlassOrbs, BG_PRESETS, PATTERNS', type: 'GlassBackdrop', description: <>Twelve orb presets, fifteen gradients and twelve patterns became twenty-one palettes, five kinds of motion, grain and eight patterns.</> },
-      { name: 'getGlassStyles, CARD_BG_ALPHA, GLOW_*', type: 'class="glass"', description: <>The material is CSS now. A custom surface is a className, not a style object.</> },
-      { name: 'GlassProvider lightAlpha / shadowAlpha', type: 'glint, sheen, hue, lightHue', description: <>The provider sets CSS variables; shadowAlpha went with the shade layer.</> },
-      { name: 'text-bevel utilities', type: '(removed)', description: <>Text on glass doesn’t need a shadow any more.</> },
-    ]}
-  />
-);
 
 const GetStarted = () => (
   <Page>
@@ -170,26 +156,6 @@ const GetStarted = () => (
 
     <Section id="html" title="Without React" lede="Every component is a class first. The React layer adds types, wiring and the pointer light.">
       <CodeBlock title="index.html">{HTML}</CodeBlock>
-    </Section>
-
-    <Section
-      id="upgrading"
-      title="Upgrading from 0.x"
-      lede="1.0 is a clean break: fewer layers, fewer presets, a CSS-first material. The main renames:"
-    >
-      <Upgrade />
-      <GlassPanel intensity="subtle" radius="card" padding="sm">
-        <GlassStack gap={2}>
-          <p className="glass-label" style={{ color: 'var(--color-text)' }}>The full list, with before-and-after code</p>
-          <p className="glass-small">
-            MIGRATION.md in the repository covers every removed export and its replacement, including the patterns
-            the Snippets app and the portfolio used.{' '}
-            <a className="glass-link" href="https://github.com/theted/glass-design-system/blob/master/MIGRATION.md">
-              Read the migration guide
-            </a>
-          </p>
-        </GlassStack>
-      </GlassPanel>
     </Section>
   </Page>
 );
