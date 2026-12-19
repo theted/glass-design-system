@@ -18,7 +18,7 @@ export interface GlassToastProps {
 /**
  * A pill of glass that springs up from the bottom edge to say something
  * happened; its icon draws itself in once it lands. Announced politely to
- * screen readers, errors assertively. Rendered into document.body, so it
+ * screen readers, errors assertively. Rendered into document.body after mount (nothing on the server, so prerendered pages hydrate cleanly), so it
  * can sit anywhere in your tree: a fixed element inside glass would
  * otherwise be pinned to the pane (backdrop-filter makes a containing block).
  *
@@ -26,4 +26,4 @@ export interface GlassToastProps {
  * <GlassToast open={sent} onClose={() => setSent(false)}>Message sent.</GlassToast>
  * ```
  */
-export declare const GlassToast: ({ open, onClose, duration, tone, action, className, children, }: GlassToastProps) => import("react/jsx-runtime").JSX.Element;
+export declare const GlassToast: ({ open, onClose, duration, tone, action, className, children, }: GlassToastProps) => import("react").ReactPortal | null;
