@@ -5,7 +5,7 @@ import { PlusIcon } from '../icons';
 
 // A form in a dialog. Focus starts in the first field. The footer's submit
 // button points at the form with form="…", so Enter in a field submits too.
-export default function DialogForm() {
+const DialogForm = () => {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -45,4 +45,6 @@ export default function DialogForm() {
       </GlassDialog>
     </>
   );
-}
+};
+
+export default DialogForm;

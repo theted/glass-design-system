@@ -5,7 +5,7 @@ const LANGUAGES = ['TypeScript', 'Go', 'Python', 'Rust', 'Bash'];
 
 // `pressed` makes a toggle: it sets aria-pressed, and pressed buttons are
 // denser, brighter glass.
-export default function ButtonToggle() {
+const ButtonToggle = () => {
   const [picked, setPicked] = useState(new Set(['TypeScript']));
 
   const toggle = (lang: string) =>
@@ -25,4 +25,6 @@ export default function ButtonToggle() {
       ))}
     </GlassCluster>
   );
-}
+};
+
+export default ButtonToggle;

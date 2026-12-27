@@ -1,6 +1,6 @@
 import { GlassButton, GlassCluster } from 'glass-design-system';
 
-export default function ButtonVariants() {
+const ButtonVariants = () => {
   return (
     <GlassCluster gap={3} justify="center">
       <GlassButton variant="primary">Publish</GlassButton>
@@ -9,4 +9,6 @@ export default function ButtonVariants() {
       <GlassButton variant="danger">Delete</GlassButton>
     </GlassCluster>
   );
-}
+};
+
+export default ButtonVariants;

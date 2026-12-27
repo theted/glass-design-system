@@ -4,7 +4,7 @@ import { CheckIcon } from '../demos/icons';
 
 // A launch page on a slowly swirling nebula, dots laid over it. The words
 // sit straight on the backdrop; only the form is glass.
-export default function Launch() {
+const Launch = () => {
   const [email, setEmail] = useState('');
   const [joined, setJoined] = useState(false);
 
@@ -67,4 +67,6 @@ export default function Launch() {
       </GlassStack>
     </div>
   );
-}
+};
+
+export default Launch;

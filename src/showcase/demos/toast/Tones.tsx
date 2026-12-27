@@ -10,7 +10,7 @@ const MESSAGES: Record<GlassToastTone, string> = {
 
 // Say what happened in a short sentence. Errors are announced at once;
 // everything else waits for a pause.
-export default function ToastTones() {
+const ToastTones = () => {
   const [tone, setTone] = useState<GlassToastTone | null>(null);
 
   return (
@@ -27,4 +27,6 @@ export default function ToastTones() {
       </GlassToast>
     </>
   );
-}
+};
+
+export default ToastTones;

@@ -14,7 +14,7 @@ const CODE = `export const debounce = <A extends unknown[]>(
 };`;
 
 // A code card: the code sits in a recessed well cut into the pane.
-export default function SnippetCard() {
+const SnippetCard = () => {
   const [copied, setCopied] = useState(false);
   const [starred, setStarred] = useState(false);
 
@@ -70,4 +70,6 @@ export default function SnippetCard() {
       </GlassToast>
     </GlassPanel>
   );
-}
+};
+
+export default SnippetCard;

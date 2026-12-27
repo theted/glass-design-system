@@ -19,7 +19,7 @@ const SECTIONS = [
   { id: 'privacy', label: 'Privacy', icon: <LockIcon /> },
 ];
 
-export default function Settings() {
+const Settings = () => {
   const [section, setSection] = useState('appearance');
   const [theme, setTheme] = useState('Dark');
   const [size, setSize] = useState(16);
@@ -76,4 +76,6 @@ export default function Settings() {
       </GlassPanel>
     </GlassProvider>
   );
-}
+};
+
+export default Settings;

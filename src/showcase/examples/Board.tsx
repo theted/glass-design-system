@@ -25,7 +25,7 @@ const START: Card[] = [
 
 // A board: each column is a subtle region, each card a medium pane on it.
 // "Move on" sends a card to the next column.
-export default function Board() {
+const Board = () => {
   const [cards, setCards] = useState(START);
   const moveOn = (id: number) =>
     setCards(cards.map((c) => (c.id === id ? { ...c, in: COLUMNS[COLUMNS.indexOf(c.in) + 1] } : c)));
@@ -68,4 +68,6 @@ export default function Board() {
       })}
     </div>
   );
-}
+};
+
+export default Board;

@@ -2,7 +2,7 @@ import { GlassField, GlassInput, GlassStack } from 'glass-design-system';
 
 // GlassField wires the label, hint and error to the control inside it:
 // ids, aria-describedby and aria-invalid are handled for you.
-export default function FieldBasic() {
+const FieldBasic = () => {
   return (
     <GlassStack gap={6} style={{ width: 'min(100%, 22rem)' }}>
       <GlassField label="Name">
@@ -16,4 +16,6 @@ export default function FieldBasic() {
       </GlassField>
     </GlassStack>
   );
-}
+};
+
+export default FieldBasic;

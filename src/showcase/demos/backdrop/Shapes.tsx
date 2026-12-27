@@ -5,7 +5,7 @@ import { GLASS_SHAPES, GlassBackdrop, GlassGrid, GlassPanel } from 'glass-design
 const SHAPES = GLASS_SHAPES.filter((s) => s !== 'none');
 const ON = { orbs: 'reef', halos: 'tide', beams: 'glacier', shards: 'opal' } as const;
 
-export default function BackdropShapes() {
+const BackdropShapes = () => {
   return (
     <GlassGrid min="14rem" gap={3} style={{ width: '100%' }}>
       {SHAPES.map((shape) => (
@@ -24,4 +24,6 @@ export default function BackdropShapes() {
       ))}
     </GlassGrid>
   );
-}
+};
+
+export default BackdropShapes;

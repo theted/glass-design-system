@@ -9,7 +9,7 @@ const LEVELS = [
 
 // The light is two knobs. Set them on :root for the app, or retune a
 // region with a provider (or plain CSS: .unlit { --glass-glint: 0 }).
-export default function ThemingLight() {
+const ThemingLight = () => {
   return (
     <GlassGrid min="13rem" style={{ width: '100%' }}>
       {LEVELS.map(({ name, glint, sheen, about }) => (
@@ -22,4 +22,6 @@ export default function ThemingLight() {
       ))}
     </GlassGrid>
   );
-}
+};
+
+export default ThemingLight;

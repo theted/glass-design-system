@@ -3,7 +3,7 @@ import { GlassSegmented, GlassStack } from 'glass-design-system';
 
 // Pick one of a few. Strings are their own labels; pass { value, label }
 // pairs for anything else.
-export default function SegmentedBasic() {
+const SegmentedBasic = () => {
   const [view, setView] = useState('Grid');
   const [range, setRange] = useState<'7d' | '30d' | '1y'>('30d');
 
@@ -23,4 +23,6 @@ export default function SegmentedBasic() {
       />
     </GlassStack>
   );
-}
+};
+
+export default SegmentedBasic;

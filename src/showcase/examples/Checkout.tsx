@@ -23,7 +23,7 @@ const VAT = 0.25;
 
 const kr = (n: number) => `${n.toLocaleString('sv-SE')} kr`;
 
-export default function Checkout() {
+const Checkout = () => {
   const [paying, setPaying] = useState(false);
   const [paid, setPaid] = useState(false);
   const subtotal = LINES.reduce((sum, l) => sum + l.price, 0);
@@ -90,4 +90,6 @@ export default function Checkout() {
       </GlassToast>
     </GlassSplit>
   );
-}
+};
+
+export default Checkout;

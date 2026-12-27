@@ -2,7 +2,7 @@ import { GlassButton, GlassStack } from 'glass-design-system';
 import { GithubIcon, MailIcon } from '../icons';
 
 // `block` fills the container: stacked actions on a narrow card or a phone.
-export default function ButtonBlock() {
+const ButtonBlock = () => {
   return (
     <GlassStack gap={2} style={{ width: 'min(100%, 20rem)' }}>
       <GlassButton block size="lg" variant="primary">
@@ -13,4 +13,6 @@ export default function ButtonBlock() {
       </GlassButton>
     </GlassStack>
   );
-}
+};
+
+export default ButtonBlock;

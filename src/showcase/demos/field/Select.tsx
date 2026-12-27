@@ -2,7 +2,7 @@ import { GlassField, GlassGrid, GlassSelect } from 'glass-design-system';
 
 // The browser's own select, in the same well as the text fields. Its menu
 // stays native: right on every phone, and accessible for free.
-export default function FieldSelect() {
+const FieldSelect = () => {
   return (
     <GlassGrid min="12rem" style={{ width: 'min(100%, 28rem)' }}>
       <GlassField label="Language">
@@ -22,4 +22,6 @@ export default function FieldSelect() {
       </GlassField>
     </GlassGrid>
   );
-}
+};
+
+export default FieldSelect;

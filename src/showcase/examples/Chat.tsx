@@ -17,7 +17,7 @@ const START: Message[] = [
 
 // Theirs on subtle glass, yours on medium: depth says who's speaking
 // without a new colour.
-export default function Chat() {
+const Chat = () => {
   const [messages, setMessages] = useState(START);
   const [draft, setDraft] = useState('');
 
@@ -75,4 +75,6 @@ export default function Chat() {
       </form>
     </GlassPanel>
   );
-}
+};
+
+export default Chat;

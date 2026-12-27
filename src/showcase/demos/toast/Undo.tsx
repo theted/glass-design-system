@@ -4,7 +4,7 @@ import { TrashIcon } from '../icons';
 
 // An action at the end of the toast. Prefer undo to "Are you sure?" for
 // anything that can be put back.
-export default function ToastUndo() {
+const ToastUndo = () => {
   const [archived, setArchived] = useState(false);
   const close = useCallback(() => setArchived(false), []);
 
@@ -24,4 +24,6 @@ export default function ToastUndo() {
       </GlassToast>
     </>
   );
-}
+};
+
+export default ToastUndo;

@@ -8,7 +8,7 @@ const PLANS = [
   { name: 'Team', monthly: 99, blurb: 'Per person, for shared collections.', features: ['Everything in Pro', 'Shared collections', 'Roles and access'] },
 ];
 
-export default function Pricing() {
+const Pricing = () => {
   const [billing, setBilling] = useState<'Monthly' | 'Yearly'>('Yearly');
   const price = (monthly: number) => (billing === 'Yearly' ? Math.round(monthly * 0.8) : monthly);
 
@@ -54,4 +54,6 @@ export default function Pricing() {
       </GlassGrid>
     </GlassStack>
   );
-}
+};
+
+export default Pricing;

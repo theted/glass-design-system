@@ -5,7 +5,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // Say what's wrong and how to fix it. Validate when the person leaves the
 // field, not on every keystroke while they're still typing.
-export default function FieldValidation() {
+const FieldValidation = () => {
   const [value, setValue] = useState('My Snippet!');
   const [touched, setTouched] = useState(true);
   const error =
@@ -26,4 +26,6 @@ export default function FieldValidation() {
       </GlassField>
     </div>
   );
-}
+};
+
+export default FieldValidation;

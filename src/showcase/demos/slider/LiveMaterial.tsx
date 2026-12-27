@@ -3,7 +3,7 @@ import { GlassPanel, GlassProvider, GlassSlider, GlassStack } from 'glass-design
 
 // The material's knobs on sliders. GlassProvider retunes only what's
 // inside it: here, one pane.
-export default function SliderLiveMaterial() {
+const SliderLiveMaterial = () => {
   const [blur, setBlur] = useState(40);
   const [opacity, setOpacity] = useState(0.66);
 
@@ -19,4 +19,6 @@ export default function SliderLiveMaterial() {
       <GlassSlider label="Opacity" min={0} max={1} step={0.01} value={opacity} onChange={setOpacity} format={(v) => v.toFixed(2)} />
     </GlassStack>
   );
-}
+};
+
+export default SliderLiveMaterial;

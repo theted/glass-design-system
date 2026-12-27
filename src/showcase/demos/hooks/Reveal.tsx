@@ -3,7 +3,7 @@ import { GlassGrid, GlassPanel } from 'glass-design-system';
 // reveal: frost condenses onto each pane the first time it scrolls into
 // view. Opt in where an entrance helps; motion should answer something.
 // Reduced motion skips it.
-export default function HooksReveal() {
+const HooksReveal = () => {
   return (
     <GlassGrid min="10rem" style={{ width: '100%' }}>
       {['Plan', 'Build', 'Ship'].map((step) => (
@@ -14,4 +14,6 @@ export default function HooksReveal() {
       ))}
     </GlassGrid>
   );
-}
+};
+
+export default HooksReveal;

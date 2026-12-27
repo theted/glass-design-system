@@ -9,7 +9,7 @@ const SETTINGS = [
 
 // When the label needs a description, lay out the row yourself and name
 // the switch with aria-labelledby.
-export default function SwitchSettingsList() {
+const SwitchSettingsList = () => {
   const [on, setOn] = useState<Record<string, boolean>>({ replies: true, mentions: true, digest: false });
 
   return (
@@ -36,4 +36,6 @@ export default function SwitchSettingsList() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default SwitchSettingsList;

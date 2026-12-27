@@ -10,7 +10,7 @@ const STATS = [
 
 // A profile card with its own small backdrop as a cover: halos on reef,
 // held still. The avatar overlaps the cover's edge.
-export default function Profile() {
+const Profile = () => {
   const [following, setFollowing] = useState(false);
 
   return (
@@ -60,4 +60,6 @@ export default function Profile() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default Profile;

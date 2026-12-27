@@ -3,7 +3,7 @@ import { GlassBackdrop, GlassButton, GlassPanel, GlassStack } from 'glass-design
 // A backdrop fills the nearest .glass-stage (position: relative and
 // isolation: isolate). For a whole page, <GlassBackdrop fixed /> once at the
 // top of the app instead.
-export default function BackdropStage() {
+const BackdropStage = () => {
   return (
     <div className="glass-stage" style={{ display: 'grid', placeItems: 'center', width: '100%', minHeight: '20rem', borderRadius: 'var(--radius-sheet)', padding: 'var(--space-8)' }}>
       <GlassBackdrop palette="nebula" motion="swirl" texture="grain" />
@@ -18,4 +18,6 @@ export default function BackdropStage() {
       </GlassPanel>
     </div>
   );
-}
+};
+
+export default BackdropStage;

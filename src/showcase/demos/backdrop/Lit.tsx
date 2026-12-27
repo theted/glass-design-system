@@ -2,7 +2,7 @@ import { GlassBackdrop, GlassPanel, GlassProvider, GlassStack } from 'glass-desi
 
 // dusk, dawn and lagoon are the only palettes with a light source. Raise the
 // glint with them, so the rims catch the light from the corner the sun is in.
-export default function BackdropLit() {
+const BackdropLit = () => {
   return (
     <GlassProvider glint={0.9} sheen={0.2}>
       <div className="glass-stage" style={{ display: 'grid', placeItems: 'center', width: '100%', minHeight: '20rem', borderRadius: 'var(--radius-sheet)', padding: 'var(--space-8)' }}>
@@ -16,4 +16,6 @@ export default function BackdropLit() {
       </div>
     </GlassProvider>
   );
-}
+};
+
+export default BackdropLit;

@@ -9,7 +9,7 @@ const STATS = [
 
 // As many columns as fit, each at least `min` wide. Resize the window: no
 // breakpoints involved.
-export default function LayoutGrid() {
+const LayoutGrid = () => {
   return (
     <GlassGrid min="10rem" style={{ width: '100%' }}>
       {STATS.map((s) => (
@@ -20,4 +20,6 @@ export default function LayoutGrid() {
       ))}
     </GlassGrid>
   );
-}
+};
+
+export default LayoutGrid;

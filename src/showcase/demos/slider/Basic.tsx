@@ -3,7 +3,7 @@ import { GlassSlider, GlassStack } from 'glass-design-system';
 
 // onChange hands you a number. format() shapes the value shown opposite the
 // label.
-export default function SliderBasic() {
+const SliderBasic = () => {
   const [volume, setVolume] = useState(64);
   const [speed, setSpeed] = useState(1.25);
 
@@ -14,4 +14,6 @@ export default function SliderBasic() {
       <GlassSlider aria-label="Balance" min={-10} max={10} defaultValue={0} />
     </GlassStack>
   );
-}
+};
+
+export default SliderBasic;

@@ -23,7 +23,7 @@ const EVENTS: Record<number, { at: string; what: string }[]> = {
 
 // A month and the picked day's agenda. Today is the primary colour; a dot
 // under a date says something is on.
-export default function Calendar() {
+const Calendar = () => {
   const [picked, setPicked] = useState(TODAY);
   const agenda = EVENTS[picked] ?? [];
 
@@ -88,4 +88,6 @@ export default function Calendar() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default Calendar;

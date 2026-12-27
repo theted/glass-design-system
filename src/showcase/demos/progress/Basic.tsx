@@ -2,7 +2,7 @@ import { GlassProgress, GlassStack } from 'glass-design-system';
 
 // The light fills the track. A label above names it and shows the value;
 // format changes how the value reads.
-export default function ProgressBasic() {
+const ProgressBasic = () => {
   return (
     <GlassStack gap={6} style={{ width: 'min(100%, 24rem)' }}>
       <GlassProgress label="Storage" value={64} format={(v) => `${v} of 100 GB`} />
@@ -11,4 +11,6 @@ export default function ProgressBasic() {
       <GlassProgress aria-label="Reading progress" value={30} size="sm" />
     </GlassStack>
   );
-}
+};
+
+export default ProgressBasic;

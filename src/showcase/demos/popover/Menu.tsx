@@ -4,7 +4,7 @@ import { ChevronDownIcon, CopyIcon, EditIcon, ExternalIcon, TrashIcon } from '..
 // Pass a function as children to get `close`, for items that should close
 // the menu. Arrow keys, Home and End move between items; Escape or a press
 // outside closes it.
-export default function PopoverMenu() {
+const PopoverMenu = () => {
   return (
     <GlassPopover
       trigger={
@@ -24,4 +24,6 @@ export default function PopoverMenu() {
       )}
     </GlassPopover>
   );
-}
+};
+
+export default PopoverMenu;

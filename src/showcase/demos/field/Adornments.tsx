@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 // leading and trailing put icons, units, shortcuts or a button inside the
 // field. Pressing anywhere in it focuses the input.
-export default function FieldAdornments() {
+const FieldAdornments = () => {
   const [query, setQuery] = useState('debounce');
 
   return (
@@ -32,4 +32,6 @@ export default function FieldAdornments() {
       <GlassInput aria-label="Price" inputMode="decimal" defaultValue="249" trailing="kr / month" />
     </GlassStack>
   );
-}
+};
+
+export default FieldAdornments;

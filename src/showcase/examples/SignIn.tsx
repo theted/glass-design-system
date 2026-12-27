@@ -12,7 +12,7 @@ import {
 } from 'glass-design-system';
 import { GithubIcon, LockIcon, MailIcon } from '../demos/icons';
 
-export default function SignIn() {
+const SignIn = () => {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -66,4 +66,6 @@ export default function SignIn() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default SignIn;

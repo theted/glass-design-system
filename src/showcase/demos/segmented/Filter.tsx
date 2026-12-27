@@ -11,7 +11,7 @@ const TASKS = [
 const FILTERS = ['All', 'Open', 'Done'] as const;
 
 // block stretches the tray across its container, options sharing the width.
-export default function SegmentedFilter() {
+const SegmentedFilter = () => {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('Open');
   const shown = TASKS.filter((t) => filter === 'All' || t.done === (filter === 'Done'));
 
@@ -30,4 +30,6 @@ export default function SegmentedFilter() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default SegmentedFilter;

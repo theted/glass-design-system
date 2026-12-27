@@ -11,7 +11,7 @@ const RUNS: { id: string; branch: string; what: string; when: string; state: str
 
 // A deploy log as a timeline: a rail down the left, a dot per run in its
 // status colour, and a progress bar on the one that's still going.
-export default function Deploys() {
+const Deploys = () => {
   return (
     <GlassPanel intensity="strong" radius="sheet" padding="sm" style={{ width: 'min(100%, 32rem)' }}>
       <GlassStack gap={6}>
@@ -53,4 +53,6 @@ export default function Deploys() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default Deploys;

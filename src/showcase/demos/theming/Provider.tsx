@@ -8,7 +8,7 @@ const THEMES = [
 
 // Two hues set the whole palette: --glass-hue for everything cool, and
 // --light-hue for the light. A provider retunes only its subtree.
-export default function ThemingProvider() {
+const ThemingProvider = () => {
   return (
     <GlassGrid min="13rem" style={{ width: '100%' }}>
       {THEMES.map(({ name, hue, lightHue }) => (
@@ -24,4 +24,6 @@ export default function ThemingProvider() {
       ))}
     </GlassGrid>
   );
-}
+};
+
+export default ThemingProvider;

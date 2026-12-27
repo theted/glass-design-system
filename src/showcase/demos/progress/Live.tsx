@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { GlassButton, GlassCluster, GlassPanel, GlassProgress, GlassStack } from 'glass-design-system';
 
 // A value that changes glides to its new width.
-export default function ProgressLive() {
+const ProgressLive = () => {
   const [value, setValue] = useState(0);
   const [running, setRunning] = useState(false);
 
@@ -38,4 +38,6 @@ export default function ProgressLive() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default ProgressLive;

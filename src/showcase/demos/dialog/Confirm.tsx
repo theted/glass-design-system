@@ -4,7 +4,7 @@ import { GlassButton, GlassDialog } from 'glass-design-system';
 // Built on <dialog>: focus moves in and stays, Escape closes, and focus
 // goes back to the button afterwards. Name the action on the button
 // ("Delete"), not "OK".
-export default function DialogConfirm() {
+const DialogConfirm = () => {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -28,4 +28,6 @@ export default function DialogConfirm() {
       />
     </>
   );
-}
+};
+
+export default DialogConfirm;

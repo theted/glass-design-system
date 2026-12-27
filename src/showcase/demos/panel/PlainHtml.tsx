@@ -1,7 +1,7 @@
 // No React component needed: the material is one class. Hovering lights the
 // rim from where the light rests (the upper right); add useGlassPointer()
 // to make it follow the pointer.
-export default function PanelPlainHtml() {
+const PanelPlainHtml = () => {
   return (
     <div className="glass glass--strong glass--pad-md glass--glow" style={{ maxWidth: '22rem' }}>
       <h3 className="glass-h3">Just a class</h3>
@@ -11,4 +11,6 @@ export default function PanelPlainHtml() {
       </p>
     </div>
   );
-}
+};
+
+export default PanelPlainHtml;

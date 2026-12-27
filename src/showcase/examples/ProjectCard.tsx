@@ -5,7 +5,7 @@ const TECH = ['TypeScript', 'WebGPU', 'WGSL', 'Vite'];
 
 // A portfolio feature: the screenshot is a link of its own, a subtle pane
 // that tilts; the words sit straight on the backdrop beside it.
-export default function ProjectCard() {
+const ProjectCard = () => {
   return (
     <GlassSplit side="18rem" sideAt="end" gap={12} style={{ width: 'min(100%, 58rem)', alignItems: 'center' }}>
       <GlassPanel as="a" href="#projectcard" aria-label="Open Particles" intensity="subtle" radius="sheet" padding="none" tilt style={{ padding: '0.6rem' }}>
@@ -41,4 +41,6 @@ export default function ProjectCard() {
       </GlassStack>
     </GlassSplit>
   );
-}
+};
+
+export default ProjectCard;

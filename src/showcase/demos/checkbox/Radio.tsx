@@ -8,7 +8,7 @@ const PLANS = [
 ];
 
 // Radios share a name; a fieldset and legend name the group.
-export default function CheckboxRadio() {
+const CheckboxRadio = () => {
   const [plan, setPlan] = useState('pro');
 
   return (
@@ -31,4 +31,6 @@ export default function CheckboxRadio() {
       </GlassStack>
     </fieldset>
   );
-}
+};
+
+export default CheckboxRadio;

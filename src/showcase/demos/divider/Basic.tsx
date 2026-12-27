@@ -3,7 +3,7 @@ import { GithubIcon } from '../icons';
 
 // Reach for space first; a divider is for groups that a gap alone doesn't
 // separate enough.
-export default function DividerBasic() {
+const DividerBasic = () => {
   return (
     <GlassStack gap={6} style={{ width: 'min(100%, 22rem)' }}>
       <GlassButton block>
@@ -20,4 +20,6 @@ export default function DividerBasic() {
       <GlassDivider />
     </GlassStack>
   );
-}
+};
+
+export default DividerBasic;

@@ -3,7 +3,7 @@ import { ArrowRightIcon } from '../icons';
 
 // A whole card that's one link. `as="a"` keeps every <a> prop typed, and the
 // panel gets a focus ring of its own.
-export default function PanelLinkCard() {
+const PanelLinkCard = () => {
   return (
     <GlassPanel as="a" href="#link-card" tilt radius="card" padding="sm" style={{ maxWidth: '21rem' }}>
       <GlassStack gap={3}>
@@ -19,4 +19,6 @@ export default function PanelLinkCard() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default PanelLinkCard;

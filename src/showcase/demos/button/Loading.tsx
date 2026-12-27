@@ -3,7 +3,7 @@ import { GlassButton, GlassCluster } from 'glass-design-system';
 
 // `loading` keeps the label in place (so the width doesn't jump), lays a
 // spinner over it and sets aria-busy.
-export default function ButtonLoading() {
+const ButtonLoading = () => {
   const [saving, setSaving] = useState(false);
 
   const save = () => {
@@ -19,4 +19,6 @@ export default function ButtonLoading() {
       <GlassButton loading>Uploading</GlassButton>
     </GlassCluster>
   );
-}
+};
+
+export default ButtonLoading;

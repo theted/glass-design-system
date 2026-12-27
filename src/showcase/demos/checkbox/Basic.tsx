@@ -2,7 +2,7 @@ import { GlassCheckbox, GlassStack } from 'glass-design-system';
 
 // Native checkboxes: onChange is the real event, so form libraries work as
 // they always do. A description sits quietly under the label.
-export default function CheckboxBasic() {
+const CheckboxBasic = () => {
   return (
     <GlassStack gap={4}>
       <GlassCheckbox label="Email me when someone replies" defaultChecked />
@@ -10,4 +10,6 @@ export default function CheckboxBasic() {
       <GlassCheckbox label="Product news" disabled />
     </GlassStack>
   );
-}
+};
+
+export default CheckboxBasic;

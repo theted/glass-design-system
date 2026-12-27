@@ -44,7 +44,7 @@ const Sparkline = ({ values }: { values: number[] }) => {
   );
 };
 
-export default function Dashboard() {
+const Dashboard = () => {
   const [range, setRange] = useState('30 days');
 
   return (
@@ -94,4 +94,6 @@ export default function Dashboard() {
       </GlassGrid>
     </GlassStack>
   );
-}
+};
+
+export default Dashboard;

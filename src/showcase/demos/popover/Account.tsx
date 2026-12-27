@@ -2,7 +2,7 @@ import { GlassAvatar, GlassButton, GlassMenu, GlassMenuItem, GlassPopover, Glass
 import { LogoutIcon, SettingsIcon, StarIcon, UserIcon } from '../icons';
 
 // An account menu: a label above the items, placed under the trigger's end.
-export default function PopoverAccount() {
+const PopoverAccount = () => {
   return (
     <GlassPopover
       placement="bottom-end"
@@ -29,4 +29,6 @@ export default function PopoverAccount() {
       )}
     </GlassPopover>
   );
-}
+};
+
+export default PopoverAccount;

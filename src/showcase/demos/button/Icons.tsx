@@ -3,7 +3,7 @@ import { CopyIcon, EditIcon, PlusIcon, TrashIcon } from '../icons';
 
 // Icons size themselves to the label. A lone icon needs `icon` (square) and
 // an aria-label to say what it does.
-export default function ButtonIcons() {
+const ButtonIcons = () => {
   return (
     <GlassCluster gap={3} justify="center">
       <GlassButton variant="primary">
@@ -22,4 +22,6 @@ export default function ButtonIcons() {
       </GlassCluster>
     </GlassCluster>
   );
-}
+};
+
+export default ButtonIcons;

@@ -3,7 +3,7 @@ import { GlassStack, GlassSwitch } from 'glass-design-system';
 
 // A switch takes effect immediately; use a checkbox for choices that wait
 // for a Save button. onChange hands you the new state.
-export default function SwitchBasic() {
+const SwitchBasic = () => {
   const [wifi, setWifi] = useState(true);
   const [bluetooth, setBluetooth] = useState(false);
 
@@ -15,4 +15,6 @@ export default function SwitchBasic() {
       <GlassSwitch disabled>Airplane mode</GlassSwitch>
     </GlassStack>
   );
-}
+};
+
+export default SwitchBasic;

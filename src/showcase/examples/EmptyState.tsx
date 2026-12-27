@@ -2,7 +2,7 @@ import { GlassButton, GlassCluster, GlassPanel, GlassStack } from 'glass-design-
 import { PlusIcon, SearchIcon } from '../demos/icons';
 
 // An empty screen says what will appear here and how to make the first one.
-export default function EmptyState() {
+const EmptyState = () => {
   return (
     <GlassStack gap={8} style={{ width: 'min(100%, 28rem)', alignItems: 'center', textAlign: 'center' }}>
       <GlassPanel intensity="strong" radius="round" padding="none" prism glow style={{ display: 'grid', placeItems: 'center', width: '6rem', height: '6rem', color: 'var(--color-light)' }}>
@@ -23,4 +23,6 @@ export default function EmptyState() {
       </GlassCluster>
     </GlassStack>
   );
-}
+};
+
+export default EmptyState;

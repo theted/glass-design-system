@@ -3,7 +3,7 @@ import { GlassContainer, GlassStack } from 'glass-design-system';
 // A page column: centred, capped at 76rem (wide: 96rem, narrow: 48rem),
 // with the fluid page gutter on both sides. .glass-section adds the
 // vertical rhythm between sections.
-export default function LayoutContainer() {
+const LayoutContainer = () => {
   return (
     <GlassContainer as="section" width="narrow" className="glass-section" style={{ outline: '1px dashed var(--color-line-strong)', borderRadius: 'var(--radius-card)' }}>
       <GlassStack gap={3}>
@@ -15,4 +15,6 @@ export default function LayoutContainer() {
       </GlassStack>
     </GlassContainer>
   );
-}
+};
+
+export default LayoutContainer;

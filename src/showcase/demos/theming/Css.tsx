@@ -9,7 +9,7 @@ import type { CSSProperties } from 'react';
 //
 // Blur, opacity, glint and sheen apply anywhere. The two hues recolour derived
 // tokens, so set them on :root or on an element with class="glass-scope".
-export default function ThemingCss() {
+const ThemingCss = () => {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-4)', justifyContent: 'center' }}>
       <div className="glass glass--pad-sm" style={{ '--glass-blur': '4px' } as CSSProperties}>
@@ -25,4 +25,6 @@ export default function ThemingCss() {
       </div>
     </div>
   );
-}
+};
+
+export default ThemingCss;

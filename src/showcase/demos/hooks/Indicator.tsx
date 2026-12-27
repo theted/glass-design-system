@@ -5,7 +5,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
 // The gliding pane from GlassNav and GlassSegmented, for your own widgets:
 // render a .glass-indicator and name the selected item with a selector.
-export default function HooksIndicator() {
+const HooksIndicator = () => {
   const ref = useRef<HTMLDivElement>(null);
   const [day, setDay] = useState('Wed');
   useGlassIndicator(ref, '[aria-selected="true"]');
@@ -27,4 +27,6 @@ export default function HooksIndicator() {
       ))}
     </div>
   );
-}
+};
+
+export default HooksIndicator;

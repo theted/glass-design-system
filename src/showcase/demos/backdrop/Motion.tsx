@@ -4,7 +4,7 @@ import type { GlassMotion } from 'glass-design-system';
 
 // Five kinds of motion, all large and slow. speed is seconds per beat (each
 // field takes 7 to 40 beats); it's turned down here so you can see it move.
-export default function BackdropMotion() {
+const BackdropMotion = () => {
   const [motion, setMotion] = useState<GlassMotion>('swirl');
   const [speed, setSpeed] = useState(1.5);
 
@@ -19,4 +19,6 @@ export default function BackdropMotion() {
       </GlassPanel>
     </div>
   );
-}
+};
+
+export default BackdropMotion;

@@ -4,7 +4,7 @@ import { GlassButton, GlassCluster, GlassField, GlassGrid, GlassInput, GlassPane
 
 // A whole form: a strong pane (it's in focus), fields in a grid that
 // collapses to one column, the one primary action last.
-export default function FieldForm() {
+const FieldForm = () => {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -47,4 +47,6 @@ export default function FieldForm() {
       </GlassToast>
     </GlassPanel>
   );
-}
+};
+
+export default FieldForm;

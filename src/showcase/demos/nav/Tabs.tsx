@@ -11,7 +11,7 @@ type Tab = keyof typeof TABS;
 
 // Without a panel around it, the nav is a row of tabs on the page. Buttons
 // work as well as links.
-export default function NavTabs() {
+const NavTabs = () => {
   const [tab, setTab] = useState<Tab>('Readme');
 
   return (
@@ -28,4 +28,6 @@ export default function NavTabs() {
       </GlassPanel>
     </GlassStack>
   );
-}
+};
+
+export default NavTabs;

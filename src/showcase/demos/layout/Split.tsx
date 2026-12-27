@@ -2,7 +2,7 @@ import { GlassButton, GlassPanel, GlassSplit, GlassStack } from 'glass-design-sy
 
 // A fixed side next to a fluid main. They stack by themselves once the main
 // would get narrower than half the row: no media query.
-export default function LayoutSplit() {
+const LayoutSplit = () => {
   return (
     <GlassSplit side="12rem" gap={4} style={{ width: '100%' }}>
       <GlassPanel intensity="subtle" radius="card" padding="sm">
@@ -20,4 +20,6 @@ export default function LayoutSplit() {
       </GlassPanel>
     </GlassSplit>
   );
-}
+};
+
+export default LayoutSplit;

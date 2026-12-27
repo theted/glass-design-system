@@ -6,7 +6,7 @@ const SHORTCUTS = [
   { keys: ['Shift', '?'], action: 'Show shortcuts' },
 ];
 
-export default function BadgeShortcuts() {
+const BadgeShortcuts = () => {
   return (
     <GlassPanel radius="card" padding="sm" style={{ width: 'min(100%, 22rem)' }}>
       <GlassStack gap={3}>
@@ -23,4 +23,6 @@ export default function BadgeShortcuts() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default BadgeShortcuts;

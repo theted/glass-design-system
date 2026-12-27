@@ -2,7 +2,7 @@ import { GLASS_PALETTES, GlassBackdrop, GlassGrid } from 'glass-design-system';
 
 // Every palette, holding still. Orbs are sized in container units, so a
 // backdrop fills whatever box it's in, down to a thumbnail.
-export default function BackdropStill() {
+const BackdropStill = () => {
   return (
     <GlassGrid min="9rem" gap={3} style={{ width: '100%' }}>
       {GLASS_PALETTES.map((palette) => (
@@ -15,4 +15,6 @@ export default function BackdropStill() {
       ))}
     </GlassGrid>
   );
-}
+};
+
+export default BackdropStill;

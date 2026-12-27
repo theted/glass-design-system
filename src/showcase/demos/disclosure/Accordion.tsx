@@ -8,7 +8,7 @@ const QUESTIONS = [
 
 // The same name on each makes an accordion: opening one closes the others.
 // It's the browser's own <details>, so it needs no state.
-export default function DisclosureAccordion() {
+const DisclosureAccordion = () => {
   return (
     <GlassPanel radius="card" padding="sm" style={{ width: 'min(100%, 30rem)', paddingBlock: 'var(--space-2)' }}>
       {QUESTIONS.map(({ q, a }) => (
@@ -18,4 +18,6 @@ export default function DisclosureAccordion() {
       ))}
     </GlassPanel>
   );
-}
+};
+
+export default DisclosureAccordion;
