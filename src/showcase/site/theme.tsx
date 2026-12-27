@@ -37,6 +37,36 @@ const OLD_DEFAULTS: Record<string, unknown[]> = {
   palette: ['kiln'],
 };
 
+/** As far as each slider goes; they all start at 0. */
+export const LIMITS: Record<keyof GlassConfig, number> = { blur: 80, opacity: 1, glint: 1, sheen: 0.5, hue: 359, lightHue: 359, roundness: 2 };
+
+/** A theme from outside, a link or an old save: only what the site knows, inside the sliders' limits. */
+const clean = (raw: Record<string, unknown>): Partial<SiteTheme> => {
+  const out: Partial<SiteTheme> = {};
+  for (const [knob, max] of Object.entries(LIMITS) as [keyof GlassConfig, number][]) {
+    const value = Number(raw[knob]);
+    if (raw[knob] !== undefined && raw[knob] !== null && raw[knob] !== '' && Number.isFinite(value)) out[knob] = Math.min(max, Math.max(0, value));
+  }
+  const oneOf = <T extends string>(known: readonly T[], value: unknown) => known.find((k) => k === value);
+  const palette = oneOf(GLASS_PALETTES, raw.palette);
+  const texture = oneOf(GLASS_TEXTURES, raw.texture);
+  const shape = oneOf(GLASS_SHAPES, raw.shape);
+  const motion = oneOf(['still', ...GLASS_MOTIONS] as const, raw.motion);
+  if (palette) out.palette = palette;
+  if (texture && texture !== 'grain') out.texture = texture;
+  if (shape) out.shape = shape;
+  if (motion) out.motion = motion;
+  if (raw.grain !== undefined) out.grain = raw.grain === true || raw.grain === 'true';
+  return out;
+};
+
+/** The look a playground link carries: /playground?hue=160&palette=forest. */
+const fromLink = (): Partial<SiteTheme> | null => {
+  if (window.location.pathname !== '/playground') return null;
+  const look = clean(Object.fromEntries(new URLSearchParams(window.location.search)));
+  return Object.keys(look).length ? look : null;
+};
+
 const load = (): SiteTheme => {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
@@ -44,15 +74,8 @@ const load = (): SiteTheme => {
     const known = Object.fromEntries(
       Object.entries(saved).filter(([k, v]) => k in THEME_DEFAULTS && !(old && OLD_DEFAULTS[k]?.includes(v))),
     );
-    const theme: SiteTheme = { ...THEME_DEFAULTS, ...known };
-    if (saved.motion === true) theme.motion = 'drift';
-    if (saved.motion === false) theme.motion = 'still';
-    if (saved.texture === 'grain') Object.assign(theme, { texture: 'none', grain: true });
-    if (!GLASS_PALETTES.includes(theme.palette)) theme.palette = THEME_DEFAULTS.palette;
-    if (!GLASS_TEXTURES.includes(theme.texture)) theme.texture = THEME_DEFAULTS.texture;
-    if (!GLASS_SHAPES.includes(theme.shape)) theme.shape = THEME_DEFAULTS.shape;
-    if (theme.motion !== 'still' && !GLASS_MOTIONS.includes(theme.motion)) theme.motion = THEME_DEFAULTS.motion;
-    return theme;
+    if (typeof saved.motion === 'boolean') known.motion = saved.motion ? 'drift' : 'still';
+    return { ...THEME_DEFAULTS, ...(saved.texture === 'grain' && { grain: true }), ...clean(known) };
   } catch {
     return THEME_DEFAULTS;
   }
@@ -66,7 +89,8 @@ export const backdropProps = (theme: SiteTheme): GlassBackdropProps => ({
   shape: theme.shape,
 });
 
-const changes = (theme: SiteTheme) =>
+/** Only what differs from the house look. */
+export const changes = (theme: SiteTheme): Partial<SiteTheme> =>
   Object.fromEntries((Object.keys(THEME_DEFAULTS) as (keyof SiteTheme)[]).filter((k) => theme[k] !== THEME_DEFAULTS[k]).map((k) => [k, theme[k]]));
 
 interface ThemeValue {
@@ -79,17 +103,26 @@ interface ThemeValue {
 const ThemeContext = createContext<ThemeValue | null>(null);
 
 export const ThemeProvider = ({ children }: PropsWithChildren) => {
-  const [theme, setState] = useState<SiteTheme>(load);
-  const setTheme = useCallback((patch: Partial<SiteTheme>) => setState((t) => ({ ...t, ...patch })), []);
-  const resetTheme = useCallback(() => setState(THEME_DEFAULTS), []);
+  // Someone else's look, from a link, is only borrowed: it isn't saved over
+  // your own until you change something in it.
+  const [{ theme, borrowed }, setState] = useState<{ theme: SiteTheme; borrowed: boolean }>(() => {
+    const look = fromLink();
+    return look ? { theme: { ...THEME_DEFAULTS, ...look }, borrowed: true } : { theme: load(), borrowed: false };
+  });
+  const setTheme = useCallback(
+    (patch: Partial<SiteTheme>) => setState((s) => ({ theme: { ...s.theme, ...patch }, borrowed: false })),
+    [],
+  );
+  const resetTheme = useCallback(() => setState({ theme: THEME_DEFAULTS, borrowed: false }), []);
 
   useEffect(() => {
+    if (borrowed) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(changes(theme)));
     } catch {
       // Private mode or blocked storage: the theme just won't be remembered.
     }
-  }, [theme]);
+  }, [theme, borrowed]);
 
   const value = useMemo(
     () => ({

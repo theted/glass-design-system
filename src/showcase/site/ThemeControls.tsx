@@ -8,12 +8,13 @@ import {
   GlassDivider,
   GlassField,
   GlassSelect,
-  GlassSlider,
   GlassSwitch,
 } from 'glass-design-system';
 import type { GlassShape, GlassTexture } from 'glass-design-system';
+import { Knobs } from './Knobs';
 import { useTheme } from './theme';
 import type { SiteTheme } from './theme';
+import { useRadioKeys } from './useRadioKeys';
 
 const capitalise = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -26,6 +27,7 @@ const PATTERNS = GLASS_TEXTURES.filter((t) => t !== 'grain');
  */
 export const ThemeControls = () => {
   const { theme, setTheme, resetTheme, isDefault } = useTheme();
+  const onPaletteKey = useRadioKeys(GLASS_PALETTES, theme.palette, (palette) => setTheme({ palette }));
 
   return (
     <div className="theme-controls">
@@ -40,26 +42,21 @@ export const ThemeControls = () => {
       </div>
 
       <div className="theme-controls__group">
-        <GlassSlider label="Blur" min={0} max={80} value={theme.blur} onChange={(blur) => setTheme({ blur })} format={(v) => `${v}px`} />
-        <GlassSlider label="Opacity" min={0} max={1} step={0.01} value={theme.opacity} onChange={(opacity) => setTheme({ opacity })} format={(v) => v.toFixed(2)} />
-        <GlassSlider label="Rim glint" min={0} max={1} step={0.01} value={theme.glint} onChange={(glint) => setTheme({ glint })} format={(v) => v.toFixed(2)} />
-        <GlassSlider label="Hover" min={0} max={0.5} step={0.01} value={theme.sheen} onChange={(sheen) => setTheme({ sheen })} format={(v) => v.toFixed(2)} />
-        <GlassSlider label="Glass hue" className="hue-track" min={0} max={359} value={theme.hue} onChange={(hue) => setTheme({ hue })} format={(v) => `${v}°`} />
-        <GlassSlider label="Light hue" className="hue-track" min={0} max={359} value={theme.lightHue} onChange={(lightHue) => setTheme({ lightHue })} format={(v) => `${v}°`} />
-        <GlassSlider label="Roundness" min={0} max={2} step={0.05} value={theme.roundness} onChange={(roundness) => setTheme({ roundness })} format={(v) => v.toFixed(2)} />
+        <Knobs />
       </div>
 
       <GlassDivider />
 
       <div className="theme-controls__group">
         <p className="glass-label">Backdrop</p>
-        <div className="palette-picker" role="radiogroup" aria-label="Backdrop palette">
+        <div className="palette-picker" role="radiogroup" aria-label="Backdrop palette" onKeyDown={onPaletteKey}>
           {GLASS_PALETTES.map((palette) => (
             <button
               key={palette}
               type="button"
               role="radio"
               aria-checked={theme.palette === palette}
+              tabIndex={theme.palette === palette ? 0 : -1}
               className="palette-picker__option"
               onClick={() => setTheme({ palette })}
             >
