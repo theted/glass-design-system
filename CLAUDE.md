@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Glass 1.0: a frosted-glass design system for React 19+. Ships an ES module, a stylesheet and a Tailwind v4 bridge. Every surface is one material, drawn by one class (`.glass`), tuned by seven CSS custom properties: `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue`, `--glass-roundness`. The house look (1.1) is petrol glass (hue 218) under apricot light (hue 52), set in Funnel Display and Funnel Sans, on the `tide` backdrop.
+Glass 1.2: a frosted-glass design system for React 19+. Ships an ES module, a stylesheet and a Tailwind v4 bridge. Every surface is one material, drawn by one class (`.glass`), tuned by seven CSS custom properties: `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue`, `--glass-roundness`. The house look (1.1) is petrol glass (hue 218) under apricot light (hue 52), set in Funnel Display and Funnel Sans, on the `tide` backdrop.
 
 Dependents: the portfolio (theted/sundbergsolutions) and Snippets (theted/snippets). Both install from GitHub and pin a commit in their lockfile.
 
@@ -12,6 +12,7 @@ Dependents: the portfolio (theted/sundbergsolutions) and Snippets (theted/snippe
 npm install
 npm run showcase        # docs site dev server (vite.showcase.config.ts)
 npm run typecheck       # tsc --noEmit over src/, showcase included
+npm test                # builds, then node --test over dist/ (test/dist.test.mjs; no dependencies)
 npm run build           # dist/index.js + dist/glass.css, then copies tailwind.css and the fonts' licence
 npm run build:types     # dist/*.d.ts (drops the stylesheet import from index.d.ts)
 npm run build:showcase  # showcase-dist/, then scripts/check-showcase-css.mjs
@@ -25,6 +26,7 @@ Run `npm run build && npm run build:types` before committing; `dist/` is committ
 src/
 ├── index.ts                  ← Public API. Imports styles/index.css so the lib build emits dist/glass.css
 ├── utils.ts                  ← cx, PolymorphicProps, mergeRefs/useMergedRef, SpaceStep
+├── match.ts                  ← How GlassCommand finds and ranks what you type
 ├── styles/
 │   ├── index.css             ← Entry: @imports the files below (order matters)
 │   ├── tokens.css            ← @layer theme: knobs, type steps, space, layout, radius, control heights, motion;
@@ -38,21 +40,25 @@ src/
 │   ├── layout.css            ← .glass-scope, -container, -section, -stack, -cluster, -grid, -split, -measure, -scroll, -sr-only
 │   ├── controls.css          ← button, spinner, field, input/textarea/select, checkbox/radio, switch, slider,
 │   │                            segmented, .glass-indicator
-│   ├── display.css           ← badge, avatar, kbd, divider, nav, toast, progress, disclosure
-│   ├── overlay.css           ← dialog, popover, menu
+│   ├── display.css           ← badge, avatar, kbd, divider, nav, toast, progress, disclosure, table
+│   ├── overlay.css           ← dialog, drawer (a dialog with glass-drawer too), command, popover, menu
 │   ├── backdrop.css          ← .glass-backdrop: palettes in three families (fields, mesh, lit) × motion kinds ×
 │   │                            shapes (.glass-backdrop__shape: orbs, halos, beams, shards) × grain/pattern,
 │   │                            .glass-stage
 │   └── tailwind.css          ← @theme inline reference bridge (copied to dist/, not bundled)
 ├── components/               ← One file per component (layout.tsx holds the five layout primitives)
-├── hooks/                    ← useGlassPointer, useGlassReveal, useGlassIndicator
+├── hooks/                    ← useGlassPointer, useGlassReveal, useGlassIndicator; useGlassModal (internal: what dialog,
+│                               drawer and command dialog share)
 └── showcase/                 ← The docs site (not shipped)
     ├── App.tsx               ← Routes; applies the theme knobs to :root via glassVars()
-    ├── site/                 ← Header, Footer, ThemeControls, theme state, Page/Section/PropsTable, Code, Demo, registry
+    ├── site/                 ← Header, Footer, ThemeControls, Knobs, presets, theme state and its code (themeCode.ts),
+    │                           Page/Section/PropsTable, Code, Demo, registry
     ├── docs/                 ← Component page data (surfaces, forms, overlays, system), DOCS/GROUPS in index.ts
     ├── demos/<component>/    ← One file per demo; icons.tsx is shared
     ├── examples/             ← Whole screens (SignIn, Settings, …)
-    └── pages/                ← Home, GetStarted, Foundations, ComponentsIndex, ComponentPage, Examples, Backdrops
+    ├── pages/                ← Home, GetStarted, Foundations, ComponentsIndex, ComponentPage, Examples, Backdrops,
+    │                           Playground (the look as a link: /playground?hue=160&palette=forest)
+    └── studio/               ← /studio: a whole app, outside the site's own header. studio.webp is its picture on Examples
 ```
 
 ## Key conventions
@@ -71,6 +77,8 @@ src/
 - **Radius:** `--radius-chip/field/card/panel/sheet/round`, plus `--radius-control` for buttons, tabs and segmented controls (rounded rectangles, not pills); nested corners concentric (inner = outer − padding).
 - **Controls share heights:** `--control-xs/sm/md/lg` for buttons, inputs, selects, segmented.
 - **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass`; durations `--dur-1…4`. Motion answers a user action; `reveal` and backdrop motion are opt-in/ambient. Respect `prefers-reduced-motion`.
+- **Backdrop motion is stepped:** `GlassBackdrop` rewrites the timing of its fields' CSS animations to ten steps a second (`STEPS_PER_BEAT`), because every frame they move makes every pane above blur again. Keep new motions slow enough for that, and leave shapes smooth.
+- **Modals:** build them on `useGlassModal`; it has the traps handled (Escape twice, selecting text out of the pane, `cancel` from a file input, focus when one makes way for another).
 - **Gradient sizes:** Chrome drops a `radial-gradient` whose size mixes lengths and percentages. Use one unit.
 - **Type:** the fluid `--step--2 … --step-7` scale, nothing under 12px, sentence case, no tracked all-caps.
 - **Writing:** comments and docs say what something does for the person using it, in plain sentences.
@@ -85,5 +93,6 @@ src/
 ## Guidelines for changes
 
 - New component: CSS in the matching `styles/*.css` file, component in `components/`, export (and its types) from `src/index.ts`, a docs entry and at least one demo.
+- Nothing goes away: `npm test` checks that every export, class and variable of 1.1 (`test/api-1.1.json`) is still in `dist/`.
 - Keep `README.md` in step with the API.
 - Keep `dist/` committed and rebuilt.
