@@ -37,6 +37,13 @@ export const useGlassModal = (ref: RefObject<HTMLDialogElement | null>, { open, 
     };
   }, [ref]);
 
+  // Closing comes before any opening of the same render: when one modal makes
+  // way for another, focus goes back to the page first and then into the new
+  // one, whichever of them comes first in the tree.
+  useLayoutEffect(() => {
+    if (!open && ref.current?.open) ref.current.close();
+  }, [ref, open]);
+
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -49,7 +56,6 @@ export const useGlassModal = (ref: RefObject<HTMLDialogElement | null>, { open, 
       const start = dialog.querySelector<HTMLElement>('[data-autofocus]') ?? dialog.querySelector<HTMLElement>(initialFocus);
       start?.focus();
     }
-    if (!open && dialog.open) dialog.close();
   }, [ref, open, initialFocus]);
 
   useEffect(() => {
