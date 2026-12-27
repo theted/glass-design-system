@@ -34,14 +34,18 @@ const startsWord = (text: string, at: number) => {
 
 /** The letters of `word` in order, each next to the last or at the start of a word. */
 const initials = (word: string, text: string, flat: string): Span[] | null => {
+  // Where the rest of the word was already looked for in vain, so “a a a a a…” isn't tried in every combination.
+  const dead = new Set<string>();
   const chase = (letter: number, from: number): number[] | null => {
     if (letter === word.length) return [];
+    if (dead.has(`${letter} ${from}`)) return null;
     for (let at = from; at < flat.length; at++) {
       const follows = letter > 0 && at === from;
       if (flat[at] !== word[letter] || !(follows || startsWord(text, at))) continue;
       const rest = chase(letter + 1, at + 1);
       if (rest) return [at, ...rest];
     }
+    dead.add(`${letter} ${from}`);
     return null;
   };
   return chase(0, 0)?.map((at): Span => [at, at + 1]) ?? null;
@@ -89,8 +93,8 @@ export const match = (query: string, name: string, others: readonly (string | un
     hit.score += inName ? inName.score * 2 : about;
     if (inName) hit.spans.push(...inName.spans);
   }
-  // Of two that fit equally well, the shorter name is the closer one.
-  hit.score -= Math.min(name.length, 200) / 1000;
+  // Of two names that fit equally well, the shorter is the closer one.
+  if (hit.spans.length) hit.score -= Math.min(name.length, 200) / 1000;
   hit.spans = merge(hit.spans);
   return hit;
 };
