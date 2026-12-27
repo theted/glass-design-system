@@ -89,7 +89,7 @@ const Side = ({ lehr, onLehr }: { lehr: Lehr; onLehr: (lehr: Lehr) => void }) =>
       >
         <ThemeControls />
       </GlassPopover>
-      <GlassButton as="a" href={`${REPO}/tree/main/src/showcase/studio`} size="sm" variant="ghost">
+      <GlassButton as="a" href={`${REPO}/tree/master/src/showcase/studio`} size="sm" variant="ghost">
         <CodeIcon /> Read the source
       </GlassButton>
       <GlassButton as={Link} to="/examples" size="sm" variant="ghost">
