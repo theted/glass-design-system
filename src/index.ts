@@ -38,6 +38,8 @@ export { GlassDialog } from './components/GlassDialog';
 export type { GlassDialogProps } from './components/GlassDialog';
 export { GlassDrawer } from './components/GlassDrawer';
 export type { GlassDrawerProps } from './components/GlassDrawer';
+export { GlassCommand, GlassCommandDialog } from './components/GlassCommand';
+export type { GlassCommandProps, GlassCommandDialogProps, GlassCommandItem } from './components/GlassCommand';
 export { GlassPopover, GlassMenu, GlassMenuItem } from './components/GlassPopover';
 export type { GlassPopoverProps, GlassPopoverPlacement, GlassMenuItemProps } from './components/GlassPopover';
 

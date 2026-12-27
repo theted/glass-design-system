@@ -186,6 +186,61 @@ export const OVERLAYS: ComponentDoc[] = [
     },
   },
   {
+    slug: 'command',
+    name: 'Command palette',
+    group: 'Overlays',
+    summary: 'Type to find it, Enter to go: a palette over the page, or a search field on it.',
+    intro: (
+      <>
+        Focus stays in the field while the arrows move a pane of glass down the list. Matching is forgiving: the start
+        of a word, a few initials (“rwb” finds retry-with-backoff), and accents don’t count (“oland” finds Öland).{' '}
+        <InlineCode>GlassCommandDialog</InlineCode> opens over the page, on Ctrl+K if you like;{' '}
+        <InlineCode>GlassCommand</InlineCode> is the same thing to put on a pane of your own.
+      </>
+    ),
+    imports: "import { GlassCommand, GlassCommandDialog } from 'glass-design-system';",
+    thumb: (
+      <GlassPanel intensity="strong" radius="card" padding="none" pointerLight={false} style={{ width: '11rem', fontSize: '0.75rem' }}>
+        <span style={{ display: 'block', padding: '0.4rem 0.75rem', borderBottom: '1px solid var(--color-line)' }}>rwb</span>
+        <span style={{ display: 'block', margin: 4, padding: '0.35rem 0.5rem', borderRadius: 8, background: 'var(--color-fill-active)' }}>
+          <b>r</b>etry-<b>w</b>ith-<b>b</b>ackoff
+        </span>
+      </GlassPanel>
+    ),
+    demos: [
+      { id: 'command/Palette', title: 'A command palette', description: 'Ctrl+K, or ⌘K on a Mac, opens it here too. Actions and things to open sit in groups; keywords find what the label doesn’t say.' },
+      { id: 'command/Inline', title: 'On the page', description: 'A field with its list on a pane of its own. Try “oland” or “kr”.' },
+      { id: 'command/Server', title: 'Results from a server', description: 'filter={false} shows them as they come. The old ones stay until the new ones are in.' },
+    ],
+    props: [
+      {
+        caption: 'GlassCommand and GlassCommandDialog',
+        rows: [
+          { name: 'items', type: 'GlassCommandItem[]', description: 'id and label; and if you like group, icon, hint, keywords, disabled and an onSelect of its own.' },
+          { name: 'onSelect', type: '(item, event) => void', description: 'What was picked. The event says whether Ctrl or ⌘ was held, for opening in a new tab.' },
+          { name: 'label', type: 'string', description: 'Names the field and the list. Also the placeholder, unless you pass one.' },
+          { name: 'query, onQueryChange', type: 'string, (query) => void', description: 'To control what’s typed.' },
+          { name: 'filter', type: 'boolean', default: 'true', description: 'Off when a server already matched and ranked.' },
+          { name: 'loading', type: 'boolean', default: 'false', description: 'A spinner in the field; the old results stay.' },
+          { name: 'empty', type: 'ReactNode | ((query) => ReactNode)', description: 'When nothing matches. Say what to try.' },
+          { name: 'limit', type: 'number', default: '50', description: 'The most rows drawn at once. A line says so when there are more.' },
+          { name: 'footer', type: 'ReactNode', description: 'A line under the list.' },
+        ],
+      },
+      {
+        caption: 'GlassCommandDialog only',
+        rows: [
+          { name: 'open, onClose', type: 'boolean, () => void', description: 'As on GlassDialog. It also closes once something is picked, and starts empty the next time.' },
+          { name: 'onOpen', type: '() => void', description: 'Listen for Ctrl+K and ⌘K. Leave it out for no shortcut.' },
+        ],
+      },
+    ],
+    guidelines: {
+      dos: ['Everything the menus can do, so one key reaches all of it.', 'Keywords for the words people use and you don’t.'],
+      donts: ['The only way to something: not everyone knows it’s there.', 'Five fixed choices: that’s a select.'],
+    },
+  },
+  {
     slug: 'toast',
     name: 'Toast',
     group: 'Overlays',
