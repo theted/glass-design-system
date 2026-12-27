@@ -18,7 +18,10 @@ const required = [
   '.glass-indicator',
   '.glass-container--wide', // layout.css
   '.glass-badge--success', // display.css
+  '.glass-table__sort',
   '.glass-dialog__panel', // overlay.css
+  '.glass-drawer__handle',
+  '.glass-command__cursor',
   '.glass-backdrop--fixed', // backdrop.css
 ];
 

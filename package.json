@@ -1,6 +1,6 @@
 {
   "name": "glass-design-system",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -25,7 +25,8 @@
     "build:types": "tsc -p tsconfig.build.json && node scripts/build-extras.mjs types",
     "showcase": "vite --config vite.showcase.config.ts",
     "build:showcase": "vite build --config vite.showcase.config.ts && node scripts/check-showcase-css.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test"
   },
   "peerDependencies": {
     "react": "^19.0.0",
