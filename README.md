@@ -215,7 +215,7 @@ Blur is redrawn whenever what's behind it changes, and a moving backdrop changes
 - **Space:** `--space-1 2 3 4 6 8 12 16 24 32` on a 4px grid, named like Tailwind's steps, plus fluid `--space-gutter`, `--space-section`, `--space-panel`, `--space-grid`.
 - **Shape:** `--radius-chip` 6, `-field` 10, `-card` 14, `-panel` 20, `-sheet` 26, `-round`, all but `-round` times `--glass-roundness`. Control heights `--control-xs/sm/md/lg` (28/34/40/48px) shared by buttons, fields and selects.
 - **Depth:** three intensities of glass with `--elevation-1` … `-3`.
-- **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass` and `--dur-1` … `-4` (140 → 1120ms). Reduced motion collapses them; reduced transparency makes glass solid; more contrast makes it denser.
+- **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass` and `--dur-1` … `-4` (140 → 1120ms). Reduced motion collapses them; reduced transparency makes glass solid; more contrast makes it denser; Windows' contrast themes get edges and states in the system's own colours.
 
 ## Develop
 

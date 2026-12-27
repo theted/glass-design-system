@@ -45,6 +45,7 @@ src/
 │   ├── backdrop.css          ← .glass-backdrop: palettes in three families (fields, mesh, lit) × motion kinds ×
 │   │                            shapes (.glass-backdrop__shape: orbs, halos, beams, shards) × grain/pattern,
 │   │                            .glass-stage
+│   ├── forced.css            ← What contrast themes (forced-colors) need: states said in system colours
 │   └── tailwind.css          ← @theme inline reference bridge (copied to dist/, not bundled)
 ├── components/               ← One file per component (layout.tsx holds the five layout primitives)
 ├── hooks/                    ← useGlassPointer, useGlassReveal, useGlassIndicator; useGlassModal (internal: what dialog,
@@ -77,6 +78,7 @@ src/
 - **Radius:** `--radius-chip/field/card/panel/sheet/round`, plus `--radius-control` for buttons, tabs and segmented controls (rounded rectangles, not pills); nested corners concentric (inner = outer − padding).
 - **Controls share heights:** `--control-xs/sm/md/lg` for buttons, inputs, selects, segmented.
 - **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass`; durations `--dur-1…4`. Motion answers a user action; `reveal` and backdrop motion are opt-in/ambient. Respect `prefers-reduced-motion`.
+- **Contrast themes:** a state shown only by a tint or a gradient disappears under `forced-colors`. Say it in system colours in `forced.css`.
 - **Backdrop motion is stepped:** `GlassBackdrop` rewrites the timing of its fields' CSS animations to ten steps a second (`STEPS_PER_BEAT`), because every frame they move makes every pane above blur again. Keep new motions slow enough for that, and leave shapes smooth.
 - **Modals:** build them on `useGlassModal`; it has the traps handled (Escape twice, selecting text out of the pane, `cancel` from a file input, focus when one makes way for another).
 - **Gradient sizes:** Chrome drops a `radial-gradient` whose size mixes lengths and percentages. Use one unit.

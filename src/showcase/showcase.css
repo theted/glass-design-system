@@ -1398,6 +1398,15 @@ html {
   .studio-link { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 }
 
+/* Windows' contrast themes: the picked one in the system's own colour. */
+@media (forced-colors: active) {
+  .palette-picker__option[aria-checked='true'],
+  .preset[aria-pressed='true'] .preset__view,
+  .docs__link[aria-current='page'] {
+    outline: 2px solid Highlight;
+  }
+}
+
 /* ── Skip link ──────────────────────────────────────────────────────────── */
 
 .skip-link {
