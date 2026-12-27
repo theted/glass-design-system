@@ -4,6 +4,7 @@ import { GlassBackdrop, glassVars } from 'glass-design-system';
 import { Header } from './site/Header';
 import { Footer } from './site/Footer';
 import { ThemeProvider, backdropProps, useTheme } from './site/theme';
+import { useVisitCounter } from './site/useVisitCounter';
 import Home from './pages/Home';
 import GetStarted from './pages/GetStarted';
 import Foundations from './pages/Foundations';
@@ -26,6 +27,7 @@ const ScrollRestore = () => {
 };
 
 const Site = () => {
+  useVisitCounter();
   const { theme } = useTheme();
   const { palette, texture, grain, motion, ...knobs } = theme;
 
