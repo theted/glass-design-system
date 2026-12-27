@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { GlassBackdrop, glassVars } from 'glass-design-system';
 import { Header } from './site/Header';
 import { Footer } from './site/Footer';
@@ -12,6 +12,7 @@ import ComponentsIndex from './pages/ComponentsIndex';
 import ComponentPage from './pages/ComponentPage';
 import Examples from './pages/Examples';
 import Backdrops from './pages/Backdrops';
+import Playground from './pages/Playground';
 import NotFound from './pages/NotFound';
 
 /** New page: start at the top, or at the anchor the link names. */
@@ -25,6 +26,20 @@ const ScrollRestore = () => {
   }, [pathname, hash]);
   return null;
 };
+
+/** The header, a page of the docs, and the footer. */
+const Docs = () => (
+  <div className="site">
+    <a href="#main" className="skip-link">
+      Skip to the content
+    </a>
+    <Header />
+    <main className="site-main" id="main" tabIndex={-1}>
+      <Outlet />
+    </main>
+    <Footer />
+  </div>
+);
 
 const Site = () => {
   useVisitCounter();
@@ -42,22 +57,19 @@ const Site = () => {
     <>
       <GlassBackdrop fixed {...backdropProps(theme)} />
       <ScrollRestore />
-      <div className="site">
-        <Header />
-        <main className="site-main">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/start" element={<GetStarted />} />
-            <Route path="/foundations" element={<Foundations />} />
-            <Route path="/components" element={<ComponentsIndex />} />
-            <Route path="/components/:slug" element={<ComponentPage />} />
-            <Route path="/examples" element={<Examples />} />
-            <Route path="/backdrops" element={<Backdrops />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-        <Footer />
-      </div>
+      <Routes>
+        <Route element={<Docs />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/start" element={<GetStarted />} />
+          <Route path="/foundations" element={<Foundations />} />
+          <Route path="/components" element={<ComponentsIndex />} />
+          <Route path="/components/:slug" element={<ComponentPage />} />
+          <Route path="/examples" element={<Examples />} />
+          <Route path="/backdrops" element={<Backdrops />} />
+          <Route path="/playground" element={<Playground />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
     </>
   );
 };

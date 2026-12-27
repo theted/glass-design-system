@@ -905,3 +905,142 @@ html {
   outline: 2px solid var(--color-light);
   outline-offset: 3px;
 }
+
+/* ── Playground ─────────────────────────────────────────────────────────── */
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-12);
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preset__view {
+  display: grid;
+  height: 6rem;
+  place-items: center;
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 1px var(--color-line);
+  transition: box-shadow var(--dur-2) var(--ease-glass);
+}
+
+.preset:hover .preset__view { box-shadow: 0 0 0 1px var(--color-line-strong); }
+.preset:hover, .preset[aria-pressed='true'] { color: var(--color-text); }
+
+.preset[aria-pressed='true'] .preset__view {
+  box-shadow: 0 0 0 1px var(--color-ground), 0 0 0 3px var(--color-light);
+}
+
+.preset:focus-visible { outline: none; }
+
+.preset:focus-visible .preset__view {
+  outline: 2px solid var(--color-light);
+  outline-offset: 5px;
+}
+
+.preset__pane {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 5.5rem;
+  height: 3rem;
+  padding-inline: var(--space-3);
+}
+
+.preset__light {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: min(var(--radius-chip), 50%);
+  background-color: var(--color-light);
+}
+
+.preset__line {
+  flex: 1;
+  height: 0.25rem;
+  border-radius: var(--radius-round);
+  background-color: var(--color-line-strong);
+}
+
+.playground {
+  display: grid;
+  grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+/* The controls stay beside what they change. */
+.playground__controls {
+  position: sticky;
+  top: 5.5rem;
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.playground__main { min-width: 0; }
+
+.playground__stage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.code-block--wrap .code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 60rem) {
+  .playground { grid-template-columns: minmax(0, 1fr); }
+  .playground__controls { position: static; max-height: none; }
+
+  /* A strip to swipe along, so the glass itself is on the first screen. */
+  .presets {
+    grid-template-columns: none;
+    grid-auto-columns: 8.5rem;
+    grid-auto-flow: column;
+    margin-inline: calc(-1 * var(--space-gutter));
+    padding: var(--space-1) var(--space-gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--space-gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .preset { scroll-snap-align: start; }
+}
+
+/* ── Skip link ──────────────────────────────────────────────────────────── */
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background-color: var(--color-light);
+  color: var(--color-on-light);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:not(:focus) { translate: 0 -200%; }

@@ -10,6 +10,7 @@ export const NAV = [
   { to: '/components', label: 'Components' },
   { to: '/examples', label: 'Examples' },
   { to: '/backdrops', label: 'Backdrops' },
+  { to: '/playground', label: 'Playground' },
 ];
 
 export const REPO = 'https://github.com/theted/glass-design-system';
