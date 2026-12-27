@@ -131,6 +131,61 @@ export const OVERLAYS: ComponentDoc[] = [
     },
   },
   {
+    slug: 'drawer',
+    name: 'Drawer',
+    group: 'Overlays',
+    summary: 'A pane that slides in from an edge: details, filters, a phone’s menu.',
+    intro: (
+      <>
+        A dialog that comes in from the side and floats just off the edge, so its rim shows all round. It closes the
+        same ways, and slides out again. From the bottom it’s a sheet with a handle to pull it down by. What it last
+        showed stays on it while it leaves, so <InlineCode>{'open={!!order}'}</InlineCode> is all the state you need.
+      </>
+    ),
+    imports: "import { GlassDrawer } from 'glass-design-system';",
+    thumb: (
+      <span style={{ display: 'flex', justifyContent: 'flex-end', width: '10rem', height: '5.5rem', padding: 5, borderRadius: 10, boxShadow: 'inset 0 0 0 1px var(--color-line)' }}>
+        <GlassPanel intensity="strong" radius="chip" padding="none" pointerLight={false} style={{ width: '4.5rem', padding: '0.5rem 0.6rem' }}>
+          <span className="glass-caption" style={{ color: 'var(--color-text)' }}>Filters</span>
+        </GlassPanel>
+      </span>
+    ),
+    demos: [
+      { id: 'drawer/Detail', title: 'Edit one thing', description: 'The page stays in sight beside it. The footer stays put while the form scrolls.' },
+      { id: 'drawer/Sides', title: 'Left and bottom', description: 'A menu from the left; filters from the bottom, with a handle you can pull down.' },
+    ],
+    props: [
+      {
+        rows: [
+          { name: 'open', type: 'boolean', description: 'Whether it’s showing.' },
+          { name: 'onClose', type: '() => void', description: 'Escape, the close button, a press outside, a pull on the handle.' },
+          { name: 'side', type: "'right' | 'left' | 'bottom'", default: "'right'", description: 'The edge it comes from.' },
+          { name: 'title, description', type: 'ReactNode', description: 'The heading, which names it, and a sentence under it. Without a title, pass aria-label.' },
+          { name: 'footer', type: 'ReactNode', description: 'Buttons along the bottom, always in view. Primary last.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '320, 416 or 576px, never wider than the screen.' },
+          { name: 'dismissible', type: 'boolean', default: 'true', description: 'Off for something that must be finished.' },
+        ],
+      },
+    ],
+    css: `<dialog class="glass-dialog glass-drawer" id="filters" aria-labelledby="filters-title">
+  <div class="glass glass--strong glass-dialog__panel">
+    <header class="glass-dialog__header">
+      <div class="glass-dialog__heading">
+        <h2 class="glass-dialog__title" id="filters-title">Filters</h2>
+      </div>
+    </header>
+    <div class="glass-dialog__body">…</div>
+  </div>
+</dialog>
+
+<script>document.querySelector('#filters').showModal()</script>
+<!-- glass-drawer--left, glass-drawer--bottom, glass-drawer--sm, glass-drawer--lg -->`,
+    guidelines: {
+      dos: ['The detail of a row, so the list is still there afterwards.', 'side="bottom" on a phone, where thumbs are.'],
+      donts: ['A yes-or-no question: that’s a dialog.', 'Navigation on a wide screen, where it has room to stay.'],
+    },
+  },
+  {
     slug: 'toast',
     name: 'Toast',
     group: 'Overlays',

@@ -36,6 +36,8 @@ export { GlassNav } from './components/GlassNav';
 export type { GlassNavProps } from './components/GlassNav';
 export { GlassDialog } from './components/GlassDialog';
 export type { GlassDialogProps } from './components/GlassDialog';
+export { GlassDrawer } from './components/GlassDrawer';
+export type { GlassDrawerProps } from './components/GlassDrawer';
 export { GlassPopover, GlassMenu, GlassMenuItem } from './components/GlassPopover';
 export type { GlassPopoverProps, GlassPopoverPlacement, GlassMenuItemProps } from './components/GlassPopover';
 

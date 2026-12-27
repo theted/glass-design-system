@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Overlays — dialogs, popovers, menus. Built on the platform's top layer
+   Overlays — dialogs, drawers, the command palette, popovers, menus. Built on the platform's top layer
    (<dialog>.showModal() and the popover attribute), so focus, Escape and
    stacking come for free. The pane inside is always strong glass: the
    closest thing on screen.
@@ -98,6 +98,124 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-2);
+  }
+
+  /* ── Drawer ───────────────────────────────────────────────────────────────
+     A dialog that slides in from an edge and floats a little way off it, so
+     its rim shows all round. Two classes: glass-dialog glass-drawer. It
+     slides out again where the browser can animate display; elsewhere it
+     just goes. --_away is where it waits: just past its own edge. */
+
+  .glass-drawer {
+    --_w: 26rem;
+    --_gap: var(--space-3);
+    --_away: calc(100% + 2 * var(--_gap)) 0;
+    width: min(var(--_w), calc(100vw - 2 * var(--_gap)));
+    height: calc(100dvh - 2 * var(--_gap));
+    max-height: calc(100dvh - 2 * var(--_gap));
+    margin: var(--_gap) var(--_gap) var(--_gap) auto;
+    translate: var(--_away);
+    transition:
+      translate var(--dur-2) var(--ease-in-glass),
+      display var(--dur-2) allow-discrete,
+      overlay var(--dur-2) allow-discrete;
+  }
+
+  .glass-drawer--sm { --_w: 20rem; }
+  .glass-drawer--lg { --_w: 36rem; }
+
+  .glass-drawer--left {
+    --_away: calc(-100% - 2 * var(--_gap)) 0;
+    margin: var(--_gap) auto var(--_gap) var(--_gap);
+  }
+
+  .glass-drawer--bottom {
+    --_away: 0 calc(100% + 2 * var(--_gap));
+    height: fit-content;
+    max-height: calc(88dvh - var(--_gap));
+    margin: auto auto calc(var(--_gap) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .glass-drawer[open] {
+    translate: 0 var(--_pull, 0px);
+    transition:
+      translate var(--dur-3) var(--ease-glass),
+      display var(--dur-3) allow-discrete,
+      overlay var(--dur-3) allow-discrete;
+  }
+
+  @starting-style {
+    .glass-drawer[open] {
+      translate: var(--_away);
+    }
+  }
+
+  /* Under the finger, not after it. */
+  .glass-drawer[data-pulled] {
+    transition: none;
+  }
+
+  .glass-drawer::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--dur-2) var(--ease-glass),
+      display var(--dur-2) allow-discrete,
+      overlay var(--dur-2) allow-discrete;
+  }
+
+  .glass-drawer[open]::backdrop {
+    opacity: 1;
+    animation: none;
+  }
+
+  @starting-style {
+    .glass-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .glass-drawer > .glass-dialog__panel {
+    height: 100%;
+  }
+
+  .glass-drawer--bottom > .glass-dialog__panel {
+    height: auto;
+  }
+
+  .glass-drawer[open] > .glass-dialog__panel {
+    animation: none;
+  }
+
+  .glass-drawer .glass-dialog__body {
+    flex: 1;
+  }
+
+  /* The bar a bottom sheet is pulled down by. The area to grab is much
+     bigger than the bar. */
+  .glass-drawer__handle {
+    display: grid;
+    place-items: center;
+    height: 2.25rem;
+    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .glass-drawer__handle::before {
+    content: '';
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: var(--radius-round);
+    background-color: var(--color-line-strong);
+    transition: background-color var(--dur-2) var(--ease-glass);
+  }
+
+  .glass-drawer__handle:active {
+    cursor: grabbing;
+  }
+
+  .glass-drawer__handle:is(:hover, :active)::before {
+    background-color: var(--color-text-subtle);
   }
 
   /* ── Popover ──────────────────────────────────────────────────────────────
