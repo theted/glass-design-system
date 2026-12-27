@@ -1027,6 +1027,377 @@ html {
   .preset { scroll-snap-align: start; }
 }
 
+/* ── Studio: a whole app ────────────────────────────────────────────────── */
+
+.studio {
+  --_pad: clamp(var(--space-3), 1.6vw, var(--space-6));
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: var(--_pad);
+  max-width: 100rem;
+  margin-inline: auto;
+  padding: var(--_pad);
+}
+
+.studio__side {
+  position: sticky;
+  top: var(--_pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  height: calc(100dvh - 2 * var(--_pad));
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.studio__brand {
+  padding: var(--space-2) var(--space-3) 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+
+.studio__label { padding-inline: var(--space-3); }
+
+.studio__crew {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  list-style: none;
+}
+
+.studio__crew li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+
+.studio__crew .glass-caption { display: block; }
+
+.studio__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-top: auto;
+}
+
+.studio__drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-height: 100%;
+}
+
+.studio__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  gap: var(--_pad);
+  align-content: start;
+  min-width: 0;
+}
+
+.studio__head {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0 var(--space-2) var(--space-2);
+}
+
+.studio__title { flex: 1; min-width: min(100%, 14rem); }
+.studio__title .glass-small { margin-top: var(--space-1); }
+.studio__menu { display: none; }
+
+.studio__degrees {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--step-6);
+  font-variant-numeric: tabular-nums;
+  font-weight: 380;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.studio__reading {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.studio__beside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--_pad);
+}
+
+.studio__todo { flex: 1; }
+
+.studio__radio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.studio__song {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.studio__song > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A gather of hot glass on the end of the pipe, turning while it plays. */
+.studio__disc {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 68% 28%, var(--color-light-bright), var(--color-light) 24%, oklch(0.55 0.17 calc(var(--light-hue) - 20)) 52%, oklch(0.24 0.07 calc(var(--light-hue) - 30)) 86%);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.14), 0 0 1.25rem -0.25rem var(--color-light-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio__disc { animation: studio-turn 6s linear infinite paused; }
+  .studio__disc[data-playing='true'] { animation-play-state: running; }
+}
+
+@keyframes studio-turn { to { rotate: 1turn; } }
+
+.studio__pieces { grid-column: 1 / -1; }
+
+.studio__pieces-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-2);
+}
+
+.studio__filter {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.studio__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.studio__note { grid-column: 1 / -1; padding: 0 var(--space-2) var(--space-4); }
+
+.studio__facts { margin: 0; }
+
+.studio__facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--step--1);
+}
+
+.studio__facts dt { color: var(--color-text-muted); }
+.studio__facts dd { margin: 0; color: var(--color-text); font-variant-numeric: tabular-nums; }
+
+/* How far along a piece is: a rail with a stop for each stage. */
+.studio__steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio__steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.5rem;
+  color: var(--color-text-subtle);
+  font-size: var(--step--1);
+}
+
+.studio__steps li > span {
+  z-index: 1;
+  display: grid;
+  width: 1.375rem;
+  height: 1.375rem;
+  place-items: center;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  background-color: var(--color-ground);
+}
+
+.studio__steps svg { width: 0.75rem; height: 0.75rem; }
+.studio__steps li[data-state='done'] { color: var(--color-text-muted); }
+.studio__steps li[data-state='now'] { color: var(--color-text); font-weight: 500; }
+
+.studio__steps li[data-state='now'] > span {
+  border-color: var(--color-light);
+  box-shadow: inset 0 0 0 0.3125rem var(--color-ground), 0 0 0.75rem var(--color-light-soft);
+  background-color: var(--color-light);
+}
+
+.studio__steps li + li::before {
+  content: '';
+  position: absolute;
+  bottom: 50%;
+  left: 0.6875rem;
+  width: 1px;
+  height: 100%;
+  background-color: var(--color-line-strong);
+}
+
+/* The curve. */
+.cooling { position: relative; min-width: 0; }
+
+.cooling__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--step--2);
+}
+
+.cooling__key { display: inline-flex; align-items: center; gap: var(--space-2); }
+.cooling__key::before { content: ''; width: 1.125rem; height: 0; border-top: 2px solid var(--color-light); }
+.cooling__key--plan::before { border-top: 2px dashed var(--color-text-subtle); }
+.cooling__key--slow::before { height: 0.75rem; border: 0; border-radius: 3px; background-color: var(--color-fill-active); }
+
+.cooling__plot {
+  display: block;
+  border-radius: var(--radius-chip);
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.cooling__plot:focus-visible { outline: 2px solid var(--color-light); outline-offset: 4px; }
+
+.cooling__plot text {
+  fill: var(--color-text-subtle);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cooling__slow { fill: var(--color-fill); }
+.cooling__line { stroke: var(--color-line); }
+.cooling__cross { stroke: var(--color-line-strong); }
+.cooling__plan { fill: none; stroke: var(--color-text-subtle); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.cooling__measured { fill: none; stroke: var(--color-light); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cooling__dot { fill: var(--color-light); stroke: var(--color-ground); stroke-width: 2; }
+.cooling__dot--plan { fill: var(--color-text-subtle); }
+
+.cooling__tip {
+  position: absolute;
+  top: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 8rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-field);
+  background-color: oklch(0.2 0.035 var(--glass-hue) / 0.94);
+  color: var(--color-text-muted);
+  font-size: var(--step--2);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.cooling__tip strong { color: var(--color-text); font-weight: 600; }
+.cooling__tip span { display: flex; justify-content: space-between; gap: var(--space-4); }
+.cooling__tip b { color: var(--color-text); font-weight: 500; }
+
+@media (max-width: 75rem) {
+  .studio__main { grid-template-columns: minmax(0, 1fr); }
+  .studio__beside { flex-flow: row wrap; }
+  .studio__beside > * { flex: 1 1 16rem; }
+}
+
+@media (max-width: 56rem) {
+  .studio { grid-template-columns: minmax(0, 1fr); }
+  .studio__side { display: none; }
+  .studio__menu { display: inline-flex; }
+  .studio__title { order: 1; flex-basis: 100%; }
+  .studio__actions { margin-left: auto; }
+  .studio__wide { display: none; }
+  .studio__pieces-head { padding-inline: var(--space-4); }
+}
+
+/* The way in, from the examples: the app itself, and a few words. */
+.studio-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+  margin-bottom: var(--space-section);
+  color: inherit;
+  text-decoration: none;
+}
+
+.studio-link__view {
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  box-shadow: 0 0 0 1px var(--color-line-strong), 0 1.5rem 3rem -1.5rem var(--color-shadow);
+  transition: box-shadow var(--dur-2) var(--ease-glass);
+}
+
+.studio-link__view img { display: block; width: 100%; height: auto; }
+.studio-link:hover .studio-link__view { box-shadow: 0 0 0 1px var(--color-light), 0 1.5rem 3rem -1.5rem var(--color-shadow); }
+.studio-link:focus-visible { outline: none; }
+.studio-link:focus-visible .studio-link__view { outline: 2px solid var(--color-light); outline-offset: 4px; }
+
+.studio-link__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 28rem;
+}
+
+.studio-link__go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.studio-link__go svg { width: 1rem; height: 1rem; transition: translate var(--dur-2) var(--ease-glass); }
+.studio-link:hover .studio-link__go svg { translate: 3px 0; }
+
+@media (max-width: 60rem) {
+  .studio-link { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+}
+
 /* ── Skip link ──────────────────────────────────────────────────────────── */
 
 .skip-link {

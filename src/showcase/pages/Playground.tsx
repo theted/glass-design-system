@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   GlassAvatar,
   GlassBackdrop,
@@ -230,6 +230,11 @@ const Playground = () => {
           <Section
             id="copy"
             title="Take it with you"
+            aside={
+              <GlassButton as={Link} to="/studio">
+                See it on a whole app <ArrowRightIcon />
+              </GlassButton>
+            }
           >
             <Output />
           </Section>

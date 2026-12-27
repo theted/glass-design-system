@@ -181,7 +181,7 @@ export const OVERLAYS: ComponentDoc[] = [
 <script>document.querySelector('#filters').showModal()</script>
 <!-- glass-drawer--left, glass-drawer--bottom, glass-drawer--sm, glass-drawer--lg -->`,
     guidelines: {
-      dos: ['The detail of a row, so the list is still there afterwards.', 'side="bottom" on a phone, where thumbs are.'],
+      dos: ['The detail of a row, so the list is still there afterwards.', 'data-autofocus on the first field when it’s a form; otherwise focus starts on the close button.', 'side="bottom" on a phone, where thumbs are.'],
       donts: ['A yes-or-no question: that’s a dialog.', 'Navigation on a wide screen, where it has room to stay.'],
     },
   },

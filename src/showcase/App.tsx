@@ -14,6 +14,7 @@ import Examples from './pages/Examples';
 import Backdrops from './pages/Backdrops';
 import Playground from './pages/Playground';
 import NotFound from './pages/NotFound';
+import Studio from './studio/Studio';
 
 /** New page: start at the top, or at the anchor the link names. */
 const ScrollRestore = () => {
@@ -58,6 +59,7 @@ const Site = () => {
       <GlassBackdrop fixed {...backdropProps(theme)} />
       <ScrollRestore />
       <Routes>
+        <Route path="/studio" element={<Studio />} />
         <Route element={<Docs />}>
           <Route path="/" element={<Home />} />
           <Route path="/start" element={<GetStarted />} />
