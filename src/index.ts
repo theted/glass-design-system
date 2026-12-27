@@ -46,6 +46,8 @@ export { GlassBadge, GlassKbd } from './components/GlassBadge';
 export type { GlassBadgeProps, GlassKbdProps, GlassTone } from './components/GlassBadge';
 export { GlassDivider } from './components/GlassDivider';
 export type { GlassDividerProps } from './components/GlassDivider';
+export { GlassTable } from './components/GlassTable';
+export type { GlassTableProps, GlassTableColumn, GlassTableSort } from './components/GlassTable';
 export { GlassToast } from './components/GlassToast';
 export type { GlassToastProps, GlassToastTone } from './components/GlassToast';
 export { GlassProgress } from './components/GlassProgress';

@@ -164,6 +164,84 @@ export const OVERLAYS: ComponentDoc[] = [
     ],
   },
   {
+    slug: 'table',
+    name: 'Table',
+    group: 'Display',
+    summary: 'Rows you can sort, that scroll or stack when there’s no room.',
+    intro: (
+      <>
+        A real <InlineCode>{'<table>'}</InlineCode> on the pane, with a hairline between rows. Press a header to sort;
+        rows with nothing to sort by go last both ways. Too wide for its place, it scrolls with the edge that has more
+        fading out, or turns each row into a short list.
+      </>
+    ),
+    imports: "import { GlassTable } from 'glass-design-system';",
+    thumb: (
+      <GlassPanel radius="chip" padding="none" pointerLight={false} style={{ width: '11rem' }}>
+        <table className="glass-table glass-table--sm" style={{ fontSize: '0.6875rem' }}>
+          <tbody>
+            {[['Bornholm', '249 kr'], ['Visby', '410 kr'], ['Świnoujście', '595 kr']].map(([to, price]) => (
+              <tr key={to}>
+                <th scope="row" style={{ height: '1.6rem', paddingLeft: 10 }}>{to}</th>
+                <td data-align="end" style={{ height: '1.6rem', paddingRight: 10 }}>{price}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </GlassPanel>
+    ),
+    demos: [
+      { id: 'table/Sorting', title: 'Sorting', description: 'Numbers sort as numbers, “item 9” before “item 10”, and what isn’t known goes last.', layout: 'fill' },
+      { id: 'table/Narrow', title: 'When it’s narrow', description: 'stack for a few rows people read; scroll for many they compare.' },
+      { id: 'table/Select', title: 'Picking rows', description: 'A header and a cell can hold anything, so a checkbox column is just a column.', layout: 'fill' },
+      { id: 'table/Long', title: 'A long one', description: 'With a maxHeight the header stays while rows pass under it. Placeholders hold the place while it loads.', layout: 'fill' },
+    ],
+    props: [
+      {
+        caption: 'GlassTable, plus every <div> prop',
+        rows: [
+          { name: 'columns', type: 'GlassTableColumn[]', description: 'What each column holds; see below.' },
+          { name: 'rows', type: 'Row[]', description: 'Your own objects, as they are.' },
+          { name: 'rowKey', type: 'keyof Row | ((row) => Key)', description: 'What tells rows apart.' },
+          { name: 'caption', type: 'ReactNode', description: 'Names the table. hideCaption keeps it for screen readers only.' },
+          { name: 'defaultSort', type: "{ key, direction: 'asc' | 'desc' }", description: 'What it starts sorted by.' },
+          { name: 'sort, onSortChange', type: 'GlassTableSort, (sort) => void', description: 'To control it. With presorted, the rows already come in order.' },
+          { name: 'narrow', type: "'scroll' | 'stack'", default: "'scroll'", description: 'What happens when it doesn’t fit.' },
+          { name: 'maxHeight', type: 'string', description: 'Scroll the rows under a header that stays.' },
+          { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Rows of 36 or 48px.' },
+          { name: 'loading', type: 'boolean | number', default: 'false', description: 'Placeholder rows; a number says how many.' },
+          { name: 'empty', type: 'ReactNode', default: '“Nothing here yet.”', description: 'When there are no rows.' },
+          { name: 'rowProps', type: '(row) => props', description: 'Extra props for a row. aria-selected fills it.' },
+        ],
+      },
+      {
+        caption: 'A column',
+        rows: [
+          { name: 'key', type: 'string', description: 'The field it shows.' },
+          { name: 'header', type: 'ReactNode', description: 'A word or two.' },
+          { name: 'cell', type: '(row) => ReactNode', description: 'What to show instead of the field itself.' },
+          { name: 'sortable', type: "boolean | 'desc'", default: 'false', description: 'desc starts with the largest or newest.' },
+          { name: 'value', type: '(row) => string | number | Date | …', description: 'What to sort by, when it isn’t the field.' },
+          { name: 'align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'end for numbers.' },
+          { name: 'width', type: 'string', description: 'Any CSS width.' },
+        ],
+      },
+    ],
+    css: `<div class="glass">
+  <div class="glass-table-region">
+    <table class="glass-table">
+      <caption>Services</caption>
+      <thead><tr><th scope="col">Name</th><th scope="col" data-align="end">Port</th></tr></thead>
+      <tbody><tr><th scope="row">postgres</th><td data-align="end">5432</td></tr></tbody>
+    </table>
+  </div>
+</div>`,
+    guidelines: {
+      dos: ['A link or a button in the row for opening it: a press on the row alone can’t be reached by keyboard.', 'Units in the cell when they differ, in the header when they don’t.'],
+      donts: ['Two columns of label and value: that’s a list.', 'A pane inside a pane for every row.'],
+    },
+  },
+  {
     slug: 'badge',
     name: 'Badge, key, avatar',
     group: 'Display',
