@@ -4,7 +4,7 @@ import { GLASS_TEXTURES, GlassBackdrop, GlassGrid } from 'glass-design-system';
 // colour beneath it.
 const PATTERNS = GLASS_TEXTURES.filter((t) => t !== 'none' && t !== 'grain');
 
-export default function BackdropPatterns() {
+const BackdropPatterns = () => {
   return (
     <GlassGrid min="11rem" gap={3} style={{ width: '100%' }}>
       {PATTERNS.map((pattern) => (
@@ -17,4 +17,6 @@ export default function BackdropPatterns() {
       ))}
     </GlassGrid>
   );
-}
+};
+
+export default BackdropPatterns;

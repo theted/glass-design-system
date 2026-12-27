@@ -9,7 +9,7 @@ const LOOKS: GlassPalette[] = ['tide', 'reef', 'bloom', 'glacier'];
 // Three steps in one pane. The progress bar says how far along you are,
 // the primary button always says what it does next, and Back never loses
 // what you typed.
-export default function Onboarding() {
+const Onboarding = () => {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('Driftwood');
   const [look, setLook] = useState<GlassPalette>('reef');
@@ -83,4 +83,6 @@ export default function Onboarding() {
       )}
     </GlassPanel>
   );
-}
+};
+
+export default Onboarding;

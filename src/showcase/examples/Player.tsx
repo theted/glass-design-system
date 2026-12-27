@@ -5,7 +5,7 @@ import { HeartIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon } from '../demos/ico
 const LENGTH = 221;
 const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export default function Player() {
+const Player = () => {
   const [playing, setPlaying] = useState(true);
   const [at, setAt] = useState(74);
   const [liked, setLiked] = useState(false);
@@ -56,4 +56,6 @@ export default function Player() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default Player;

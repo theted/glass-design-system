@@ -29,7 +29,7 @@ const at = (t: number) => `${((t - MIN) / (MAX - MIN)) * 100}%`;
 // A weather card: strong glass for the card, subtle panes for each hour,
 // and each day's range as a bar cut into a well. The icons are hidden from
 // screen readers, so each one has its word beside it.
-export default function Weather() {
+const Weather = () => {
   return (
     <GlassPanel intensity="strong" radius="sheet" padding="sm" style={{ width: 'min(100%, 25rem)' }}>
       <GlassStack gap={6}>
@@ -97,4 +97,6 @@ export default function Weather() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default Weather;

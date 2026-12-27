@@ -6,7 +6,7 @@ const TIERS = [
   { intensity: 'strong', use: 'Dialogs, popovers, forms in focus. The closest pane.' },
 ] as const;
 
-export default function PanelIntensities() {
+const PanelIntensities = () => {
   return (
     <GlassGrid min="13rem" style={{ width: '100%' }}>
       {TIERS.map(({ intensity, use }) => (
@@ -17,4 +17,6 @@ export default function PanelIntensities() {
       ))}
     </GlassGrid>
   );
-}
+};
+
+export default PanelIntensities;

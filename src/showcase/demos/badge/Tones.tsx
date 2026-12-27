@@ -2,7 +2,7 @@ import { GlassBadge, GlassCluster } from 'glass-design-system';
 
 // Neutral is clear glass. The light tone is the warm accent: keep it for
 // the one thing that's new or yours.
-export default function BadgeTones() {
+const BadgeTones = () => {
   return (
     <GlassCluster gap={3} justify="center">
       <GlassBadge>TypeScript</GlassBadge>
@@ -13,4 +13,6 @@ export default function BadgeTones() {
       <GlassBadge tone="info">Beta</GlassBadge>
     </GlassCluster>
   );
-}
+};
+
+export default BadgeTones;

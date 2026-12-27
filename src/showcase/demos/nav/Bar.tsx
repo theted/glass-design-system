@@ -5,7 +5,7 @@ const LINKS = ['Overview', 'Projects', 'Writing', 'Contact'];
 
 // A floating bar: GlassNav in a round panel. The pane glides to whichever
 // link has aria-current. With React Router, use NavLink and it's set for you.
-export default function NavBar() {
+const NavBar = () => {
   const [current, setCurrent] = useState('Projects');
 
   return (
@@ -28,4 +28,6 @@ export default function NavBar() {
       <GlassButton size="sm" variant="primary">Hire me</GlassButton>
     </GlassPanel>
   );
-}
+};
+
+export default NavBar;

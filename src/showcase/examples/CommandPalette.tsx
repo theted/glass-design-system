@@ -19,7 +19,7 @@ const COMMANDS: Command[] = [
   { group: 'Actions', label: 'Open settings', icon: <SettingsIcon />, hint: '⌘ ,' },
 ];
 
-export default function CommandPalette() {
+const CommandPalette = () => {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const results = COMMANDS.filter((c) => c.label.toLowerCase().includes(query.trim().toLowerCase()));
@@ -81,4 +81,6 @@ export default function CommandPalette() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default CommandPalette;

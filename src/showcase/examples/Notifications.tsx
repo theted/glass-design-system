@@ -8,7 +8,7 @@ const INITIAL = [
   { id: 4, who: 'Linus Torvalds', text: 'mentioned you in Shell one-liners', when: 'Monday', mention: true, unread: false },
 ];
 
-export default function Notifications() {
+const Notifications = () => {
   const [items, setItems] = useState(INITIAL);
   const [show, setShow] = useState<'All' | 'Mentions'>('All');
   const unread = items.filter((n) => n.unread).length;
@@ -51,4 +51,6 @@ export default function Notifications() {
       </ul>
     </GlassPanel>
   );
-}
+};
+
+export default Notifications;

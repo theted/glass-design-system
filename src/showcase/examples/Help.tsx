@@ -15,7 +15,7 @@ const FAQ: { topic: Topic; q: string; a: string }[] = [
 
 // Search narrows the list; the questions share a name, so opening one
 // closes the one before.
-export default function Help() {
+const Help = () => {
   const [topic, setTopic] = useState<Topic>('Account');
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
@@ -61,4 +61,6 @@ export default function Help() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default Help;

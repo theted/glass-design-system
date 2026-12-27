@@ -1,6 +1,6 @@
 import { GlassGrid, GlassPanel } from 'glass-design-system';
 
-export default function PanelOptions() {
+const PanelOptions = () => {
   return (
     <GlassGrid min="12rem" style={{ width: '100%' }}>
       <GlassPanel glow radius="card">
@@ -25,4 +25,6 @@ export default function PanelOptions() {
       </GlassPanel>
     </GlassGrid>
   );
-}
+};
+
+export default PanelOptions;

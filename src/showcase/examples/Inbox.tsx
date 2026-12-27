@@ -31,7 +31,7 @@ const MAIL = [
 
 // Two panes of one window: the list on subtle glass, the open message on
 // strong, so depth says which one you're reading.
-export default function Inbox() {
+const Inbox = () => {
   const [mail, setMail] = useState(MAIL);
   const [openId, setOpenId] = useState(1);
   const open = mail.find((m) => m.id === openId);
@@ -116,4 +116,6 @@ export default function Inbox() {
       </GlassPanel>
     </div>
   );
-}
+};
+
+export default Inbox;

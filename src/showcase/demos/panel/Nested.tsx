@@ -9,7 +9,7 @@ const FILES = [
 // Depth reads at a glance when panes stack in order: subtle rows on a
 // medium card, never the other way round. Each row is a panel rendered as a
 // cluster (`as` takes components too, and their props stay typed).
-export default function PanelNested() {
+const PanelNested = () => {
   return (
     <GlassPanel radius="card" padding="sm" style={{ width: 'min(100%, 26rem)' }}>
       <GlassStack gap={2}>
@@ -33,4 +33,6 @@ export default function PanelNested() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default PanelNested;

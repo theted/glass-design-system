@@ -12,7 +12,7 @@ const day = (d: Date) => d.toLocaleDateString([], { weekday: 'long', day: 'numer
 
 // A phone's lock screen on its own swaying aurora: the backdrop is the
 // wallpaper, and every pane on it is subtle so the colour shows through.
-export default function LockScreen() {
+const LockScreen = () => {
   const [now, setNow] = useState(() => new Date());
   const [playing, setPlaying] = useState(true);
 
@@ -93,4 +93,6 @@ export default function LockScreen() {
       </GlassCluster>
     </div>
   );
-}
+};
+
+export default LockScreen;

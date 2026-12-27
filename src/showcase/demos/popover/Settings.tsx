@@ -3,7 +3,7 @@ import { GlassButton, GlassPopover, GlassSegmented, GlassSlider, GlassStack, Gla
 import { SlidersIcon } from '../icons';
 
 // padded turns the popover into a small settings pane.
-export default function PopoverSettings() {
+const PopoverSettings = () => {
   const [size, setSize] = useState(15);
   const [wrap, setWrap] = useState(true);
   const [theme, setTheme] = useState('Night');
@@ -28,4 +28,6 @@ export default function PopoverSettings() {
       </GlassStack>
     </GlassPopover>
   );
-}
+};
+
+export default PopoverSettings;

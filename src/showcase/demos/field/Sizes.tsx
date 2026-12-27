@@ -2,7 +2,7 @@ import { GlassButton, GlassCluster, GlassInput, GlassStack } from 'glass-design-
 
 // Fields and buttons share the control heights, so a row of the same size
 // lines up with no extra CSS.
-export default function FieldSizes() {
+const FieldSizes = () => {
   return (
     <GlassStack gap={4} style={{ width: 'min(100%, 26rem)' }}>
       {(['sm', 'md', 'lg'] as const).map((size) => (
@@ -15,4 +15,6 @@ export default function FieldSizes() {
       ))}
     </GlassStack>
   );
-}
+};
+
+export default FieldSizes;

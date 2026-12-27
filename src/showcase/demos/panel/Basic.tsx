@@ -1,6 +1,6 @@
 import { GlassButton, GlassCluster, GlassPanel, GlassStack } from 'glass-design-system';
 
-export default function PanelBasic() {
+const PanelBasic = () => {
   return (
     <GlassPanel style={{ maxWidth: '24rem' }}>
       <GlassStack>
@@ -16,4 +16,6 @@ export default function PanelBasic() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default PanelBasic;

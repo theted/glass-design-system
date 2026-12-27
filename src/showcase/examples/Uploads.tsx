@@ -21,7 +21,7 @@ const INITIAL: Upload[] = [
 // The last one is still being checked, so its bar is indeterminate. The
 // file input is hidden and a button opens it, so the keyboard lands on
 // something you can see.
-export default function Uploads() {
+const Uploads = () => {
   const [files, setFiles] = useState(INITIAL);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -100,4 +100,6 @@ export default function Uploads() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default Uploads;

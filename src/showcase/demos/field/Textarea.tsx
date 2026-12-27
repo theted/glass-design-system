@@ -5,7 +5,7 @@ const MAX = 280;
 
 // autoGrow lets the field grow with the text (where the browser supports
 // field-sizing) instead of scrolling inside a tiny box.
-export default function FieldTextarea() {
+const FieldTextarea = () => {
   const [text, setText] = useState('');
 
   return (
@@ -21,4 +21,6 @@ export default function FieldTextarea() {
       </GlassField>
     </div>
   );
-}
+};
+
+export default FieldTextarea;

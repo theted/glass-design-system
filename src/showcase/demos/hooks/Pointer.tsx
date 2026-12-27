@@ -3,7 +3,7 @@ import { useGlassPointer } from 'glass-design-system';
 
 // Your own element, the full material: give it the class and the hook. The
 // hook writes three CSS variables per frame; React never re-renders.
-export default function HooksPointer() {
+const HooksPointer = () => {
   const ref = useRef<HTMLButtonElement>(null);
   useGlassPointer(ref);
 
@@ -12,4 +12,6 @@ export default function HooksPointer() {
       A custom glass button
     </button>
   );
-}
+};
+
+export default HooksPointer;

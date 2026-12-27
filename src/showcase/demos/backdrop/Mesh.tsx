@@ -2,7 +2,7 @@ import { GlassBackdrop, GlassButton, GlassPanel, GlassStack } from 'glass-design
 
 // A mesh palette paints its fields over each other instead of glowing out
 // of the dark, so colour fills the whole box and nothing reads as a light.
-export default function BackdropMesh() {
+const BackdropMesh = () => {
   return (
     <div className="glass-stage" style={{ display: 'grid', placeItems: 'center', width: '100%', minHeight: '20rem', borderRadius: 'var(--radius-sheet)', padding: 'var(--space-8)' }}>
       <GlassBackdrop palette="opal" motion="swirl" texture="grain" />
@@ -17,4 +17,6 @@ export default function BackdropMesh() {
       </GlassPanel>
     </div>
   );
-}
+};
+
+export default BackdropMesh;

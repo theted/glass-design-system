@@ -2,7 +2,7 @@ import { GlassBadge, GlassCluster, GlassPanel, GlassStack } from 'glass-design-s
 
 // Gaps only take steps on the spacing scale (1 2 3 4 6 8 12 16 24 32), so
 // a layout can't drift off the grid. Big gaps hold small ones.
-export default function LayoutStack() {
+const LayoutStack = () => {
   return (
     <GlassPanel radius="card" style={{ width: 'min(100%, 24rem)' }}>
       <GlassStack gap={6}>
@@ -21,4 +21,6 @@ export default function LayoutStack() {
       </GlassStack>
     </GlassPanel>
   );
-}
+};
+
+export default LayoutStack;
