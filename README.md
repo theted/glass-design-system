@@ -4,9 +4,11 @@
 
 ![The docs site's front page: the headline "Cool glass, warm light." beside glass panels holding a list, a music player, a segmented control, a switch and a toast, over a petrol and blue backdrop](docs/screenshot.webp)
 
-Live docs, with every component, example and its source: **[glass.sundbergsolutions.se](https://glass.sundbergsolutions.se)**
+Live docs, with every component, example and its source: **[glass.sundbergsolutions.se](https://glass.sundbergsolutions.se)**. Tune the knobs and copy the result in the [playground](https://glass.sundbergsolutions.se/playground), or see it all at work in [the studio](https://glass.sundbergsolutions.se/studio), a whole app.
 
 ![The Components page of the docs: glass tiles previewing the panel, backdrop, button, input, checkbox, switch, slider and segmented control](docs/screenshot-components.webp)
+
+![The studio, a whole app built from the system: a sidebar with three annealing ovens, a big temperature reading over its cooling curve, a furnace gauge, a checklist, a radio and a table of glass pieces](docs/screenshot-studio.webp)
 
 - **One material, one class.** `class="glass"` draws the tint, the rim that glints where it catches the light and the sheen that follows the pointer. The React components are thin, typed wrappers around classes like it, so the whole system also works in plain HTML.
 - **Seven knobs.** `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue` and `--glass-roundness` are CSS custom properties. Set them on `:root`, on a sidebar, or with `<GlassProvider>`; every pane follows.
@@ -55,7 +57,7 @@ Glass needs colour behind it: backdrop blur on a flat colour is just grey. `Glas
 
 | | |
 |---|---|
-| `palette` | Fields of colour in the dark: `kiln` (default), `abyss`, `graphite`, `nebula`, `orchid`, `ember`, `forest`, `aurora`, `fjord`. Mesh gradients, colour everywhere: `ink`, `velvet`, `jade`, `opal`. With a low sun in `--light-hue`: `dusk`, `dawn`, `lagoon`. `kiln`, `abyss`, `graphite` and `ink` follow `--glass-hue`. |
+| `palette` | Fields of colour in the dark: `tide` (default), `kiln`, `glacier`, `noir`, `abyss`, `graphite`, `nebula`, `orchid`, `ember`, `forest`, `aurora`, `fjord`. Mesh gradients, colour everywhere: `ink`, `velvet`, `jade`, `opal`, `bloom`, `reef`. With a low sun in `--light-hue`: `dusk`, `dawn`, `lagoon`. `tide`, `kiln`, `abyss`, `graphite` and `ink` follow `--glass-hue`. |
 | `motion` | `true` (drift), `false`, or `'drift'`, `'swirl'`, `'breathe'`, `'flow'`, `'sway'`. All very large and slow; reduced motion holds still. |
 | `texture` | `'grain'`, a pattern (`'dots'`, `'grid'`, `'lines'`, `'cross'`, `'waves'`, `'hex'`, `'rings'`, `'topo'`), or both as an array. |
 | `speed`, `strength`, `fixed` | Seconds per beat (8), colour strength (1), cover the viewport. |
@@ -72,8 +74,8 @@ The fonts ship inside the package as woff2 files in `dist/fonts/`. Your bundler 
 | **Actions** | `GlassButton` (primary, secondary, ghost, danger; four sizes; toggle, loading, icon) |
 | **Forms** | `GlassField` (label, hint, error, wired up), `GlassInput` (with leading/trailing), `GlassTextarea`, `GlassSelect`, `GlassCheckbox`, `GlassRadio`, `GlassSwitch`, `GlassSlider`, `GlassSegmented` |
 | **Navigation** | `GlassNav` (a pane glides to the link with `aria-current`) |
-| **Overlays** | `GlassDialog`, `GlassPopover`, `GlassMenu`, `GlassMenuItem`, `GlassToast` |
-| **Display** | `GlassBadge`, `GlassKbd`, `GlassAvatar`, `GlassDivider`, `GlassProgress` (determinate or indeterminate), `GlassDisclosure` (native `<details>`; an accordion when they share a `name`) |
+| **Overlays** | `GlassDialog`, `GlassDrawer` (from the right, the left or the bottom), `GlassCommand` and `GlassCommandDialog` (a command palette), `GlassPopover`, `GlassMenu`, `GlassMenuItem`, `GlassToast` |
+| **Display** | `GlassTable` (sorts, scrolls or stacks), `GlassBadge`, `GlassKbd`, `GlassAvatar`, `GlassDivider`, `GlassProgress` (determinate or indeterminate), `GlassDisclosure` (native `<details>`; an accordion when they share a `name`) |
 | **Layout** | `GlassContainer`, `GlassStack`, `GlassCluster`, `GlassGrid`, `GlassSplit` (gaps take only steps on the scale) |
 | **Hooks** | `useGlassPointer`, `useGlassIndicator`, `useGlassReveal`, `useGlass` |
 
@@ -122,6 +124,33 @@ export const Contact = () => {
 ```
 
 `GlassField` gives the control its id, `aria-describedby` and `aria-invalid`. Native controls keep native events (`onChange={(e) => …}`), so form libraries work unchanged; custom controls (`GlassSwitch`, `GlassSlider`, `GlassSegmented`) hand you the value.
+
+## A table and a palette
+
+```tsx
+<GlassPanel padding="none" radius="card">
+  <GlassTable
+    caption="Services"
+    rowKey="port"
+    rows={services}
+    defaultSort={{ key: 'memory', direction: 'desc' }}
+    narrow="stack"
+    columns={[
+      { key: 'name', header: 'Service', sortable: true },
+      { key: 'memory', header: 'Memory', align: 'end', sortable: 'desc', cell: (s) => `${s.memory} MB` },
+    ]}
+  />
+</GlassPanel>
+
+<GlassCommandDialog
+  open={open}
+  onOpen={() => setOpen(true)}   // Ctrl+K and ⌘K; leave it out for no shortcut
+  onClose={() => setOpen(false)}
+  label="Search services"
+  items={services.map((s) => ({ id: s.name, label: s.name, hint: `:${s.port}` }))}
+  onSelect={(item) => show(item.id)}
+/>
+```
 
 ## Theming
 
@@ -175,6 +204,10 @@ Every component is a class first:
 
 Hover lights the rim in pure CSS; `useGlassPointer` (built into `GlassPanel`) makes the light follow the pointer.
 
+## What it costs
+
+Blur is redrawn whenever what's behind it changes, and a moving backdrop changes all the time. So `GlassBackdrop` moves its colour ten times a second instead of sixty: the steps are far too small to see, and the page does about a quarter of the work. The shapes (`orbs`, `halos`, `beams`, `shards`) have edges you can follow, so they still move smoothly. For less still, pass `motion={false}`: a backdrop that holds still costs nothing. In plain HTML the colour moves on every frame; add `glass-backdrop--still` if that’s too much.
+
 ## Foundations
 
 - **Colour:** OKLCH throughout. Ground, three text steps (`--color-text`, `-muted`, `-subtle`), hairlines and fills, recessed wells, the light (`--color-light`, `-bright`, `-soft`, `--color-on-light`) and four status colours. All derived from the two hues.
@@ -182,7 +215,7 @@ Hover lights the rim in pure CSS; `useGlassPointer` (built into `GlassPanel`) ma
 - **Space:** `--space-1 2 3 4 6 8 12 16 24 32` on a 4px grid, named like Tailwind's steps, plus fluid `--space-gutter`, `--space-section`, `--space-panel`, `--space-grid`.
 - **Shape:** `--radius-chip` 6, `-field` 10, `-card` 14, `-panel` 20, `-sheet` 26, `-round`, all but `-round` times `--glass-roundness`. Control heights `--control-xs/sm/md/lg` (28/34/40/48px) shared by buttons, fields and selects.
 - **Depth:** three intensities of glass with `--elevation-1` … `-3`.
-- **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass` and `--dur-1` … `-4` (140 → 1120ms). Reduced motion collapses them; reduced transparency makes glass solid; more contrast makes it denser.
+- **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass` and `--dur-1` … `-4` (140 → 1120ms). Reduced motion collapses them; reduced transparency makes glass solid; more contrast makes it denser; Windows' contrast themes get edges and states in the system's own colours.
 
 ## Develop
 
@@ -190,6 +223,7 @@ Hover lights the rim in pure CSS; `useGlassPointer` (built into `GlassPanel`) ma
 npm install
 npm run showcase        # the docs site, with hot reload
 npm run typecheck
+npm test                # builds, then checks dist/: markup, sorting, search, nothing gone since 1.1
 npm run build           # dist/index.js, dist/glass.css, dist/tailwind.css
 npm run build:types     # dist/*.d.ts
 npm run build:showcase  # showcase-dist/, checked for missing library CSS

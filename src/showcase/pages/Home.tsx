@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { version } from '../../../package.json';
 import {
   GlassBadge,
   GlassButton,
@@ -14,8 +15,10 @@ import { ArrowRightIcon, CheckIcon, PauseIcon } from '../demos/icons';
 import Player from '../examples/Player';
 import SignIn from '../examples/SignIn';
 import { CodeBlock, Snippet } from '../site/Code';
-import { InlineCode, Page, Section } from '../site/Page';
-import { THEME_DEFAULTS, useTheme } from '../site/theme';
+import { Knobs } from '../site/Knobs';
+import { InlineCode, Page, Section, usePageTitle } from '../site/Page';
+import { useTheme } from '../site/theme';
+import { toCss } from '../site/themeCode';
 
 const INSTALL = 'npm install github:theted/glass-design-system';
 
@@ -112,18 +115,13 @@ const HeroScene = () => (
 );
 
 /** The site's own knobs: these sliders retune every pane on every page. */
-const Knobs = () => {
-  const { theme, setTheme, resetTheme, isDefault } = useTheme();
+const KnobsPanel = () => {
+  const { theme, resetTheme, isDefault } = useTheme();
   return (
     <div className="knobs">
       <GlassPanel intensity="strong" glow>
         <GlassStack gap={6}>
-          <GlassSlider label="Blur" min={0} max={80} value={theme.blur} onChange={(blur) => setTheme({ blur })} format={(v) => `${v}px`} />
-          <GlassSlider label="Opacity" min={0} max={1} step={0.01} value={theme.opacity} onChange={(opacity) => setTheme({ opacity })} format={(v) => v.toFixed(2)} />
-          <GlassSlider label="Rim glint" min={0} max={1} step={0.01} value={theme.glint} onChange={(glint) => setTheme({ glint })} format={(v) => v.toFixed(2)} />
-          <GlassSlider label="Glass hue" className="hue-track" min={0} max={359} value={theme.hue} onChange={(hue) => setTheme({ hue })} format={(v) => `${v}°`} />
-          <GlassSlider label="Light hue" className="hue-track" min={0} max={359} value={theme.lightHue} onChange={(lightHue) => setTheme({ lightHue })} format={(v) => `${v}°`} />
-          <GlassSlider label="Roundness" min={0} max={2} step={0.05} value={theme.roundness} onChange={(roundness) => setTheme({ roundness })} format={(v) => v.toFixed(2)} />
+          <Knobs />
           <GlassCluster justify="between">
             <span className="glass-caption">Remembered in this browser.</span>
             <GlassButton size="sm" variant="ghost" onClick={resetTheme} disabled={isDefault}>
@@ -132,92 +130,94 @@ const Knobs = () => {
           </GlassCluster>
         </GlassStack>
       </GlassPanel>
-      <CodeBlock title="CSS" collapsible={false}>{`:root {
-  --glass-blur: ${theme.blur}px;
-  --glass-opacity: ${theme.opacity};
-  --glass-glint: ${theme.glint};
-  --glass-sheen: ${theme.sheen};
-  --glass-hue: ${theme.hue};${theme.hue === THEME_DEFAULTS.hue ? '   /* petrol */' : ''}
-  --light-hue: ${theme.lightHue};${theme.lightHue === THEME_DEFAULTS.lightHue ? '    /* apricot */' : ''}
-  --glass-roundness: ${theme.roundness};
-}`}</CodeBlock>
+      <GlassStack gap={4}>
+        <CodeBlock title="CSS" collapsible={false}>
+          {toCss(theme, true)}
+        </CodeBlock>
+        <GlassButton as={Link} to="/playground" variant="ghost" style={{ alignSelf: 'flex-start' }}>
+          Presets, backdrops and a link to share <ArrowRightIcon />
+        </GlassButton>
+      </GlassStack>
     </div>
   );
 };
 
-const Home = () => (
-  <Page>
-    <section className="hero">
-      <div className="hero__copy">
-        <GlassBadge tone="light" style={{ alignSelf: 'flex-start' }}>
-          Version 1.1
-        </GlassBadge>
-        <h1 className="glass-display hero__title">Cool glass, warm light.</h1>
-        <p className="glass-lede">
-          A design system for React where every surface is one frosted material over deep, slowly moving colour. Seven
-          CSS variables tune all of it.
-        </p>
-        <GlassCluster gap={3}>
-          <GlassButton as={Link} to="/start" variant="primary" size="lg">
-            Get started
+const Home = () => {
+  usePageTitle();
+  return (
+    <Page>
+      <section className="hero">
+        <div className="hero__copy">
+          <GlassBadge tone="light" style={{ alignSelf: 'flex-start' }}>
+            Version {version.split('.').slice(0, 2).join('.')}
+          </GlassBadge>
+          <h1 className="glass-display hero__title">Cool glass, warm light.</h1>
+          <p className="glass-lede">
+            A design system for React where every surface is one frosted material over deep, slowly moving colour. Seven
+            CSS variables tune all of it.
+          </p>
+          <GlassCluster gap={3}>
+            <GlassButton as={Link} to="/start" variant="primary" size="lg">
+              Get started
+            </GlassButton>
+            <GlassButton as={Link} to="/components" size="lg">
+              Browse components
+            </GlassButton>
+          </GlassCluster>
+          <Snippet>{INSTALL}</Snippet>
+        </div>
+        <HeroScene />
+      </section>
+
+      <Section title="The idea" lede="Glass is only interesting when there’s colour behind it and one material in front of it.">
+        <GlassGrid min="16rem" gap={8}>
+          {PRINCIPLES.map((p) => (
+            <GlassStack key={p.title} gap={3} className="principle">
+              <h3 className="glass-h3">{p.title}</h3>
+              <p className="glass-body">{p.body}</p>
+            </GlassStack>
+          ))}
+        </GlassGrid>
+      </Section>
+
+      <Section
+        id="knobs"
+        title="Turn the knobs"
+        lede="These seven sliders drive this whole site. The same values are the CSS beside them."
+      >
+        <KnobsPanel />
+      </Section>
+
+      <Section
+        title="Built from the parts"
+        lede="Every example is a single file you can copy. These two are live."
+        aside={
+          <GlassButton as={Link} to="/examples">
+            All the examples <ArrowRightIcon />
           </GlassButton>
-          <GlassButton as={Link} to="/components" size="lg">
-            Browse components
+        }
+      >
+        <GlassGrid min="22rem" gap={8} style={{ alignItems: 'center', justifyItems: 'center' }}>
+          <Player />
+          <SignIn />
+        </GlassGrid>
+      </Section>
+
+      <Section title="Start in a minute" lede="Install from GitHub, import the stylesheet once, put a backdrop behind it.">
+        <CodeBlock title="App.tsx" collapsible={false}>
+          {QUICK_START}
+        </CodeBlock>
+        <GlassCluster gap={3}>
+          <GlassButton as={Link} to="/start" variant="primary">
+            Read the setup guide
+          </GlassButton>
+          <GlassButton as={Link} to="/foundations" variant="ghost">
+            Foundations <ArrowRightIcon />
           </GlassButton>
         </GlassCluster>
-        <Snippet>{INSTALL}</Snippet>
-      </div>
-      <HeroScene />
-    </section>
-
-    <Section title="The idea" lede="Glass is only interesting when there’s colour behind it and one material in front of it.">
-      <GlassGrid min="16rem" gap={8}>
-        {PRINCIPLES.map((p) => (
-          <GlassStack key={p.title} gap={3} className="principle">
-            <h3 className="glass-h3">{p.title}</h3>
-            <p className="glass-body">{p.body}</p>
-          </GlassStack>
-        ))}
-      </GlassGrid>
-    </Section>
-
-    <Section
-      id="knobs"
-      title="Turn the knobs"
-      lede="These five sliders drive this whole site. The same values are the CSS on the right."
-    >
-      <Knobs />
-    </Section>
-
-    <Section
-      title="Built from the parts"
-      lede="Every example is a single file you can copy. These two are live."
-      aside={
-        <GlassButton as={Link} to="/examples">
-          All twenty-three examples <ArrowRightIcon />
-        </GlassButton>
-      }
-    >
-      <GlassGrid min="22rem" gap={8} style={{ alignItems: 'center', justifyItems: 'center' }}>
-        <Player />
-        <SignIn />
-      </GlassGrid>
-    </Section>
-
-    <Section title="Start in a minute" lede="Install from GitHub, import the stylesheet once, put a backdrop behind it.">
-      <CodeBlock title="App.tsx" collapsible={false}>
-        {QUICK_START}
-      </CodeBlock>
-      <GlassCluster gap={3}>
-        <GlassButton as={Link} to="/start" variant="primary">
-          Read the setup guide
-        </GlassButton>
-        <GlassButton as={Link} to="/foundations" variant="ghost">
-          Foundations <ArrowRightIcon />
-        </GlassButton>
-      </GlassCluster>
-    </Section>
-  </Page>
-);
+      </Section>
+    </Page>
+  );
+};
 
 export default Home;

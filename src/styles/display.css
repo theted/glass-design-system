@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Display — badges, keys, dividers, navigation, toasts, progress,
-   disclosures.
+   disclosures, tables.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @layer components {
@@ -462,6 +462,259 @@
     font-family: var(--font-body);
     font-size: var(--step--1);
     line-height: 1.6;
+  }
+
+  /* ── Table ────────────────────────────────────────────────────────────────
+     Rows on the pane with a hairline between them. The class on its own is
+     enough for a plain <table>; .glass-table-region around it scrolls when
+     the table is too wide, with the edge that has more fading out. */
+
+  .glass-table-region {
+    --_more-start: 0px;
+    --_more-end: 0px;
+    position: relative;
+    width: 100%;
+    overflow: auto;
+    border-radius: inherit;
+    overscroll-behavior-x: contain;
+    container-type: inline-size;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  .glass-table-region[data-more~='start'] { --_more-start: 2.5rem; }
+  .glass-table-region[data-more~='end'] { --_more-end: 2.5rem; }
+
+  .glass-table-region:is([data-more~='start'], [data-more~='end']) {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--_more-start), #000 calc(100% - var(--_more-end)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--_more-start), #000 calc(100% - var(--_more-end)), transparent);
+  }
+
+  .glass-table-region:focus-visible {
+    outline: 2px solid var(--color-light);
+    outline-offset: -2px;
+  }
+
+  .glass-table {
+    --_row: 3rem;
+    --_edge: var(--space-6);
+    /* Quieter than the rest, but still 4.5:1 on a lit part of the pane. */
+    --_quiet: color-mix(in oklch, var(--color-text-subtle), var(--color-text-muted));
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    line-height: 1.4;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .glass-table--sm {
+    --_row: 2.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .glass-table caption {
+    padding: var(--space-4) var(--_edge) var(--space-2);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 480;
+    letter-spacing: -0.02em;
+    text-align: left;
+  }
+
+  .glass-table :is(th, td) {
+    height: var(--_row);
+    padding: var(--space-1) var(--space-3);
+    border-bottom: 1px solid var(--color-line);
+    font-weight: 400;
+    text-align: inherit;
+    vertical-align: middle;
+  }
+
+  .glass-table :is(th, td):first-child { padding-left: var(--_edge); }
+  .glass-table :is(th, td):last-child { padding-right: var(--_edge); }
+  .glass-table tbody tr:last-child > * { border-bottom: 0; }
+
+  .glass-table [data-align='end'] { text-align: right; }
+  .glass-table [data-align='center'] { text-align: center; }
+
+  .glass-table thead th {
+    height: 2.5rem;
+    color: var(--_quiet);
+    font-size: var(--step--2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* The cell that names its row. */
+  .glass-table tbody th {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  @media (hover: hover) {
+    .glass-table tbody tr:not(.glass-table__empty, .glass-table__placeholder):hover > * {
+      background-color: var(--color-fill);
+    }
+  }
+
+  .glass-table tbody tr[aria-selected='true'] > * {
+    background-color: var(--color-fill-active);
+    color: var(--color-text);
+  }
+
+  /* A header you press to sort. The arrow waits, unlit, until the column is
+     the one it's sorted by; then it catches the light and turns. */
+  .glass-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 1.75rem;
+    margin-inline: calc(-1 * var(--space-2));
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-chip);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      color var(--dur-2) var(--ease-glass),
+      background-color var(--dur-2) var(--ease-glass);
+  }
+
+  .glass-table [data-align='end'] > .glass-table__sort {
+    flex-direction: row-reverse;
+  }
+
+  .glass-table__sort:focus-visible {
+    outline: 2px solid var(--color-light);
+    outline-offset: -2px;
+  }
+
+  .glass-table__arrow {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    opacity: 0.35;
+    transition:
+      rotate var(--dur-3) var(--ease-spring),
+      opacity var(--dur-2) var(--ease-glass);
+  }
+
+  @media (hover: hover) {
+    .glass-table__sort:hover {
+      background-color: var(--color-fill);
+      color: var(--color-text);
+    }
+
+    .glass-table__sort:hover > .glass-table__arrow { opacity: 1; }
+  }
+
+  .glass-table th[aria-sort] { color: var(--color-text); }
+
+  .glass-table th[aria-sort] .glass-table__arrow {
+    color: var(--color-light);
+    opacity: 1;
+  }
+
+  .glass-table th[aria-sort='ascending'] .glass-table__arrow { rotate: 180deg; }
+
+  /* With a max height the header stays put, frosted enough that the rows
+     pass under it unread. */
+  .glass-table-region--held thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: oklch(0.22 0.035 var(--glass-hue) / 0.82);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .glass-table__empty > td {
+    padding-block: var(--space-12);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  .glass-table__placeholder span {
+    display: inline-block;
+    width: var(--_w, 60%);
+    min-width: 1.5rem;
+    height: 0.625rem;
+    border-radius: var(--radius-round);
+    background-color: var(--color-fill-hover);
+    vertical-align: middle;
+  }
+
+  /* Stacked: each row becomes a short list, every cell with its column's
+     name in front of it. */
+  @container (max-width: 34rem) {
+    .glass-table-region--stack .glass-table,
+    .glass-table-region--stack .glass-table :is(thead, tbody, tr, caption) {
+      display: block;
+    }
+
+    .glass-table-region--stack .glass-table thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1) var(--space-4);
+      padding: 0 var(--space-4) var(--space-2);
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .glass-table-region--stack .glass-table thead th {
+      width: auto !important;
+      height: auto;
+      padding: 0;
+      border: 0;
+    }
+
+    .glass-table-region--stack .glass-table { --_edge: var(--space-4); }
+    .glass-table-region--stack .glass-table [data-align] > .glass-table__sort { flex-direction: row; }
+
+    /* Only the headers that do something are worth a line of their own. */
+    .glass-table-region--stack .glass-table thead th:not(:has(button, input)) { display: none; }
+
+    .glass-table-region--stack .glass-table tbody tr {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .glass-table-region--stack .glass-table tbody tr:last-child { border-bottom: 0; }
+
+    .glass-table-region--stack .glass-table tbody :is(th, td) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      height: auto;
+      min-height: 1.75rem;
+      padding: 0;
+      border: 0;
+      text-align: right;
+    }
+
+    .glass-table-region--stack .glass-table tbody th {
+      justify-content: flex-start;
+      font-size: 1rem;
+      text-align: left;
+    }
+
+    .glass-table-region--stack .glass-table tbody td[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      color: var(--_quiet);
+      font-size: var(--step--2);
+    }
+
+    .glass-table-region--stack .glass-table__empty > td { justify-content: center; }
+    .glass-table-region--stack .glass-table tbody tr:hover > * { background: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {

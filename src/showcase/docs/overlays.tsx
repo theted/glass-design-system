@@ -131,6 +131,116 @@ export const OVERLAYS: ComponentDoc[] = [
     },
   },
   {
+    slug: 'drawer',
+    name: 'Drawer',
+    group: 'Overlays',
+    summary: 'A pane that slides in from an edge: details, filters, a phone’s menu.',
+    intro: (
+      <>
+        A dialog that comes in from the side and floats just off the edge, so its rim shows all round. It closes the
+        same ways, and slides out again. From the bottom it’s a sheet with a handle to pull it down by. What it last
+        showed stays on it while it leaves, so <InlineCode>{'open={!!order}'}</InlineCode> is all the state you need.
+      </>
+    ),
+    imports: "import { GlassDrawer } from 'glass-design-system';",
+    thumb: (
+      <span style={{ display: 'flex', justifyContent: 'flex-end', width: '10rem', height: '5.5rem', padding: 5, borderRadius: 10, boxShadow: 'inset 0 0 0 1px var(--color-line)' }}>
+        <GlassPanel intensity="strong" radius="chip" padding="none" pointerLight={false} style={{ width: '4.5rem', padding: '0.5rem 0.6rem' }}>
+          <span className="glass-caption" style={{ color: 'var(--color-text)' }}>Filters</span>
+        </GlassPanel>
+      </span>
+    ),
+    demos: [
+      { id: 'drawer/Detail', title: 'Edit one thing', description: 'The page stays in sight beside it. The footer stays put while the form scrolls.' },
+      { id: 'drawer/Sides', title: 'Left and bottom', description: 'A menu from the left; filters from the bottom, with a handle you can pull down.' },
+    ],
+    props: [
+      {
+        rows: [
+          { name: 'open', type: 'boolean', description: 'Whether it’s showing.' },
+          { name: 'onClose', type: '() => void', description: 'Escape, the close button, a press outside, a pull on the handle.' },
+          { name: 'side', type: "'right' | 'left' | 'bottom'", default: "'right'", description: 'The edge it comes from.' },
+          { name: 'title, description', type: 'ReactNode', description: 'The heading, which names it, and a sentence under it. Without a title, pass aria-label.' },
+          { name: 'footer', type: 'ReactNode', description: 'Buttons along the bottom, always in view. Primary last.' },
+          { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: '320, 416 or 576px, never wider than the screen.' },
+          { name: 'dismissible', type: 'boolean', default: 'true', description: 'Off for something that must be finished.' },
+        ],
+      },
+    ],
+    css: `<dialog class="glass-dialog glass-drawer" id="filters" aria-labelledby="filters-title">
+  <div class="glass glass--strong glass-dialog__panel">
+    <header class="glass-dialog__header">
+      <div class="glass-dialog__heading">
+        <h2 class="glass-dialog__title" id="filters-title">Filters</h2>
+      </div>
+    </header>
+    <div class="glass-dialog__body">…</div>
+  </div>
+</dialog>
+
+<script>document.querySelector('#filters').showModal()</script>
+<!-- glass-drawer--left, glass-drawer--bottom, glass-drawer--sm, glass-drawer--lg -->`,
+    guidelines: {
+      dos: ['The detail of a row, so the list is still there afterwards.', 'data-autofocus on the first field when it’s a form; otherwise focus starts on the close button.', 'side="bottom" on a phone, where thumbs are.'],
+      donts: ['A yes-or-no question: that’s a dialog.', 'Navigation on a wide screen, where it has room to stay.'],
+    },
+  },
+  {
+    slug: 'command',
+    name: 'Command palette',
+    group: 'Overlays',
+    summary: 'Type to find it, Enter to go: a palette over the page, or a search field on it.',
+    intro: (
+      <>
+        Focus stays in the field while the arrows move a pane of glass down the list. Matching is forgiving: the start
+        of a word, a few initials (“rwb” finds retry-with-backoff), and accents don’t count (“oland” finds Öland).{' '}
+        <InlineCode>GlassCommandDialog</InlineCode> opens over the page, on Ctrl+K if you like;{' '}
+        <InlineCode>GlassCommand</InlineCode> is the same thing to put on a pane of your own.
+      </>
+    ),
+    imports: "import { GlassCommand, GlassCommandDialog } from 'glass-design-system';",
+    thumb: (
+      <GlassPanel intensity="strong" radius="card" padding="none" pointerLight={false} style={{ width: '11rem', fontSize: '0.75rem' }}>
+        <span style={{ display: 'block', padding: '0.4rem 0.75rem', borderBottom: '1px solid var(--color-line)' }}>rwb</span>
+        <span style={{ display: 'block', margin: 4, padding: '0.35rem 0.5rem', borderRadius: 8, background: 'var(--color-fill-active)' }}>
+          <b>r</b>etry-<b>w</b>ith-<b>b</b>ackoff
+        </span>
+      </GlassPanel>
+    ),
+    demos: [
+      { id: 'command/Palette', title: 'A command palette', description: 'Ctrl+K, or ⌘K on a Mac, opens it here too. Actions and things to open sit in groups; keywords find what the label doesn’t say.' },
+      { id: 'command/Inline', title: 'On the page', description: 'A field with its list on a pane of its own. Try “oland” or “kr”.' },
+      { id: 'command/Server', title: 'Results from a server', description: 'filter={false} shows them as they come. The old ones stay until the new ones are in.' },
+    ],
+    props: [
+      {
+        caption: 'GlassCommand and GlassCommandDialog',
+        rows: [
+          { name: 'items', type: 'GlassCommandItem[]', description: 'id and label; and if you like group, icon, hint, keywords, disabled and an onSelect of its own.' },
+          { name: 'onSelect', type: '(item, event) => void', description: 'What was picked. The event says whether Ctrl or ⌘ was held, for opening in a new tab.' },
+          { name: 'label', type: 'string', description: 'Names the field and the list. Also the placeholder, unless you pass one.' },
+          { name: 'query, onQueryChange', type: 'string, (query) => void', description: 'To control what’s typed.' },
+          { name: 'filter', type: 'boolean', default: 'true', description: 'Off when a server already matched and ranked.' },
+          { name: 'loading', type: 'boolean', default: 'false', description: 'A spinner in the field; the old results stay.' },
+          { name: 'empty', type: 'ReactNode | ((query) => ReactNode)', description: 'When nothing matches. Say what to try.' },
+          { name: 'limit', type: 'number', default: '50', description: 'The most rows drawn at once. A line says so when there are more.' },
+          { name: 'footer', type: 'ReactNode', description: 'A line under the list.' },
+        ],
+      },
+      {
+        caption: 'GlassCommandDialog only',
+        rows: [
+          { name: 'open, onClose', type: 'boolean, () => void', description: 'As on GlassDialog. It also closes once something is picked, and starts empty the next time.' },
+          { name: 'onOpen', type: '() => void', description: 'Listen for Ctrl+K and ⌘K. Leave it out for no shortcut.' },
+        ],
+      },
+    ],
+    guidelines: {
+      dos: ['Everything the menus can do, so one key reaches all of it.', 'Keywords for the words people use and you don’t.'],
+      donts: ['The only way to something: not everyone knows it’s there.', 'Five fixed choices: that’s a select.'],
+    },
+  },
+  {
     slug: 'toast',
     name: 'Toast',
     group: 'Overlays',
@@ -162,6 +272,84 @@ export const OVERLAYS: ComponentDoc[] = [
         ],
       },
     ],
+  },
+  {
+    slug: 'table',
+    name: 'Table',
+    group: 'Display',
+    summary: 'Rows you can sort, that scroll or stack when there’s no room.',
+    intro: (
+      <>
+        A real <InlineCode>{'<table>'}</InlineCode> on the pane, with a hairline between rows. Press a header to sort;
+        rows with nothing to sort by go last both ways. Too wide for its place, it scrolls with the edge that has more
+        fading out, or turns each row into a short list.
+      </>
+    ),
+    imports: "import { GlassTable } from 'glass-design-system';",
+    thumb: (
+      <GlassPanel radius="chip" padding="none" pointerLight={false} style={{ width: '11rem' }}>
+        <table className="glass-table glass-table--sm" style={{ fontSize: '0.6875rem' }}>
+          <tbody>
+            {[['Bornholm', '249 kr'], ['Visby', '410 kr'], ['Świnoujście', '595 kr']].map(([to, price]) => (
+              <tr key={to}>
+                <th scope="row" style={{ height: '1.6rem', paddingLeft: 10 }}>{to}</th>
+                <td data-align="end" style={{ height: '1.6rem', paddingRight: 10 }}>{price}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </GlassPanel>
+    ),
+    demos: [
+      { id: 'table/Sorting', title: 'Sorting', description: 'Numbers sort as numbers, “item 9” before “item 10”, and what isn’t known goes last.', layout: 'fill' },
+      { id: 'table/Narrow', title: 'When it’s narrow', description: 'stack for a few rows people read; scroll for many they compare.' },
+      { id: 'table/Select', title: 'Picking rows', description: 'A header and a cell can hold anything, so a checkbox column is just a column.', layout: 'fill' },
+      { id: 'table/Long', title: 'A long one', description: 'With a maxHeight the header stays while rows pass under it. Placeholders hold the place while it loads.', layout: 'fill' },
+    ],
+    props: [
+      {
+        caption: 'GlassTable, plus every <div> prop',
+        rows: [
+          { name: 'columns', type: 'GlassTableColumn[]', description: 'What each column holds; see below.' },
+          { name: 'rows', type: 'Row[]', description: 'Your own objects, as they are.' },
+          { name: 'rowKey', type: 'keyof Row | ((row) => Key)', description: 'What tells rows apart.' },
+          { name: 'caption', type: 'ReactNode', description: 'Names the table. hideCaption keeps it for screen readers only.' },
+          { name: 'defaultSort', type: "{ key, direction: 'asc' | 'desc' }", description: 'What it starts sorted by.' },
+          { name: 'sort, onSortChange', type: 'GlassTableSort, (sort) => void', description: 'To control it. With presorted, the rows already come in order.' },
+          { name: 'narrow', type: "'scroll' | 'stack'", default: "'scroll'", description: 'What happens when it doesn’t fit.' },
+          { name: 'maxHeight', type: 'string', description: 'Scroll the rows under a header that stays.' },
+          { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Rows of 36 or 48px.' },
+          { name: 'loading', type: 'boolean | number', default: 'false', description: 'Placeholder rows; a number says how many.' },
+          { name: 'empty', type: 'ReactNode', default: '“Nothing here yet.”', description: 'When there are no rows.' },
+          { name: 'rowProps', type: '(row) => props', description: 'Extra props for a row. aria-selected fills it.' },
+        ],
+      },
+      {
+        caption: 'A column',
+        rows: [
+          { name: 'key', type: 'string', description: 'The field it shows.' },
+          { name: 'header', type: 'ReactNode', description: 'A word or two.' },
+          { name: 'cell', type: '(row) => ReactNode', description: 'What to show instead of the field itself.' },
+          { name: 'sortable', type: "boolean | 'desc'", default: 'false', description: 'desc starts with the largest or newest.' },
+          { name: 'value', type: '(row) => string | number | Date | …', description: 'What to sort by, when it isn’t the field.' },
+          { name: 'align', type: "'start' | 'center' | 'end'", default: "'start'", description: 'end for numbers.' },
+          { name: 'width', type: 'string', description: 'Any CSS width.' },
+        ],
+      },
+    ],
+    css: `<div class="glass">
+  <div class="glass-table-region">
+    <table class="glass-table">
+      <caption>Services</caption>
+      <thead><tr><th scope="col">Name</th><th scope="col" data-align="end">Port</th></tr></thead>
+      <tbody><tr><th scope="row">postgres</th><td data-align="end">5432</td></tr></tbody>
+    </table>
+  </div>
+</div>`,
+    guidelines: {
+      dos: ['A link or a button in the row for opening it: a press on the row alone can’t be reached by keyboard.', 'Units in the cell when they differ, in the header when they don’t.'],
+      donts: ['Two columns of label and value: that’s a list.', 'A pane inside a pane for every row.'],
+    },
   },
   {
     slug: 'badge',

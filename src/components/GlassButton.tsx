@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { ElementType } from 'react';
+import type { ElementType, MouseEvent } from 'react';
 import { useGlassPointer } from '../hooks/useGlassPointer';
 import { cx, useMergedRef } from '../utils';
 import type { PolymorphicProps } from '../utils';
@@ -19,7 +19,7 @@ export interface GlassButtonOwnProps {
   size?: GlassButtonSize;
   /** A toggle's state. Sets aria-pressed; pressed buttons are denser glass. */
   pressed?: boolean;
-  /** Shows a spinner over the label and sets aria-busy. */
+  /** Shows a spinner over the label, sets aria-busy, and ignores presses until it's done. */
   loading?: boolean;
   /** Square, for a lone icon. Give it an aria-label. */
   icon?: boolean;
@@ -77,6 +77,9 @@ export const GlassButton = <E extends ElementType = 'button'>({
         className,
       )}
       {...rest}
+      // The mouse can't reach a busy button (pointer-events), but the
+      // keyboard can, and so does Enter in a form's field.
+      {...(loading && { onClick: (e: MouseEvent) => e.preventDefault() })}
     >
       {loading ? (
         <>

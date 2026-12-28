@@ -1,6 +1,9 @@
+import { Link } from 'react-router-dom';
 import { GlassButton, GlassCluster } from 'glass-design-system';
+import { ArrowRightIcon } from '../demos/icons';
 import { Example } from '../site/Demo';
 import { Page, PageHeader } from '../site/Page';
+import studioImage from '../studio/studio.webp';
 
 const EXAMPLES = [
   { id: 'examples/Launch', title: 'Launch page', description: 'Words straight on a swirling nebula with dots over it; only the sign-up form is glass.' },
@@ -13,7 +16,7 @@ const EXAMPLES = [
   { id: 'examples/Deploys', title: 'Deploy log', description: 'A timeline: a rail, a dot per run in its status colour, a progress bar on the one still building.' },
   { id: 'examples/SignIn', title: 'Sign in', description: 'Strong glass for a form in focus, an “or” divider, an error that says how to fix it.' },
   { id: 'examples/Settings', title: 'Settings', description: 'A split window with its own GlassProvider: its sliders retune only it.' },
-  { id: 'examples/CommandPalette', title: 'Command palette', description: 'A search field with keys inside, grouped results, arrow-key selection.' },
+  { id: 'examples/CommandPalette', title: 'Command palette', description: 'GlassCommand on a pane of its own: grouped results that narrow as you type.' },
   { id: 'examples/Pricing', title: 'Pricing', description: 'Three plans; the one you’d pick is strong glass with the glow and the primary button.' },
   { id: 'examples/Dashboard', title: 'Dashboard', description: 'Stat tiles in a grid, an area chart in plain SVG, an activity list with avatars.' },
   { id: 'examples/Player', title: 'Music player', description: 'Icon buttons, a slider for position, a pressed state for the like.' },
@@ -42,6 +45,21 @@ const Examples = () => (
         ))}
       </GlassCluster>
     </PageHeader>
+    <Link to="/studio" className="studio-link">
+      <span className="studio-link__view glass-stage">
+        <img src={studioImage} width={1440} height={900} alt="" loading="lazy" />
+      </span>
+      <span className="studio-link__words">
+        <span className="glass-h2">A whole app</span>
+        <span className="glass-body">
+          A day in a glassworks: a temperature curve, a table you can sort, drawers, a search over everything on Ctrl+K,
+          and a radio. Tune the glass while you’re in it.
+        </span>
+        <span className="studio-link__go">
+          Open the studio <ArrowRightIcon />
+        </span>
+      </span>
+    </Link>
     {EXAMPLES.map((e) => (
       <Example key={e.id} {...e} />
     ))}

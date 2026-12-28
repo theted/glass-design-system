@@ -167,7 +167,7 @@ export const GlassMenu = ({ className, onKeyDown, ...rest }: ComponentPropsWithR
     const at = items.indexOf(document.activeElement as HTMLElement);
     const next = {
       ArrowDown: (at + 1) % items.length,
-      ArrowUp: (at - 1 + items.length) % items.length,
+      ArrowUp: at <= 0 ? items.length - 1 : at - 1,
       Home: 0,
       End: items.length - 1,
     }[e.key as 'ArrowDown' | 'ArrowUp' | 'Home' | 'End'];

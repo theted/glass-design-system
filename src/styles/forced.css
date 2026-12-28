@@ -1,0 +1,73 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Forced colours — Windows' contrast themes and the like. The system paints
+   over tints and gradients, so what a control says with light alone (on,
+   picked, how full) is said here in the system's own colours. Nothing in
+   this file applies otherwise.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  @media (forced-colors: active) {
+    /* A pane is plain, with an edge you can see. */
+    .glass { background-image: none; }
+
+    .glass::before {
+      padding: 0;
+      border: 1px solid CanvasText;
+      background: none;
+      opacity: 1;
+      -webkit-mask: none;
+      mask: none;
+    }
+
+    .glass::after { display: none; }
+
+    .glass-checkbox:is(:checked, :indeterminate),
+    .glass-switch[aria-checked='true'] {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    .glass-checkbox::after { background-color: HighlightText; }
+    .glass-switch__thumb { background: ButtonText; }
+    .glass-switch[aria-checked='true'] .glass-switch__thumb { background: HighlightText; }
+
+    /* Painted by hand all the way: the fill is a background image, which
+       the system would drop. */
+    .glass-slider {
+      --_lit: linear-gradient(Highlight 0 0);
+      --_bead: ButtonText;
+      forced-color-adjust: none;
+    }
+
+    .glass-slider::-webkit-slider-runnable-track { background-color: GrayText; }
+    .glass-slider::-moz-range-track { background-color: GrayText; }
+
+    .glass-progress { outline: 1px solid CanvasText; }
+    .glass-progress__bar { background: Highlight; }
+
+    .glass-badge__dot { background-color: CanvasText; }
+
+    /* Which one: the row, the item, the button that is pressed. */
+    .glass-menu__item[aria-current]:not([aria-current='false']),
+    .glass-table tbody tr[aria-selected='true'],
+    .glass-command__list:not([data-cursor]) .glass-command__option[aria-selected='true'] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    .glass-command__cursor { border: 2px solid Highlight; }
+
+    .glass-button[aria-pressed='true'],
+    .glass-button[aria-current]:not([aria-current='false']) {
+      border-color: Highlight;
+      outline: 1px solid Highlight;
+    }
+
+    .glass-button:is([aria-pressed='true'], [aria-current]):focus-visible {
+      outline: 2px solid var(--color-light);
+      outline-offset: 2px;
+    }
+
+    .glass-drawer__handle::before { background-color: CanvasText; }
+  }
+}

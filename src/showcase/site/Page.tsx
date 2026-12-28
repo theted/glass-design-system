@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { GlassContainer, cx } from 'glass-design-system';
 
@@ -5,6 +6,12 @@ import { GlassContainer, cx } from 'glass-design-system';
  * Page scaffolding: every page opens with the same header and sections sit
  * one --space-section apart, all from the tokens.
  */
+
+/** The browser tab says which page it is. Without a title, just the name of the site. */
+export const usePageTitle = (title?: ReactNode) =>
+  useEffect(() => {
+    document.title = typeof title === 'string' ? `${title} – Glass design system` : 'Glass design system';
+  }, [title]);
 
 export const PageHeader = ({
   eyebrow,
@@ -16,14 +23,17 @@ export const PageHeader = ({
   title: ReactNode;
   lede?: ReactNode;
   children?: ReactNode;
-}) => (
-  <header className="page-header">
-    {eyebrow && <p className="page-header__eyebrow">{eyebrow}</p>}
-    <h1 className="glass-h1">{title}</h1>
-    {lede && <p className="glass-lede page-header__lede">{lede}</p>}
-    {children && <div className="page-header__extra">{children}</div>}
-  </header>
-);
+}) => {
+  usePageTitle(title);
+  return (
+    <header className="page-header">
+      {eyebrow && <p className="page-header__eyebrow">{eyebrow}</p>}
+      <h1 className="glass-h1">{title}</h1>
+      {lede && <p className="glass-lede page-header__lede">{lede}</p>}
+      {children && <div className="page-header__extra">{children}</div>}
+    </header>
+  );
+};
 
 export const Section = ({
   id,

@@ -14,7 +14,7 @@ export interface GlassButtonOwnProps {
     size?: GlassButtonSize;
     /** A toggle's state. Sets aria-pressed; pressed buttons are denser glass. */
     pressed?: boolean;
-    /** Shows a spinner over the label and sets aria-busy. */
+    /** Shows a spinner over the label, sets aria-busy, and ignores presses until it's done. */
     loading?: boolean;
     /** Square, for a lone icon. Give it an aria-label. */
     icon?: boolean;

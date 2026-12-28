@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { cx } from '../utils';
 
@@ -117,6 +118,28 @@ const motionClass = (motion: boolean | GlassMotion) => {
   return `glass-backdrop--${motion}`;
 };
 
+// How many times per beat a field moves: ten times a second at the default
+// speed. A field crosses the screen in minutes and is as soft as a gradient
+// gets, so a tenth of a second moves no pixel by more than a shade, while
+// every frame drawn costs a blur of the whole backdrop behind each pane.
+const STEPS_PER_BEAT = 80;
+
+/**
+ * Lets a field rest between steps. The path and its easing stay the
+ * stylesheet's: this only sets how often it's sampled. All six fields take
+ * their steps on the same frame, so the frames between have nothing to draw.
+ */
+const takeSteps = (field: Element) => {
+  if (!field.classList.contains('glass-backdrop__orb')) return;
+  const speed = getComputedStyle(field).getPropertyValue('--_speed').trim();
+  const beat = parseFloat(speed) * (speed.endsWith('ms') ? 1 : 1000);
+  for (const animation of field.getAnimations?.() ?? []) {
+    const duration = Number(animation.effect?.getTiming().duration);
+    const steps = Math.round((duration / beat) * STEPS_PER_BEAT);
+    if (steps > 0 && Number.isFinite(steps)) animation.effect?.updateTiming({ easing: `steps(${steps})` });
+  }
+};
+
 /**
  * The colour the glass refracts. Backdrop blur needs something to blur: on
  * a flat colour glass is just grey. Put one fixed backdrop at the top of
@@ -144,11 +167,19 @@ export const GlassBackdrop = ({
   className,
   style,
 }: GlassBackdropProps) => {
+  const ref = useRef<HTMLDivElement>(null);
   const textures = (typeof texture === 'string' ? [texture] : texture).filter((t) => t !== 'none');
+
+  useEffect(() => {
+    for (const child of ref.current?.children ?? []) takeSteps(child);
+  }, []);
 
   return (
     <div
+      ref={ref}
       aria-hidden="true"
+      // A new motion, or reduced motion switched off, starts new animations.
+      onAnimationStart={(e) => takeSteps(e.target as Element)}
       className={cx(
         'glass-backdrop',
         palette !== 'tide' && `glass-backdrop--${palette}`,

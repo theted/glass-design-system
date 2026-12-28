@@ -49,7 +49,8 @@ export const GlassSegmented = <T extends string>({
 
   const onKeyDown = (e: KeyboardEvent) => {
     const step = STEP[e.key];
-    if (!step) return;
+    // Alt+← is the browser's Back.
+    if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const next = (index + step + items.length) % items.length;
     onChange(items[next].value);

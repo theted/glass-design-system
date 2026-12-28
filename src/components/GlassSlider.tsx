@@ -17,7 +17,7 @@ export type GlassSliderProps = Omit<
   label?: ReactNode;
   /** Show the current value opposite the label. Default true when there's a label. */
   showValue?: boolean;
-  /** Format the shown value, e.g. (v) => `${v}px`. */
+  /** Format the value, shown and read aloud, e.g. (v) => `${v}px`. */
   format?: (value: number) => string;
   /** Extra class on the outer label (when there is one). */
   wrapperClassName?: string;
@@ -40,7 +40,7 @@ export const GlassSlider = ({
   step = 1,
   label,
   showValue = true,
-  format = String,
+  format,
   className,
   wrapperClassName,
   style,
@@ -48,6 +48,7 @@ export const GlassSlider = ({
 }: GlassSliderProps) => {
   const [inner, setInner] = useState(defaultValue ?? min);
   const current = value ?? inner;
+  const text = format?.(current);
   const fill = max === min ? 0 : ((current - min) / (max - min)) * 100;
 
   const input = (
@@ -57,6 +58,8 @@ export const GlassSlider = ({
       max={max}
       step={step}
       value={current}
+      // “1:14” or “40px”, the way it's shown, rather than the bare number.
+      aria-valuetext={text}
       onChange={(e) => {
         const next = Number(e.target.value);
         if (value === undefined) setInner(next);
@@ -74,7 +77,13 @@ export const GlassSlider = ({
     <label className={cx('glass-slider-field', wrapperClassName)}>
       <span className="glass-slider-field__head">
         <span>{label}</span>
-        {showValue && <span className="glass-slider-field__value">{format(current)}</span>}
+        {showValue && (
+          // Hidden so the slider's name is the label alone; the value is
+          // read from the slider itself.
+          <span className="glass-slider-field__value" aria-hidden="true">
+            {text ?? current}
+          </span>
+        )}
       </span>
       {input}
     </label>

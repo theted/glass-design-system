@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Overlays — dialogs, popovers, menus. Built on the platform's top layer
+   Overlays — dialogs, drawers, the command palette, popovers, menus. Built on the platform's top layer
    (<dialog>.showModal() and the popover attribute), so focus, Escape and
    stacking come for free. The pane inside is always strong glass: the
    closest thing on screen.
@@ -98,6 +98,352 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-2);
+  }
+
+  /* ── Drawer ───────────────────────────────────────────────────────────────
+     A dialog that slides in from an edge and floats a little way off it, so
+     its rim shows all round. Two classes: glass-dialog glass-drawer. It
+     slides out again where the browser can animate display; elsewhere it
+     just goes. --_away is where it waits: just past its own edge. */
+
+  .glass-drawer {
+    --_w: 26rem;
+    --_gap: var(--space-3);
+    --_away: calc(100% + 2 * var(--_gap)) 0;
+    width: min(var(--_w), calc(100vw - 2 * var(--_gap)));
+    height: calc(100dvh - 2 * var(--_gap));
+    max-height: calc(100dvh - 2 * var(--_gap));
+    margin: var(--_gap) var(--_gap) var(--_gap) auto;
+    translate: var(--_away);
+    transition:
+      translate var(--dur-2) var(--ease-in-glass),
+      display var(--dur-2) allow-discrete,
+      overlay var(--dur-2) allow-discrete;
+  }
+
+  .glass-drawer--sm { --_w: 20rem; }
+  .glass-drawer--lg { --_w: 36rem; }
+
+  .glass-drawer--left {
+    --_away: calc(-100% - 2 * var(--_gap)) 0;
+    margin: var(--_gap) auto var(--_gap) var(--_gap);
+  }
+
+  .glass-drawer--bottom {
+    --_away: 0 calc(100% + 2 * var(--_gap));
+    height: fit-content;
+    max-height: calc(88dvh - var(--_gap));
+    margin: auto auto calc(var(--_gap) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .glass-drawer[open] {
+    translate: 0 var(--_pull, 0px);
+    transition:
+      translate var(--dur-3) var(--ease-glass),
+      display var(--dur-3) allow-discrete,
+      overlay var(--dur-3) allow-discrete;
+  }
+
+  @starting-style {
+    .glass-drawer[open] {
+      translate: var(--_away);
+    }
+  }
+
+  /* Under the finger, not after it. */
+  .glass-drawer[data-pulled] {
+    transition: none;
+  }
+
+  .glass-drawer::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--dur-2) var(--ease-glass),
+      display var(--dur-2) allow-discrete,
+      overlay var(--dur-2) allow-discrete;
+  }
+
+  .glass-drawer[open]::backdrop {
+    opacity: 1;
+    animation: none;
+  }
+
+  @starting-style {
+    .glass-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .glass-drawer > .glass-dialog__panel {
+    height: 100%;
+  }
+
+  .glass-drawer--bottom > .glass-dialog__panel {
+    height: auto;
+  }
+
+  .glass-drawer[open] > .glass-dialog__panel {
+    animation: none;
+  }
+
+  .glass-drawer .glass-dialog__body {
+    flex: 1;
+  }
+
+  /* The bar a bottom sheet is pulled down by. The area to grab is much
+     bigger than the bar. */
+  .glass-drawer__handle {
+    display: grid;
+    place-items: center;
+    height: 2.25rem;
+    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .glass-drawer__handle::before {
+    content: '';
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: var(--radius-round);
+    background-color: var(--color-line-strong);
+    transition: background-color var(--dur-2) var(--ease-glass);
+  }
+
+  .glass-drawer__handle:active {
+    cursor: grabbing;
+  }
+
+  .glass-drawer__handle:is(:hover, :active)::before {
+    background-color: var(--color-text-subtle);
+  }
+
+  /* ── Command ──────────────────────────────────────────────────────────────
+     A field and what it finds. The field is part of the pane, not a well in
+     it: it has focus the whole time, so a ring round it would say nothing.
+     The row the arrows are on is a pane of glass that glides
+     (.glass-command__cursor, placed by GlassCommand); without it, the row
+     itself fills. */
+
+  .glass-command {
+    /* Quieter than the rest, but still 4.5:1 on a lit part of the pane. */
+    --_quiet: color-mix(in oklch, var(--color-text-subtle), var(--color-text-muted));
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+
+  .glass-command__field.glass-input-group {
+    flex: none;
+    min-height: 3.75rem;
+    padding: 0 var(--space-3) 0 var(--space-6);
+    gap: var(--space-3);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-command__close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: var(--control-md);
+    height: var(--control-md);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--_quiet);
+    cursor: pointer;
+  }
+
+  .glass-command__close:focus-visible {
+    outline: 2px solid var(--color-light);
+    outline-offset: -2px;
+  }
+
+  .glass-command__close > svg { display: none; width: 1.125rem; height: 1.125rem; }
+
+  .glass-command__list {
+    position: relative;
+    isolation: isolate;
+    max-height: min(26rem, 55dvh);
+    padding: var(--space-2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--color-line);
+    scroll-padding-block: var(--space-2);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  .glass-command__group + .glass-command__group {
+    margin-top: var(--space-2);
+  }
+
+  .glass-command__heading {
+    padding: var(--space-2) var(--space-4) var(--space-1);
+    color: var(--_quiet);
+    font-size: var(--step--2);
+  }
+
+  .glass-command__option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--control-md);
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-card);
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    font-weight: 450;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The heading comes along when the arrows reach the first row under it. */
+  .glass-command__heading + .glass-command__option {
+    scroll-margin-top: 2.25rem;
+  }
+
+  .glass-command__option > svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--_quiet);
+  }
+
+  .glass-command__option[aria-selected='true'] {
+    color: var(--color-text);
+  }
+
+  .glass-command__list:not([data-cursor]) .glass-command__option[aria-selected='true'] {
+    background-color: var(--color-fill-active);
+  }
+
+  .glass-command__option[aria-selected='true'] > svg {
+    color: var(--color-text);
+  }
+
+  .glass-command__option[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .glass-command__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* What was typed, picked out by weight and brightness. */
+  .glass-command__label b {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  .glass-command__label[data-matched] {
+    color: var(--color-text-muted);
+  }
+
+  .glass-command__hint {
+    flex: none;
+    max-width: 45%;
+    overflow: hidden;
+    color: var(--_quiet);
+    font-size: var(--step--2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .glass-command__cursor {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: var(--space-2);
+    left: var(--space-2);
+    height: var(--cursor-h, 0px);
+    border: 1px solid oklch(0.98 0.02 calc(var(--glass-hue) - 12) / 0.2);
+    border-radius: var(--radius-card);
+    background-color: var(--color-fill-active);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 2px 10px -4px oklch(0.04 0.02 var(--glass-hue) / 0.5);
+    opacity: var(--cursor-on, 0);
+    transform: translateY(var(--cursor-y, 0px));
+    pointer-events: none;
+  }
+
+  .glass-command__list[data-cursor='glide'] > .glass-command__cursor {
+    transition:
+      transform var(--dur-2) var(--ease-glass),
+      height var(--dur-2) var(--ease-glass);
+  }
+
+  .glass-command__empty,
+  .glass-command__note {
+    margin: 0;
+    padding: var(--space-8) var(--space-6);
+    border-top: 1px solid var(--color-line);
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .glass-command__note {
+    padding-block: var(--space-3);
+    color: var(--_quiet);
+    font-size: var(--step--2);
+  }
+
+  .glass-command__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-6);
+    border-top: 1px solid var(--color-line);
+    color: var(--_quiet);
+    font-size: var(--step--2);
+  }
+
+  /* No keys on a phone: a cross for Escape, and no line about the rest. */
+  @media (hover: none) {
+    .glass-command__close > svg { display: block; }
+    .glass-command__close > .glass-kbd { display: none; }
+    .glass-command__footer:has(.glass-kbd) { display: none; }
+  }
+
+  /* The palette hangs from a fixed line near the top, so the field stays
+     where it is while the list under it grows and shrinks. */
+  .glass-command-dialog {
+    --_w: 38rem;
+    margin-block: clamp(var(--space-3), 14dvh, 9rem) auto;
+  }
+
+  .glass-command-dialog > .glass-dialog__panel {
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  @media (max-width: 40rem) {
+    .glass-command-dialog {
+      width: calc(100vw - 2 * var(--space-3));
+      margin-top: var(--space-3);
+    }
+
+    .glass-command__field.glass-input-group { padding-left: var(--space-4); }
+    .glass-command__option { min-height: 2.75rem; padding-inline: var(--space-3); }
+    .glass-command__heading { padding-inline: var(--space-3); }
   }
 
   /* ── Popover ──────────────────────────────────────────────────────────────

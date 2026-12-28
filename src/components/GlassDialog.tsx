@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { useGlassModal } from '../hooks/useGlassModal';
 import { cx } from '../utils';
 import { GlassButton } from './GlassButton';
 import { GlassPanel } from './GlassPanel';
@@ -63,33 +64,12 @@ export const GlassDialog = ({
   const titleId = title != null ? `${id}-title` : undefined;
   const descriptionId = description != null ? `${id}-description` : undefined;
 
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      // showModal focuses the first focusable thing, the close button. In a
-      // form, start in the first field instead (or wherever data-autofocus
-      // says). React's autoFocus can't help: it fires before the dialog opens.
-      dialog
-        .querySelector<HTMLElement>('[data-autofocus], .glass-dialog__body :is(input, select, textarea):not([disabled], [type="hidden"])')
-        ?.focus();
-    }
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
-  // Escape fires `cancel`; the browser would close the dialog behind our
-  // back, so stop it and let `open` decide.
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    const onCancel = (e: Event) => {
-      e.preventDefault();
-      if (dismissible) onClose();
-    };
-    dialog.addEventListener('cancel', onCancel);
-    return () => dialog.removeEventListener('cancel', onCancel);
-  }, [dismissible, onClose]);
+  const modal = useGlassModal(ref, {
+    open,
+    onClose,
+    dismissible,
+    initialFocus: '.glass-dialog__body :is(input, select, textarea):not([disabled], [type="hidden"])',
+  });
 
   return (
     <dialog
@@ -97,11 +77,7 @@ export const GlassDialog = ({
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       className={cx('glass-dialog', size !== 'md' && `glass-dialog--${size}`, className)}
-      // The dialog box is exactly the pane, so a press that lands on the
-      // dialog itself landed on the backdrop.
-      onClick={(e) => {
-        if (dismissible && e.target === e.currentTarget) onClose();
-      }}
+      {...modal}
     >
       <GlassPanel intensity="strong" padding="none" className="glass-dialog__panel">
         {(title != null || dismissible) && (
