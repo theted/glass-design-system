@@ -1,6 +1,6 @@
 # Glass
 
-**Cool glass, warm light.** A frosted-glass design system for React 19 where every surface is one material over deep, slowly moving colour, and seven CSS variables tune all of it.
+**Cool glass, warm light.** A frosted-glass design system for React 19 where every surface is one material over deep, slowly moving colour, and eleven CSS variables tune all of it.
 
 ![The docs site's front page: the headline "Cool glass, warm light." beside glass panels holding a list, a music player, a segmented control, a switch and a toast, over a petrol and blue backdrop](docs/screenshot.webp)
 
@@ -11,7 +11,7 @@ Live docs, with every component, example and its source: **[glass.sundbergsoluti
 ![The studio, a whole app built from the system: a sidebar with three annealing ovens, a big temperature reading over its cooling curve, a furnace gauge, a checklist, a radio and a table of glass pieces](docs/screenshot-studio.webp)
 
 - **One material, one class.** `class="glass"` draws the tint, the rim that glints where it catches the light and the sheen that follows the pointer. The React components are thin, typed wrappers around classes like it, so the whole system also works in plain HTML.
-- **Seven knobs.** `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue` and `--glass-roundness` are CSS custom properties. Set them on `:root`, on a sidebar, or with `<GlassProvider>`; every pane follows.
+- **Eleven knobs.** The glass (`--glass-blur`, `--glass-opacity`, `--glass-saturation`), the light on it (`--glass-glint`, `--glass-sheen`), the colours (`--glass-hue`, `--light-hue`) and the shape of things (`--glass-roundness`, `--glass-padding`, `--glass-edge`, `--glass-shadow`) are CSS custom properties. Set them on `:root`, on a sidebar, or with `<GlassProvider>`; every pane follows.
 - **Light is optional.** Colour comes from the backdrop: twenty-one deep, smooth palettes (fields of colour, mesh gradients, and three with a low sun) with five kinds of slow motion, eleven patterns and four kinds of floating shape (orbs, halos, beams, shards). With `--glass-glint` and `--glass-sheen` at 0 nothing is lit at all.
 - **Cool glass, warm light.** The glass, the ground and every neutral share one hue. Whatever catches the light is the only warm colour: glints, focus, the primary action, anything switched on.
 - **No re-renders on mousemove.** The pointer light lives in registered CSS properties written straight onto the element. The browser interpolates them; React stays idle.
@@ -156,17 +156,23 @@ export const Contact = () => {
 
 ```css
 :root {
-  --glass-blur: 40px;     /* how frosted */
-  --glass-opacity: 0.66;  /* tint density, 0 clear → 1 smoked */
-  --glass-glint: 0.6;     /* how much rims catch the light, 0 unlit → 1 */
-  --glass-sheen: 0.12;    /* how much a pane lights up on hover, 0 → 0.5 */
-  --glass-hue: 218;       /* the glass, the ground, every neutral (petrol) */
-  --light-hue: 52;        /* the light: glints, focus, the primary action (apricot) */
-  --glass-roundness: 1;   /* scales every corner but the pill's: 0 square → 2 twice as round */
+  --glass-blur: 40px;      /* how frosted */
+  --glass-opacity: 0.66;   /* tint density, 0 clear → 1 smoked */
+  --glass-saturation: 1;   /* how much colour comes through, 0 grey → 2 vivid */
+  --glass-glint: 0.6;      /* how much rims catch the light, 0 unlit → 1 */
+  --glass-sheen: 0.12;     /* how much a pane lights up on hover, 0 → 0.5 */
+  --glass-hue: 218;        /* the glass, the ground, every neutral (petrol) */
+  --light-hue: 52;         /* the light: glints, focus, the primary action (apricot) */
+  --glass-roundness: 1;    /* scales every corner but the pill's: 0 square → 2 twice as round */
+  --glass-padding: 1;      /* scales the space inside things: 0.5 tight → 2 airy */
+  --glass-edge: 1px;       /* how thick the rim is: 0 none → 4px a slab */
+  --glass-shadow: 1;       /* how far panes float: 0 flat → 2 high up */
 }
 
-.sidebar { --glass-opacity: 0.9; }
+.sidebar { --glass-opacity: 0.9; --glass-padding: 0.7; }
 ```
+
+These are the defaults, so set only what you want to change. The two hues, the roundness and the shadow feed other variables, so for part of a page they need a provider or a wrapper with `class="glass-scope"`. The rest work on any element.
 
 From React, a provider retunes its subtree (it renders a `display: contents` wrapper carrying the variables):
 
@@ -177,6 +183,16 @@ From React, a provider retunes its subtree (it renders a `display: contents` wra
 ```
 
 `glassVars({ hue: 200 })` returns the same variables as an object, for `style` or `setProperty`.
+
+### Padding
+
+`--glass-padding` multiplies the space inside every component: panes, buttons, fields, table cells, menus, dialogs, drawers and toasts.
+
+- **Heights follow at half the rate.** About half of a button's height is its text, and text doesn't shrink. So at 0.5 a 40px button is 30px, and at 1.5 it's 50px. A row of controls still lines up.
+- **Nothing gets too small to press.** Controls stop at 24px. On a touch screen, anything under 1 makes them 44px tall instead of smaller.
+- **The space between things stays.** Stacks, grids, sections and the `--space-*` steps belong to your layout; their `gap` is yours to set.
+
+For one pane, `GlassPanel` takes a number as well as a step: `<GlassPanel padding={0.75}>` is three quarters of the medium step, and what's inside it keeps its own. For your own padding, multiply it the same way: `padding: calc(1rem * var(--glass-padding))`.
 
 ## Tailwind v4
 
@@ -213,8 +229,8 @@ Blur is redrawn whenever what's behind it changes, and a moving backdrop changes
 - **Colour:** OKLCH throughout. Ground, three text steps (`--color-text`, `-muted`, `-subtle`), hairlines and fills, recessed wells, the light (`--color-light`, `-bright`, `-soft`, `--color-on-light`) and four status colours. All derived from the two hues.
 - **Type:** a fluid scale `--step--2` (12px) to `--step-7` (57 → 107px); one class per role: `.glass-display`, `.glass-h1` … `.glass-h4`, `.glass-lede`, `.glass-body`, `.glass-small`, `.glass-caption`, `.glass-label`, `.glass-code`, `.glass-link`, `.glass-prose`.
 - **Space:** `--space-1 2 3 4 6 8 12 16 24 32` on a 4px grid, named like Tailwind's steps, plus fluid `--space-gutter`, `--space-section`, `--space-panel`, `--space-grid`.
-- **Shape:** `--radius-chip` 6, `-field` 10, `-card` 14, `-panel` 20, `-sheet` 26, `-round`, all but `-round` times `--glass-roundness`. Control heights `--control-xs/sm/md/lg` (28/34/40/48px) shared by buttons, fields and selects.
-- **Depth:** three intensities of glass with `--elevation-1` … `-3`.
+- **Shape:** `--radius-chip` 6, `-field` 10, `-card` 14, `-panel` 20, `-sheet` 26, `-round`, all but `-round` times `--glass-roundness`. Control heights `--control-xs/sm/md/lg` (28/34/40/48px) shared by buttons, fields and selects, before `--glass-padding`.
+- **Depth:** three intensities of glass with `--elevation-1` … `-3`, all times `--glass-shadow`.
 - **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass` and `--dur-1` … `-4` (140 → 1120ms). Reduced motion collapses them; reduced transparency makes glass solid; more contrast makes it denser; Windows' contrast themes get edges and states in the system's own colours.
 
 ## Develop
@@ -223,7 +239,7 @@ Blur is redrawn whenever what's behind it changes, and a moving backdrop changes
 npm install
 npm run showcase        # the docs site, with hot reload
 npm run typecheck
-npm test                # builds, then checks dist/: markup, sorting, search, nothing gone since 1.1
+npm test                # builds, then checks dist/: markup, sorting, search, the knobs, nothing gone since 1.1
 npm run build           # dist/index.js, dist/glass.css, dist/tailwind.css
 npm run build:types     # dist/*.d.ts
 npm run build:showcase  # showcase-dist/, checked for missing library CSS
