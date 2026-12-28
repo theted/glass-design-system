@@ -5,7 +5,7 @@ export interface GlassToastProps {
     open: boolean;
     /** Called when the toast should close: after `duration`, or from your action. */
     onClose?: () => void;
-    /** Close after this many ms. 0 keeps it open. Default 4500. */
+    /** Close after this many ms, counted from when the pointer or focus last left it. 0 keeps it open. Default 4500. */
     duration?: number;
     /** Icon and tint. Default 'success'. */
     tone?: GlassToastTone;

@@ -11,7 +11,7 @@ export type GlassSliderProps = Omit<ComponentPropsWithRef<'input'>, 'onChange' |
     label?: ReactNode;
     /** Show the current value opposite the label. Default true when there's a label. */
     showValue?: boolean;
-    /** Format the shown value, e.g. (v) => `${v}px`. */
+    /** Format the value, shown and read aloud, e.g. (v) => `${v}px`. */
     format?: (value: number) => string;
     /** Extra class on the outer label (when there is one). */
     wrapperClassName?: string;
