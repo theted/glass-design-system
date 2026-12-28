@@ -26,7 +26,7 @@
     "showcase": "vite --config vite.showcase.config.ts",
     "build:showcase": "vite build --config vite.showcase.config.ts && node scripts/check-showcase-css.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && node --test"
+    "test": "npm run build && npm run build:types && node --test"
   },
   "peerDependencies": {
     "react": "^19.0.0",
