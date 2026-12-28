@@ -43,8 +43,8 @@ const Presets = () => {
           onClick={() => setTheme(preset.theme)}
         >
           <span className="preset__view glass-stage" aria-hidden="true">
-            <GlassBackdrop {...backdropProps(preset.theme)} motion={false} />
             <GlassProvider {...knobsOf(preset.theme)}>
+              <GlassBackdrop {...backdropProps(preset.theme)} motion={false} />
               <GlassPanel as="span" intensity="strong" radius="card" padding="none" pointerLight={false} className="preset__pane">
                 <span className="preset__light" />
                 <span className="preset__line" />

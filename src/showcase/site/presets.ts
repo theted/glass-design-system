@@ -13,12 +13,12 @@ const look = (name: string, theme: Partial<SiteTheme>): Preset => ({ name, theme
 export const PRESETS: Preset[] = [
   look('House', {}),
   look('Sea glass', { palette: 'jade', hue: 178, lightHue: 96, blur: 56, glint: 0.35, opacity: 0.56, roundness: 1.7 }),
-  look('Cut crystal', { palette: 'glacier', hue: 242, lightHue: 215, blur: 14, opacity: 0.44, glint: 1, sheen: 0.24, roundness: 0.3 }),
-  look('Last light', { palette: 'dusk', hue: 292, lightHue: 34, glint: 0.95, opacity: 0.52, roundness: 1.2 }),
+  look('Cut crystal', { palette: 'fjord', hue: 242, lightHue: 215, blur: 14, opacity: 0.6, glint: 1, sheen: 0.24, roundness: 0.3 }),
+  look('Last light', { palette: 'velvet', hue: 318, lightHue: 38, glint: 0.95, opacity: 0.7, roundness: 1.2 }),
   look('Smoked', { palette: 'graphite', hue: 60, lightHue: 74, opacity: 0.86, glint: 0.4, blur: 28, roundness: 0.6, motion: 'still' }),
   look('Kiln', { palette: 'ember', hue: 18, lightHue: 62, opacity: 0.62, glint: 0.8, motion: 'breathe' }),
   look('North', { palette: 'aurora', hue: 205, lightHue: 158, opacity: 0.6, glint: 0.7, motion: 'sway' }),
-  look('Orchid house', { palette: 'orchid', hue: 312, lightHue: 340, opacity: 0.58, glint: 0.75, roundness: 1.45, shape: 'orbs' }),
+  look('Night orchid', { palette: 'ink', hue: 308, lightHue: 340, opacity: 0.66, glint: 0.75, roundness: 1.45, shape: 'halos' }),
 ];
 
 const pick = <T,>(from: readonly T[]) => from[Math.floor(Math.random() * from.length)]!;
@@ -35,7 +35,7 @@ export const surprise = (theme: SiteTheme): SiteTheme => {
     // Light from the other side of the wheel, give or take, so it stands out.
     lightHue: (hue + between(120, 240, 1)) % 360,
     blur: between(14, 64, 1),
-    opacity: between(0.5, 0.85, 0.01),
+    opacity: between(0.7, 0.95, 0.01),
     glint: between(0.3, 1, 0.01),
     sheen: between(0.08, 0.3, 0.01),
     roundness: between(0, 2, 0.05),

@@ -146,7 +146,7 @@ html {
   border: 1px solid transparent;
   border-radius: var(--radius-round);
   background: none;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-size: var(--step--2);
   font-weight: 500;
   cursor: pointer;
@@ -155,7 +155,7 @@ html {
 
 .palette-picker__option:hover {
   background-color: var(--color-fill);
-  color: var(--color-text-muted);
+  color: var(--color-text);
 }
 
 .palette-picker__option[aria-checked='true'] {
@@ -1239,7 +1239,7 @@ html {
   align-items: center;
   gap: var(--space-3);
   min-height: 2.5rem;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-size: var(--step--1);
 }
 
@@ -1301,7 +1301,7 @@ html {
 .cooling__plot:focus-visible { outline: 2px solid var(--color-light); outline-offset: 4px; }
 
 .cooling__plot text {
-  fill: var(--color-text-subtle);
+  fill: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
