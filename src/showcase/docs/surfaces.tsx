@@ -33,8 +33,8 @@ export const SURFACES: ComponentDoc[] = [
       {
         rows: [
           { name: 'intensity', type: "'subtle' | 'medium' | 'strong'", default: "'medium'", description: 'How thick the glass is. subtle for regions and rows, medium for cards, strong for dialogs and forms in focus.' },
-          { name: 'padding', type: "'none' | 'sm' | 'md' | 'lg'", default: "'md'", description: 'sm is 24px; md is fluid 20 → 40px; lg is fluid 28 → 64px.' },
-          { name: 'radius', type: "'chip' | 'field' | 'card' | 'panel' | 'sheet' | 'round'", default: "'panel'", description: 'Corner radius from the shape scale. Inner corners stay concentric: inner radius = outer − padding.' },
+          { name: 'padding', type: "'none' | 'sm' | 'md' | 'lg' | number", default: "'md'", description: 'sm is 24px; md is fluid 20 → 40px; lg is fluid 28 → 64px. A number is that many times md, for this pane only. All of them follow --glass-padding.' },
+          { name: 'radius', type: "'none' | 'chip' | 'field' | 'card' | 'panel' | 'sheet' | 'round'", default: "'panel'", description: 'Corner radius from the shape scale. Inner corners stay concentric: inner radius = outer − padding.' },
           { name: 'glow', type: 'boolean', default: 'false', description: 'The warm light pooling in the top-right corner, where it comes from.' },
           { name: 'prism', type: 'boolean', default: 'false', description: 'A spectral fringe where the rim splits the light.' },
           { name: 'refract', type: 'boolean', default: 'false', description: 'A bright bevel just inside the edge, so the pane reads as thick glass.' },

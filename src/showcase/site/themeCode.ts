@@ -18,7 +18,7 @@ export const toCss = (theme: SiteTheme, all = false) => {
   const lines = keys.map((key) => {
     const [[name, value]] = Object.entries(glassVars({ [key]: theme[key] })) as [[string, string]];
     const line = `  ${name}: ${value};`;
-    return NAMES[key] && !changed.includes(key) ? `${line.padEnd(24)} /* ${NAMES[key]} */` : line;
+    return NAMES[key] && !changed.includes(key) ? `${line.padEnd(25)} /* ${NAMES[key]} */` : line;
   });
   return `:root {\n${lines.join('\n')}\n}`;
 };

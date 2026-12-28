@@ -18,9 +18,11 @@ import {
   GlassSwitch,
   GlassTable,
 } from 'glass-design-system';
+import type { GlassConfig } from 'glass-design-system';
 import { ArrowRightIcon, HeartIcon, PlusIcon, SearchIcon, StarIcon } from '../demos/icons';
 import { CodeBlock } from '../site/Code';
 import { Page, PageHeader, Section } from '../site/Page';
+import { KNOBS } from '../site/Knobs';
 import { ThemeControls } from '../site/ThemeControls';
 import { PRESETS, surprise } from '../site/presets';
 import { THEME_DEFAULTS, backdropProps, useTheme } from '../site/theme';
@@ -58,9 +60,7 @@ const Presets = () => {
   );
 };
 
-const knobsOf = ({ blur, opacity, glint, sheen, hue, lightHue, roundness }: SiteTheme) => ({
-  blur, opacity, glint, sheen, hue, lightHue, roundness,
-});
+const knobsOf = (theme: SiteTheme) => Object.fromEntries(KNOBS.map(({ key }) => [key, theme[key]])) as Partial<GlassConfig>;
 
 const PIECES = [
   { name: 'Tumbler', colour: 'Sea green', weight: 310 },

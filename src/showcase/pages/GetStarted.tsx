@@ -134,15 +134,19 @@ const GetStarted = () => (
       </p>
     </Section>
 
-    <Section id="theming" title="Theme it" lede="Seven CSS variables. Set them on :root for the whole app.">
+    <Section id="theming" title="Theme it" lede="Eleven CSS variables. Set the ones you want on :root for the whole app.">
       <CodeBlock title="app.css" collapsible={false}>{`:root {
-  --glass-blur: 40px;     /* how frosted */
-  --glass-opacity: 0.66;  /* how dense the tint is, 0 → 1 */
-  --glass-glint: 0.6;     /* how much rims catch the light; 0 = unlit */
-  --glass-sheen: 0.12;    /* how much a pane lights up on hover; 0 = not at all */
-  --glass-hue: 218;       /* the glass and every neutral */
-  --light-hue: 52;        /* the light: glints, focus, the primary action */
-  --glass-roundness: 1;   /* every corner, 0 square → 2 twice as round */
+  --glass-blur: 40px;      /* how frosted */
+  --glass-opacity: 0.66;   /* how dense the tint is, 0 → 1 */
+  --glass-saturation: 1;   /* how much colour comes through, 0 grey → 2 vivid */
+  --glass-glint: 0.6;      /* how much rims catch the light; 0 = unlit */
+  --glass-sheen: 0.12;     /* how much a pane lights up on hover; 0 = not at all */
+  --glass-hue: 218;        /* the glass and every neutral */
+  --light-hue: 52;         /* the light: glints, focus, the primary action */
+  --glass-roundness: 1;    /* every corner, 0 square → 2 twice as round */
+  --glass-padding: 1;      /* the space inside things, 0.5 tight → 2 airy */
+  --glass-edge: 1px;       /* how thick the rim is, 0 → 4px */
+  --glass-shadow: 1;       /* how far panes float, 0 flat → 2 high up */
 }`}</CodeBlock>
       <GlassCluster gap={3}>
         <GlassButton as={Link} to="/components/theming">
