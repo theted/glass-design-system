@@ -498,6 +498,8 @@
   .glass-table {
     --_row: 3rem;
     --_edge: var(--space-6);
+    /* Quieter than the rest, but still 4.5:1 on a lit part of the pane. */
+    --_quiet: color-mix(in oklch, var(--color-text-subtle), var(--color-text-muted));
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -542,7 +544,7 @@
 
   .glass-table thead th {
     height: 2.5rem;
-    color: var(--color-text-subtle);
+    color: var(--_quiet);
     font-size: var(--step--2);
     font-weight: 500;
     white-space: nowrap;
@@ -706,7 +708,7 @@
     .glass-table-region--stack .glass-table tbody td[data-label]::before {
       content: attr(data-label);
       flex: none;
-      color: var(--color-text-subtle);
+      color: var(--_quiet);
       font-size: var(--step--2);
     }
 
