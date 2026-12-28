@@ -8,20 +8,30 @@
      --glass-hue    218   the cool body: glass tint, ground, text, hairlines
      --light-hue     52   the warm light: glints, focus, the primary action
 
-   The material has four more knobs, read wherever glass is drawn:
+   The material has five more knobs, read wherever glass is drawn:
 
-     --glass-blur    40px  how frosted the glass is
-     --glass-opacity 0.66  how dense the tint is (0 = clear, 1 = smoked)
-     --glass-glint   0.6   how much the rim catches the light (0 = unlit)
-     --glass-sheen   0.12  how much a pane lights up under the pointer
+     --glass-blur       40px  how frosted the glass is
+     --glass-opacity    0.66  how dense the tint is (0 = clear, 1 = smoked)
+     --glass-saturation 1     how much colour comes through (0 = grey, 2 = vivid)
+     --glass-glint      0.6   how much the rim catches the light (0 = unlit)
+     --glass-sheen      0.12  how much a pane lights up under the pointer
 
-   And one for shape, scaling every corner radius except the pill's:
+   And four for shape. At 1 they change nothing:
 
-     --glass-roundness 1   0 = square, 1.5 = softer, 2 = twice as round
+     --glass-roundness  1     every corner but the pill's: 0 = square, 2 = twice as round
+     --glass-padding    1     the space inside things: 0.5 = tight, 2 = airy
+     --glass-edge       1px   how thick the rim is: 0 = no rim, 4px = a slab
+     --glass-shadow     1     how far panes float: 0 = flat, 2 = high up
 
    Set any of them on :root, on any element, or with <GlassProvider>. The
-   hues and the roundness feed derived tokens, so outside :root they take
-   effect on a .glass-scope (what the provider renders).
+   hues, the roundness and the shadow feed derived tokens, so outside :root
+   they take effect on a .glass-scope (what the provider renders).
+
+   --glass-padding is for the space inside a component: panes, cells, menus,
+   dialogs. A control's height is about half text and half padding, so
+   heights follow at half the rate and never go under 24px; on a touch screen
+   a tighter look makes controls 44px instead of smaller. The space between
+   things (stacks, grids, the page itself) is the layout's, and stays.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* Tailwind v4's layer order, declared first so importing Tailwind after
@@ -37,7 +47,11 @@
     --glass-opacity: 0.66;
     --glass-glint: 0.6;
     --glass-sheen: 0.12;
+    --glass-saturation: 1;
     --glass-roundness: 1;
+    --glass-padding: 1;
+    --glass-edge: 1px;
+    --glass-shadow: 1;
 
     /* ── Type ───────────────────────────────────────────────────────────── */
     --font-display: 'Funnel Display', 'Avenir Next', 'Segoe UI Variable Display', system-ui, sans-serif;
@@ -172,16 +186,17 @@
     --rim-cool: oklch(0.8 0.1 calc(var(--glass-hue) - 22) / 0.4);
 
     /* ── Elevation ─────────────────────────────────────────────────────────
-       The higher the step, the softer and further the shadow falls. */
+       The higher the step, the softer and further the shadow falls;
+       --glass-shadow scales both how far and how dark. */
     --elevation-1:
-      0 1px 2px oklch(0.05 0.02 var(--glass-hue) / 0.3),
-      0 6px 16px -8px oklch(0.05 0.02 var(--glass-hue) / 0.45);
+      0 calc(1px * var(--glass-shadow)) calc(2px * var(--glass-shadow)) oklch(0.05 0.02 var(--glass-hue) / calc(0.3 * var(--glass-shadow))),
+      0 calc(6px * var(--glass-shadow)) calc(16px * var(--glass-shadow)) -8px oklch(0.05 0.02 var(--glass-hue) / calc(0.45 * var(--glass-shadow)));
     --elevation-2:
-      0 2px 4px oklch(0.05 0.02 var(--glass-hue) / 0.25),
-      0 18px 44px -16px oklch(0.05 0.02 var(--glass-hue) / 0.55);
+      0 calc(2px * var(--glass-shadow)) calc(4px * var(--glass-shadow)) oklch(0.05 0.02 var(--glass-hue) / calc(0.25 * var(--glass-shadow))),
+      0 calc(18px * var(--glass-shadow)) calc(44px * var(--glass-shadow)) -16px oklch(0.05 0.02 var(--glass-hue) / calc(0.55 * var(--glass-shadow)));
     --elevation-3:
-      0 4px 10px oklch(0.05 0.02 var(--glass-hue) / 0.25),
-      0 36px 90px -24px oklch(0.04 0.02 var(--glass-hue) / 0.7);
+      0 calc(4px * var(--glass-shadow)) calc(10px * var(--glass-shadow)) oklch(0.05 0.02 var(--glass-hue) / calc(0.25 * var(--glass-shadow))),
+      0 calc(36px * var(--glass-shadow)) calc(90px * var(--glass-shadow)) -24px oklch(0.04 0.02 var(--glass-hue) / calc(0.7 * var(--glass-shadow)));
   }
 
   @media (prefers-reduced-motion: reduce) {

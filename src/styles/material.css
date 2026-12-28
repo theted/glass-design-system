@@ -9,8 +9,9 @@
    Everything is drawn by the element itself and its two pseudo-elements:
      background     the tint, density scaled by --glass-opacity
      box-shadow     elevation plus a hairline of light on the top lip
-     ::before       the rim: an even 1px edge, and a soft glint where it
-                    catches the light, scaled by --glass-glint (on top)
+     ::before       the rim: an even edge, --glass-edge thick, and a soft
+                    glint where it catches the light, scaled by
+                    --glass-glint (on top)
      ::after        the sheen: a pool of light under the pointer (beneath
                     your content, so children need no wrapper)
 
@@ -36,6 +37,9 @@
 @property --glass-hover { syntax: '<number>'; inherits: true; initial-value: 0; }
 @property --glass-angle { syntax: '<angle>'; inherits: true; initial-value: 45deg; }
 
+/* A length, so that a plain 0 is one too. */
+@property --glass-edge { syntax: '<length>'; inherits: true; initial-value: 1px; }
+
 @layer components {
 
   .glass {
@@ -55,20 +59,22 @@
        its own, so a nested pane never inherits its parent's glow. */
     --_glow: linear-gradient(transparent, transparent);
     --_depth: 0;
+    --_scale: 1;
+    --_radius: var(--radius-panel);
     --_grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='192' height='192' filter='url(%23n)'/%3E%3C/svg%3E");
 
     position: relative;
     isolation: isolate;
-    border-radius: var(--radius-panel);
+    border-radius: var(--_radius);
     /* A pane nested in another is a shade lighter: depth by lightness, not
        by opacity, so it never reads as thinner glass. */
     background-color: oklch(calc(0.21 + var(--_depth) * 0.035) 0.034 var(--glass-hue) / calc(var(--_tint) * var(--glass-opacity)));
     background-image: var(--_glow), var(--_grain);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--_saturate));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--_saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(calc(var(--_saturate) * var(--glass-saturation)));
+    backdrop-filter: blur(var(--glass-blur)) saturate(calc(var(--_saturate) * var(--glass-saturation)));
     box-shadow:
-      inset 0 1px 0 oklch(0.95 calc(0.015 + 0.045 * var(--glass-glint)) calc(var(--light-hue) + 6) / var(--_lip)),
-      inset 0 -1px 0 oklch(0.05 0.02 var(--glass-hue) / 0.25),
+      inset 0 var(--glass-edge) 0 oklch(0.95 calc(0.015 + 0.045 * var(--glass-glint)) calc(var(--light-hue) + 6) / var(--_lip)),
+      inset 0 calc(-1 * var(--glass-edge)) 0 oklch(0.05 0.02 var(--glass-hue) / 0.25),
       var(--_elevation);
     transition:
       --glass-x var(--dur-3) var(--ease-glass),
@@ -95,11 +101,11 @@
     --_elevation: var(--elevation-3);
   }
 
-  /* The rim, drawn only on the 1px edge: an even hairline, with a glint
+  /* The rim, drawn only on the edge: an even line, with a glint
      laid over it, turned toward wherever the light comes from. The glint
      is broad and soft (it fades over a third of the way round, on a bell
      curve) and hovering lifts it by --_lift. --glass-glint scales all of
-     it; at 0 the rim is just the hairline. */
+     it; at 0 the rim is just the line. */
   .glass::before {
     --_glint: calc(var(--glass-glint) * (0.55 + 0.45 * var(--_lift)));
     /* Where the rim's light comes from: the pointer's direction, or, with
@@ -134,7 +140,7 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    padding: 1px;
+    padding: var(--glass-edge);
     border-radius: inherit;
     pointer-events: none;
     background: var(--_rim-light), var(--_rim-edge);
@@ -226,9 +232,9 @@
   .glass--refract {
     box-shadow:
       inset 0 0 22px -8px oklch(0.97 0.03 var(--glass-hue) / calc(0.34 * var(--glass-glint))),
-      inset 0 0 0 1px oklch(0.97 0.02 var(--glass-hue) / calc(0.08 + 0.12 * var(--glass-glint))),
-      inset 0 1px 0 oklch(0.95 calc(0.015 + 0.045 * var(--glass-glint)) calc(var(--light-hue) + 6) / var(--_lip)),
-      inset 0 -1px 0 oklch(0.05 0.02 var(--glass-hue) / 0.25),
+      inset 0 0 0 var(--glass-edge) oklch(0.97 0.02 var(--glass-hue) / calc(0.08 + 0.12 * var(--glass-glint))),
+      inset 0 var(--glass-edge) 0 oklch(0.95 calc(0.015 + 0.045 * var(--glass-glint)) calc(var(--light-hue) + 6) / var(--_lip)),
+      inset 0 calc(-1 * var(--glass-edge)) 0 oklch(0.05 0.02 var(--glass-hue) / 0.25),
       var(--_elevation);
   }
 
@@ -253,18 +259,22 @@
     background-blend-mode: screen, normal, normal;
   }
 
-  /* Padding steps: sm 24px; md is fluid 20 → 40px; lg fluid 28 → 64px. */
-  .glass--pad-sm { padding: var(--space-6); }
-  .glass--pad-md { padding: var(--space-panel); }
-  .glass--pad-lg { padding: clamp(1.75rem, 1rem + 3.3vw, 4rem); }
+  /* Padding steps: sm 24px; md is fluid 20 → 40px; lg fluid 28 → 64px. All
+     of them times --glass-padding, and times --_scale, a pane's own
+     (GlassPanel's padding={0.75}; not passed on to panes inside it). Never
+     so little that the text runs into a round corner. */
+  .glass--pad-sm { padding: max(calc(var(--space-6) * var(--glass-padding) * var(--_scale, 1)), calc(var(--_radius, 0px) * 0.3)); }
+  .glass--pad-md { padding: max(calc(var(--space-panel) * var(--glass-padding) * var(--_scale, 1)), calc(var(--_radius, 0px) * 0.3)); }
+  .glass--pad-lg { padding: max(calc(clamp(1.75rem, 1rem + 3.3vw, 4rem) * var(--glass-padding) * var(--_scale, 1)), calc(var(--_radius, 0px) * 0.3)); }
 
   /* Radius steps; the rim and sheen follow whatever radius the pane has. */
-  .glass--radius-chip { border-radius: var(--radius-chip); }
-  .glass--radius-field { border-radius: var(--radius-field); }
-  .glass--radius-card { border-radius: var(--radius-card); }
-  .glass--radius-panel { border-radius: var(--radius-panel); }
-  .glass--radius-sheet { border-radius: var(--radius-sheet); }
+  .glass--radius-chip { --_radius: var(--radius-chip); border-radius: var(--radius-chip); }
+  .glass--radius-field { --_radius: var(--radius-field); border-radius: var(--radius-field); }
+  .glass--radius-card { --_radius: var(--radius-card); border-radius: var(--radius-card); }
+  .glass--radius-panel { --_radius: var(--radius-panel); border-radius: var(--radius-panel); }
+  .glass--radius-sheet { --_radius: var(--radius-sheet); border-radius: var(--radius-sheet); }
   .glass--radius-round { border-radius: var(--radius-round); }
+  .glass--radius-none { --_radius: 0px; border-radius: 0; }
 
   /* Interactive panes (links, buttons): a focus ring, and a press. */
   :is(a, button).glass {

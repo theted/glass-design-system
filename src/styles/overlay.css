@@ -45,11 +45,13 @@
   }
 
   .glass-dialog__panel {
+    /* Clear of the round corners, however tight */
+    --_inset: max(calc(var(--space-6) * var(--glass-padding)), calc(var(--radius-sheet) * 0.3));
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: calc(var(--space-6) * var(--glass-padding));
     max-height: inherit;
-    padding: var(--space-6);
+    padding: var(--_inset);
     border-radius: var(--radius-sheet);
   }
 
@@ -196,7 +198,7 @@
     display: grid;
     place-items: center;
     height: 2.25rem;
-    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+    margin: calc(-1 * var(--_inset)) calc(-1 * var(--_inset)) calc(-1 * var(--space-6) * var(--glass-padding));
     cursor: grab;
     touch-action: none;
   }
@@ -238,8 +240,8 @@
 
   .glass-command__field.glass-input-group {
     flex: none;
-    min-height: 3.75rem;
-    padding: 0 var(--space-3) 0 var(--space-6);
+    min-height: max(2.75rem, calc(3.75rem * (0.5 + 0.5 * var(--glass-padding))));
+    padding: 0 calc(var(--space-3) * var(--glass-padding)) 0 calc(var(--space-6) * var(--glass-padding));
     gap: var(--space-3);
     border: 0;
     border-radius: 0;
@@ -250,11 +252,12 @@
   }
 
   .glass-command__close {
+    --_h: var(--control-md);
     display: grid;
     flex: none;
     place-items: center;
-    min-width: var(--control-md);
-    height: var(--control-md);
+    min-width: var(--_height);
+    height: var(--_height);
     padding: 0;
     border: 0;
     border-radius: var(--radius-control);
@@ -274,31 +277,33 @@
     position: relative;
     isolation: isolate;
     max-height: min(26rem, 55dvh);
-    padding: var(--space-2);
+    --_inset: calc(var(--space-2) * var(--glass-padding));
+    padding: var(--_inset);
     overflow-y: auto;
     overscroll-behavior: contain;
     border-top: 1px solid var(--color-line);
-    scroll-padding-block: var(--space-2);
+    scroll-padding-block: var(--_inset);
     scrollbar-width: thin;
     scrollbar-color: var(--color-line-strong) transparent;
   }
 
   .glass-command__group + .glass-command__group {
-    margin-top: var(--space-2);
+    margin-top: var(--_inset);
   }
 
   .glass-command__heading {
-    padding: var(--space-2) var(--space-4) var(--space-1);
+    padding: calc(var(--space-2) * var(--glass-padding)) calc(var(--space-4) * var(--glass-padding)) var(--space-1);
     color: var(--_quiet);
     font-size: var(--step--2);
   }
 
   .glass-command__option {
+    --_h: var(--control-md);
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-height: var(--control-md);
-    padding: var(--space-1) var(--space-4);
+    min-height: var(--_height);
+    padding: calc(var(--space-1) * var(--glass-padding)) calc(var(--space-4) * var(--glass-padding));
     border-radius: var(--radius-card);
     color: var(--color-text-muted);
     font-size: 0.9375rem;
@@ -368,8 +373,8 @@
     position: absolute;
     z-index: -1;
     top: 0;
-    right: var(--space-2);
-    left: var(--space-2);
+    right: var(--_inset);
+    left: var(--_inset);
     height: var(--cursor-h, 0px);
     border: 1px solid oklch(0.98 0.02 calc(var(--glass-hue) - 12) / 0.2);
     border-radius: var(--radius-card);
@@ -389,7 +394,7 @@
   .glass-command__empty,
   .glass-command__note {
     margin: 0;
-    padding: var(--space-8) var(--space-6);
+    padding: calc(var(--space-8) * var(--glass-padding)) calc(var(--space-6) * var(--glass-padding));
     border-top: 1px solid var(--color-line);
     color: var(--color-text-muted);
     font-size: var(--step--1);
@@ -399,7 +404,7 @@
   }
 
   .glass-command__note {
-    padding-block: var(--space-3);
+    padding-block: calc(var(--space-3) * var(--glass-padding));
     color: var(--_quiet);
     font-size: var(--step--2);
   }
@@ -409,7 +414,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-4);
-    padding: var(--space-3) var(--space-6);
+    padding: calc(var(--space-3) * var(--glass-padding)) max(calc(var(--space-6) * var(--glass-padding)), calc(var(--radius-sheet) * 0.4));
     border-top: 1px solid var(--color-line);
     color: var(--_quiet);
     font-size: var(--step--2);
@@ -441,9 +446,9 @@
       margin-top: var(--space-3);
     }
 
-    .glass-command__field.glass-input-group { padding-left: var(--space-4); }
-    .glass-command__option { min-height: 2.75rem; padding-inline: var(--space-3); }
-    .glass-command__heading { padding-inline: var(--space-3); }
+    .glass-command__field.glass-input-group { padding-left: calc(var(--space-4) * var(--glass-padding)); }
+    .glass-command__option { --_h: 2.75rem; padding-inline: calc(var(--space-3) * var(--glass-padding)); }
+    .glass-command__heading { padding-inline: calc(var(--space-3) * var(--glass-padding)); }
   }
 
   /* ── Popover ──────────────────────────────────────────────────────────────
@@ -458,7 +463,7 @@
     max-width: calc(100vw - 2 * var(--space-gutter));
     max-height: calc(100dvh - 2 * var(--space-gutter));
     margin: 0;
-    padding: var(--space-2);
+    padding: calc(var(--space-2) * var(--glass-padding));
     overflow: auto;
     border: 0;
     border-radius: var(--radius-card);
@@ -470,7 +475,7 @@
   .glass-popover::-webkit-scrollbar { display: none; }
 
   .glass-popover--padded {
-    padding: var(--space-6);
+    padding: calc(var(--space-6) * var(--glass-padding));
   }
 
   .glass-popover:popover-open {
@@ -486,12 +491,13 @@
   }
 
   .glass-menu__item {
+    --_h: var(--control-sm);
     display: flex;
     align-items: center;
     gap: var(--space-3);
     width: 100%;
-    min-height: var(--control-sm);
-    padding: 0 var(--space-3);
+    min-height: var(--_height);
+    padding: 0 calc(var(--space-3) * var(--glass-padding));
     border: 0;
     border-radius: var(--radius-chip);
     background: none;
@@ -538,14 +544,14 @@
   }
 
   .glass-menu__label {
-    padding: var(--space-2) var(--space-3) var(--space-1);
+    padding: calc(var(--space-2) * var(--glass-padding)) calc(var(--space-3) * var(--glass-padding)) var(--space-1);
     color: var(--color-text-subtle);
     font-size: var(--step--2);
   }
 
   .glass-menu__separator {
     height: 1px;
-    margin: var(--space-1) var(--space-2);
+    margin: calc(var(--space-1) * var(--glass-padding)) calc(var(--space-2) * var(--glass-padding));
     background: var(--color-line);
   }
 

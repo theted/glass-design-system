@@ -196,8 +196,8 @@
     align-items: center;
     gap: 0.5em;
     flex: none;
-    min-height: var(--_h);
-    padding: 0 0.9rem;
+    min-height: var(--_height);
+    padding: 0 calc(0.9rem * var(--glass-padding));
     border: 0;
     border-radius: calc(var(--radius-control) - 0.125rem);
     background: none;
@@ -246,8 +246,9 @@
     align-items: center;
     gap: var(--space-3);
     max-width: min(32rem, calc(100vw - 2rem));
-    padding: 0.5rem 0.5rem 0.5rem 0.625rem;
-    border: 1px solid var(--color-line-strong);
+    padding: calc(0.5rem * var(--glass-padding));
+    padding-left: calc(0.625rem * var(--glass-padding));
+    border: var(--glass-edge) solid var(--color-line-strong);
     border-radius: var(--radius-round);
     background-color: oklch(0.22 0.04 var(--glass-hue) / 0.8);
     color: var(--color-text);
@@ -258,8 +259,8 @@
     opacity: 0;
     pointer-events: none;
     transform: translate(-50%, calc(100% + 2rem)) scale(0.94);
-    -webkit-backdrop-filter: blur(20px) saturate(1.5);
-    backdrop-filter: blur(20px) saturate(1.5);
+    -webkit-backdrop-filter: blur(20px) saturate(calc(1.5 * var(--glass-saturation)));
+    backdrop-filter: blur(20px) saturate(calc(1.5 * var(--glass-saturation)));
     transition:
       transform var(--dur-3) var(--ease-in-glass),
       opacity var(--dur-2) var(--ease-glass);
@@ -397,7 +398,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    padding-block: var(--space-4);
+    /* Never less to press than 24px, 44px for a finger */
+    min-height: 1.5rem;
+    padding-block: calc(var(--space-4) * var(--glass-padding));
     border-radius: var(--radius-chip);
     color: var(--color-text);
     font-family: var(--font-body);
@@ -407,6 +410,10 @@
     list-style: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (pointer: coarse) {
+    .glass-disclosure > summary { min-height: 2.75rem; }
   }
 
   .glass-disclosure > summary::-webkit-details-marker {
@@ -457,7 +464,7 @@
   }
 
   .glass-disclosure__body {
-    padding-bottom: var(--space-4);
+    padding-bottom: calc(var(--space-4) * var(--glass-padding));
     color: var(--color-text-muted);
     font-family: var(--font-body);
     font-size: var(--step--1);
@@ -497,7 +504,8 @@
 
   .glass-table {
     --_row: 3rem;
-    --_edge: var(--space-6);
+    /* Clear of the pane's round corners, however tight */
+    --_edge: max(calc(var(--space-6) * var(--glass-padding)), calc(var(--radius-panel) * 0.4));
     /* Quieter than the rest, but still 4.5:1 on a lit part of the pane. */
     --_quiet: color-mix(in oklch, var(--color-text-subtle), var(--color-text-muted));
     width: 100%;
@@ -517,7 +525,7 @@
   }
 
   .glass-table caption {
-    padding: var(--space-4) var(--_edge) var(--space-2);
+    padding: calc(var(--space-4) * var(--glass-padding)) var(--_edge) calc(var(--space-2) * var(--glass-padding));
     color: var(--color-text);
     font-family: var(--font-display);
     font-size: var(--step-1);
@@ -527,8 +535,8 @@
   }
 
   .glass-table :is(th, td) {
-    height: var(--_row);
-    padding: var(--space-1) var(--space-3);
+    height: calc(var(--_row) * (0.5 + 0.5 * var(--glass-padding)));
+    padding: calc(var(--space-1) * var(--glass-padding)) calc(var(--space-3) * var(--glass-padding));
     border-bottom: 1px solid var(--color-line);
     font-weight: 400;
     text-align: inherit;
@@ -543,7 +551,7 @@
   .glass-table [data-align='center'] { text-align: center; }
 
   .glass-table thead th {
-    height: 2.5rem;
+    height: calc(2.5rem * (0.5 + 0.5 * var(--glass-padding)));
     color: var(--_quiet);
     font-size: var(--step--2);
     font-weight: 500;
@@ -570,10 +578,11 @@
   /* A header you press to sort. The arrow waits, unlit, until the column is
      the one it's sorted by; then it catches the light and turns. */
   .glass-table__sort {
+    --_h: 1.75rem;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    min-height: 1.75rem;
+    min-height: var(--_height);
     margin-inline: calc(-1 * var(--space-2));
     padding: 0 var(--space-2);
     border: 0;
@@ -636,7 +645,7 @@
   }
 
   .glass-table__empty > td {
-    padding-block: var(--space-12);
+    padding-block: calc(var(--space-12) * var(--glass-padding));
     color: var(--color-text-muted);
     text-align: center;
   }
@@ -664,7 +673,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-1) var(--space-4);
-      padding: 0 var(--space-4) var(--space-2);
+      padding: 0 var(--_edge) calc(var(--space-2) * var(--glass-padding));
       border-bottom: 1px solid var(--color-line);
     }
 
@@ -675,14 +684,14 @@
       border: 0;
     }
 
-    .glass-table-region--stack .glass-table { --_edge: var(--space-4); }
+    .glass-table-region--stack .glass-table { --_edge: max(calc(var(--space-4) * var(--glass-padding)), calc(var(--radius-panel) * 0.4)); }
     .glass-table-region--stack .glass-table [data-align] > .glass-table__sort { flex-direction: row; }
 
     /* Only the headers that do something are worth a line of their own. */
     .glass-table-region--stack .glass-table thead th:not(:has(button, input)) { display: none; }
 
     .glass-table-region--stack .glass-table tbody tr {
-      padding: var(--space-3) var(--space-4);
+      padding: calc(var(--space-3) * var(--glass-padding)) var(--_edge);
       border-bottom: 1px solid var(--color-line);
     }
 
@@ -694,7 +703,7 @@
       justify-content: space-between;
       gap: var(--space-4);
       height: auto;
-      min-height: 1.75rem;
+      min-height: calc(1.75rem * (0.5 + 0.5 * var(--glass-padding)));
       padding: 0;
       border: 0;
       text-align: right;
