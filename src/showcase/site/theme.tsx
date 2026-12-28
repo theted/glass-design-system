@@ -37,15 +37,27 @@ const OLD_DEFAULTS: Record<string, unknown[]> = {
   palette: ['kiln'],
 };
 
-/** As far as each slider goes; they all start at 0. */
-export const LIMITS: Record<keyof GlassConfig, number> = { blur: 80, opacity: 1, glint: 1, sheen: 0.5, hue: 359, lightHue: 359, roundness: 2 };
+/** From where to where each slider goes. */
+export const LIMITS: Record<keyof GlassConfig, readonly [min: number, max: number]> = {
+  blur: [0, 80],
+  opacity: [0, 1],
+  saturation: [0, 2],
+  glint: [0, 1],
+  sheen: [0, 0.5],
+  hue: [0, 359],
+  lightHue: [0, 359],
+  roundness: [0, 2],
+  padding: [0.5, 2],
+  edge: [0, 4],
+  shadow: [0, 2],
+};
 
 /** A theme from outside, a link or an old save: only what the site knows, inside the sliders' limits. */
 const clean = (raw: Record<string, unknown>): Partial<SiteTheme> => {
   const out: Partial<SiteTheme> = {};
-  for (const [knob, max] of Object.entries(LIMITS) as [keyof GlassConfig, number][]) {
+  for (const [knob, [min, max]] of Object.entries(LIMITS) as [keyof GlassConfig, readonly [number, number]][]) {
     const value = Number(raw[knob]);
-    if (raw[knob] !== undefined && raw[knob] !== null && raw[knob] !== '' && Number.isFinite(value)) out[knob] = Math.min(max, Math.max(0, value));
+    if (raw[knob] !== undefined && raw[knob] !== null && raw[knob] !== '' && Number.isFinite(value)) out[knob] = Math.min(max, Math.max(min, value));
   }
   const oneOf = <T extends string>(known: readonly T[], value: unknown) => known.find((k) => k === value);
   const palette = oneOf(GLASS_PALETTES, raw.palette);

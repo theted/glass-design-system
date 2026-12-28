@@ -9,6 +9,24 @@
 
 @layer components {
 
+  /* ── Height ───────────────────────────────────────────────────────────────
+     --_h is a control's height in the house look; --_height is what it gets
+     under --glass-padding. Half of a control's height is its text, so only
+     the other half follows. Never under 24px inside its border. Where the
+     pointer is a finger, a tighter look brings controls up to 44px instead
+     of down. */
+
+  :where(.glass-button, .glass-input, .glass-input-group, .glass-segmented, .glass-nav, .glass-menu__item, .glass-table__sort, .glass-command__option, .glass-command__close) {
+    --_least: calc(1.5rem + 2px);
+    --_height: max(var(--_least), calc(var(--_h) * (0.5 + 0.5 * var(--glass-padding))));
+  }
+
+  @media (pointer: coarse) {
+    :where(.glass-button, .glass-input, .glass-input-group, .glass-segmented, .glass-nav, .glass-menu__item, .glass-table__sort, .glass-command__option, .glass-command__close) {
+      --_least: max(calc(1.5rem + 2px), min(2.75rem, calc(var(--_h) + (1 - var(--glass-padding)) * 6.25rem)));
+    }
+  }
+
   /* ── Button ─────────────────────────────────────────────────────────────── */
 
   .glass-button {
@@ -20,8 +38,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.5em;
-    min-height: var(--_h);
-    padding: 0 var(--_px);
+    min-height: var(--_height);
+    padding: 0 calc(var(--_px) * var(--glass-padding));
     border: 1px solid var(--color-line);
     border-radius: var(--radius-control);
     background-color: var(--color-fill);
@@ -36,8 +54,8 @@
     cursor: pointer;
     user-select: none;
     box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 1px 2px oklch(0.05 0.02 var(--glass-hue) / 0.2);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(calc(1.5 * var(--glass-saturation)));
+    backdrop-filter: blur(16px) saturate(calc(1.5 * var(--glass-saturation)));
     -webkit-tap-highlight-color: transparent;
     transition:
       transform var(--dur-3) var(--ease-spring),
@@ -105,7 +123,7 @@
 
   /* Square, for a lone icon. Give it an aria-label. */
   .glass-button--icon {
-    width: var(--_h);
+    width: var(--_height);
     padding: 0;
   }
 
@@ -258,7 +276,7 @@
   .glass-input-group {
     --_h: var(--control-md);
     width: 100%;
-    min-height: var(--_h);
+    min-height: var(--_height);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-field);
     /* A dip in the glass, not a hole in it: dark enough to read as a well,
@@ -266,8 +284,8 @@
     background-color: oklch(0.15 0.035 var(--glass-hue) / calc(0.3 + var(--glass-opacity) * 0.35));
     color: var(--color-text);
     box-shadow: inset 0 1px 2px oklch(0.04 0.02 var(--glass-hue) / 0.35), 0 1px 0 oklch(1 0 0 / 0.04);
-    -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(calc(1.3 * var(--glass-saturation)));
+    backdrop-filter: blur(16px) saturate(calc(1.3 * var(--glass-saturation)));
     transition:
       border-color var(--dur-2) var(--ease-glass),
       box-shadow var(--dur-2) var(--ease-glass),
@@ -277,7 +295,7 @@
   .glass-input {
     display: block;
     margin: 0;
-    padding: 0 0.875rem;
+    padding: 0 calc(0.875rem * var(--glass-padding));
     font-family: var(--font-body);
     font-size: 1rem;
     line-height: 1.5;
@@ -331,7 +349,7 @@
   .glass-input-group--lg { --_h: var(--control-lg); font-size: 1.0625rem; }
 
   textarea.glass-input {
-    padding-block: 0.625rem;
+    padding-block: calc(0.625rem * var(--glass-padding));
     line-height: 1.6;
     resize: vertical;
   }
@@ -339,15 +357,16 @@
   /* Grows with its content where the browser can (field-sizing). */
   textarea.glass-input--auto {
     field-sizing: content;
-    min-height: calc(var(--_h) * 2);
+    min-height: calc(var(--_height) * 2);
     resize: none;
   }
 
   select.glass-input {
-    padding-right: 2.5rem;
+    /* The arrow, with the field's padding on both sides of it */
+    padding-right: calc(0.75rem + 1.75rem * var(--glass-padding));
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23b8c0d8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.875rem center;
+    background-position: right calc(0.875rem * var(--glass-padding)) center;
     cursor: pointer;
   }
 
@@ -360,7 +379,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding: 0 0.875rem;
+    padding: 0 calc(0.875rem * var(--glass-padding));
     color: var(--color-text-subtle);
     cursor: text;
   }
@@ -717,17 +736,18 @@
     background-color: var(--color-well);
     box-shadow: inset 0 1px 3px oklch(0.04 0.02 var(--glass-hue) / 0.45), 0 1px 0 oklch(1 0 0 / 0.05);
     scrollbar-width: none;
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(calc(1.4 * var(--glass-saturation)));
+    backdrop-filter: blur(16px) saturate(calc(1.4 * var(--glass-saturation)));
   }
 
   .glass-segmented::-webkit-scrollbar { display: none; }
 
   .glass-segmented__option {
+    position: relative;
     flex: none;
-    min-height: calc(var(--_h) - 2 * var(--_pad) - 2px);
+    min-height: calc(var(--_height) - 2 * var(--_pad) - 2px);
     margin: 0;
-    padding: 0 var(--_px);
+    padding: 0 calc(var(--_px) * var(--glass-padding));
     border: 0;
     border-radius: calc(var(--radius-control) - var(--_pad));
     background: transparent;
@@ -754,6 +774,13 @@
   .glass-segmented__option:focus-visible {
     outline: 2px solid var(--color-light);
     outline-offset: -2px;
+  }
+
+  /* A press can land anywhere in the tray's height, not only on the option. */
+  .glass-segmented__option::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--_pad)) 0;
   }
 
   .glass-segmented--sm { --_h: var(--control-sm); --_px: 0.8rem; --_fs: 0.8125rem; }

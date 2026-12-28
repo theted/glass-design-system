@@ -62,6 +62,45 @@ test('a slider is named by its label and read out with its unit', () => {
   assert.match(html, /aria-hidden="true"[^>]*>40px</);
 });
 
+// ── Knobs ────────────────────────────────────────────────────────────────
+
+/** What a rule with exactly this selector declares, in the order written. */
+const declared = (selector) =>
+  [...css.replace(/\/\*.*?\*\//gs, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, s]) => s.trim().replace(/\s+/g, '') === selector)
+    .flatMap(([, , body]) => body.split(';').map((line) => line.split(/:(.*)/s).map((x) => x.trim())))
+    .filter(([name]) => name);
+
+test('every knob has a variable, and React and the stylesheet agree on the defaults', () => {
+  const vars = Object.entries(glass.glassVars(glass.GLASS_DEFAULTS));
+  assert.equal(vars.length, Object.keys(glass.GLASS_DEFAULTS).length);
+  // The first of each: media queries further down may set one again.
+  const root = Object.fromEntries(declared(':root').reverse());
+  for (const [name, value] of vars) assert.equal(parseFloat(root[name]), parseFloat(value), name);
+});
+
+test('a knob changes what is under it, not only the whole page', () => {
+  const feeds = (knob, rules) => rules.filter(([name, value]) => name.startsWith('--') && value?.includes(`var(${knob})`)).map(([name]) => name);
+  // A variable on :root is worked out there, so a knob it reads would be
+  // stuck at the page's value: those must be declared again on .glass-scope.
+  for (const knob of Object.keys(glass.glassVars(glass.GLASS_DEFAULTS))) {
+    assert.deepEqual(feeds(knob, declared(':root')), [], `${knob} is used in a variable that is only on :root`);
+  }
+  assert.ok(feeds('--glass-shadow', declared(':root,.glass-scope')).includes('--elevation-2'));
+  assert.ok(feeds('--glass-roundness', declared(':root,.glass-scope')).includes('--radius-card'));
+});
+
+test('a provider sets only the knobs it was given', () => {
+  const html = render(h(glass.GlassProvider, { padding: 0.7, edge: 0 }, 'x'));
+  assert.match(html, /style="--glass-padding:0\.7;--glass-edge:0px"/);
+});
+
+test('a pane takes a step or a number for its padding', () => {
+  assert.match(render(h(glass.GlassPanel, { padding: 'lg' })), /class="glass glass--pad-lg"/);
+  assert.match(render(h(glass.GlassPanel, { padding: 0.75, style: { color: 'red' } })), /class="glass glass--pad-md" style="--_scale:0\.75;color:red"/);
+  assert.doesNotMatch(render(h(glass.GlassPanel, null)), /style=/);
+});
+
 // ── Table ────────────────────────────────────────────────────────────────
 
 const files = [

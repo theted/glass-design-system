@@ -49,10 +49,11 @@
   --text-step-7: var(--step-7);
 
   /* Space: the numeric steps are Tailwind's own (p-6 = 24px); these add the
-     fluid page tokens: px-gutter, py-section, p-panel, gap-grid. */
+     fluid page tokens: px-gutter, py-section, p-panel, gap-grid. p-panel is
+     a pane's padding, so it follows --glass-padding like the panes do. */
   --spacing-gutter: var(--space-gutter);
   --spacing-section: var(--space-section);
-  --spacing-panel: var(--space-panel);
+  --spacing-panel: calc(var(--space-panel) * var(--glass-padding));
   --spacing-grid: var(--space-grid);
 
   /* Widths: max-w-page, max-w-wide, max-w-narrow, max-w-measure */

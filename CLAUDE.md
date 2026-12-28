@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Glass 1.2: a frosted-glass design system for React 19+. Ships an ES module, a stylesheet and a Tailwind v4 bridge. Every surface is one material, drawn by one class (`.glass`), tuned by seven CSS custom properties: `--glass-blur`, `--glass-opacity`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue`, `--glass-roundness`. The house look (1.1) is petrol glass (hue 218) under apricot light (hue 52), set in Funnel Display and Funnel Sans, on the `tide` backdrop.
+Glass 1.3: a frosted-glass design system for React 19+. Ships an ES module, a stylesheet and a Tailwind v4 bridge. Every surface is one material, drawn by one class (`.glass`), tuned by eleven CSS custom properties: `--glass-blur`, `--glass-opacity`, `--glass-saturation`, `--glass-glint`, `--glass-sheen`, `--glass-hue`, `--light-hue`, `--glass-roundness`, `--glass-padding`, `--glass-edge`, `--glass-shadow`. The house look (1.1) is petrol glass (hue 218) under apricot light (hue 52), set in Funnel Display and Funnel Sans, on the `tide` backdrop.
 
 Dependents: the portfolio (theted/sundbergsolutions) and Snippets (theted/snippets). Both install from GitHub and pin a commit in their lockfile.
 
@@ -76,7 +76,9 @@ src/
 - **Events:** native controls (input, textarea, select, checkbox, radio) keep native `onChange`; custom controls (switch, slider, segmented) call `onChange(value)`.
 - **Spacing:** only `--space-1 2 3 4 6 8 12 16 24 32`, plus fluid `--space-gutter/section/panel/grid`. Layout components accept only `SpaceStep`. Big gaps hold small ones.
 - **Radius:** `--radius-chip/field/card/panel/sheet/round`, plus `--radius-control` for buttons, tabs and segmented controls (rounded rectangles, not pills); nested corners concentric (inner = outer − padding).
-- **Controls share heights:** `--control-xs/sm/md/lg` for buttons, inputs, selects, segmented.
+- **Padding inside a component is times `--glass-padding`**, written where it's used: `padding: calc(var(--space-6) * var(--glass-padding))`. Never in a variable on `:root`: a custom property is worked out where it's declared, so setting the knob further down would change nothing. (That is why the hues, `--glass-roundness` and `--glass-shadow`, which do feed `:root` variables, need a `.glass-scope`.) Gaps between things, `--space-*` and page structure don't follow.
+- **Controls share heights:** `--control-xs/sm/md/lg` for buttons, inputs, selects, segmented. A new control sets `--_h`, joins the two lists at the top of controls.css and uses `var(--_height)`: that adds the knob, the 24px floor and the 44px for fingers.
+- **Knobs are neutral at their default.** 1 (or the default value) must give exactly the look there was before the knob. A new knob goes in tokens.css, `GlassConfig` (with its default and variable), `LIMITS` and `KNOBS` in the showcase, the theming docs and the README.
 - **Motion:** `--ease-glass`, `--ease-spring`, `--ease-in-glass`; durations `--dur-1…4`. Motion answers a user action; `reveal` and backdrop motion are opt-in/ambient. Respect `prefers-reduced-motion`.
 - **Contrast themes:** a state shown only by a tint or a gradient disappears under `forced-colors`. Say it in system colours in `forced.css`.
 - **Backdrop motion is stepped:** `GlassBackdrop` rewrites the timing of its fields' CSS animations to ten steps a second (`STEPS_PER_BEAT`), because every frame they move makes every pane above blur again. Keep new motions slow enough for that, and leave shapes smooth.

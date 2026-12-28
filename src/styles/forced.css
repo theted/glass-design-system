@@ -7,12 +7,12 @@
 
 @layer components {
   @media (forced-colors: active) {
-    /* A pane is plain, with an edge you can see. */
+    /* A pane is plain, with an edge you can see, whatever --glass-edge says. */
     .glass { background-image: none; }
 
     .glass::before {
       padding: 0;
-      border: 1px solid CanvasText;
+      border: max(1px, var(--glass-edge)) solid CanvasText;
       background: none;
       opacity: 1;
       -webkit-mask: none;
@@ -20,6 +20,8 @@
     }
 
     .glass::after { display: none; }
+
+    .glass-toast { border-width: max(1px, var(--glass-edge)); }
 
     .glass-checkbox:is(:checked, :indeterminate),
     .glass-switch[aria-checked='true'] {

@@ -4,13 +4,16 @@ import type { PolymorphicProps } from '../utils';
 export type GlassIntensity = 'subtle' | 'medium' | 'strong';
 /** sm 24px · md fluid 20 → 40px · lg fluid 28 → 64px. */
 export type GlassPadding = 'none' | 'sm' | 'md' | 'lg';
-export type GlassRadius = 'chip' | 'field' | 'card' | 'panel' | 'sheet' | 'round';
+export type GlassRadius = 'none' | 'chip' | 'field' | 'card' | 'panel' | 'sheet' | 'round';
 export interface GlassPanelOwnProps {
     /** subtle for regions and rows, medium for cards, strong for dialogs. Default 'medium'. */
     intensity?: GlassIntensity;
-    /** Inner padding from the spacing scale. Default 'md'. */
-    padding?: GlassPadding;
-    /** Corner radius token. Default 'panel' (28px). */
+    /**
+     * Inner padding from the spacing scale. A number is that many times the
+     * medium step, for this pane only: 0.5 tight, 1.5 airy. Default 'md'.
+     */
+    padding?: GlassPadding | number;
+    /** Corner radius token. Default 'panel' (20px). */
     radius?: GlassRadius;
     /** The warm light pooling in the top-right corner. Default false. */
     glow?: boolean;
@@ -40,4 +43,4 @@ export type GlassPanelProps<E extends ElementType = 'div'> = PolymorphicProps<E,
  * <GlassPanel as="a" href="/work" radius="card" tilt>…</GlassPanel>
  * ```
  */
-export declare const GlassPanel: <E extends ElementType = "div">({ as, intensity, padding, radius, glow, prism, refract, tilt, reveal, pointerLight, className, ref, ...rest }: GlassPanelProps<E>) => import("react/jsx-runtime").JSX.Element;
+export declare const GlassPanel: <E extends ElementType = "div">({ as, intensity, padding, radius, glow, prism, refract, tilt, reveal, pointerLight, className, style, ref, ...rest }: GlassPanelProps<E>) => import("react/jsx-runtime").JSX.Element;

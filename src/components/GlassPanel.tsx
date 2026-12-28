@@ -9,14 +9,17 @@ import type { PolymorphicProps } from '../utils';
 export type GlassIntensity = 'subtle' | 'medium' | 'strong';
 /** sm 24px · md fluid 20 → 40px · lg fluid 28 → 64px. */
 export type GlassPadding = 'none' | 'sm' | 'md' | 'lg';
-export type GlassRadius = 'chip' | 'field' | 'card' | 'panel' | 'sheet' | 'round';
+export type GlassRadius = 'none' | 'chip' | 'field' | 'card' | 'panel' | 'sheet' | 'round';
 
 export interface GlassPanelOwnProps {
   /** subtle for regions and rows, medium for cards, strong for dialogs. Default 'medium'. */
   intensity?: GlassIntensity;
-  /** Inner padding from the spacing scale. Default 'md'. */
-  padding?: GlassPadding;
-  /** Corner radius token. Default 'panel' (28px). */
+  /**
+   * Inner padding from the spacing scale. A number is that many times the
+   * medium step, for this pane only: 0.5 tight, 1.5 airy. Default 'md'.
+   */
+  padding?: GlassPadding | number;
+  /** Corner radius token. Default 'panel' (20px). */
   radius?: GlassRadius;
   /** The warm light pooling in the top-right corner. Default false. */
   glow?: boolean;
@@ -60,6 +63,7 @@ export const GlassPanel = <E extends ElementType = 'div'>({
   reveal = false,
   pointerLight = true,
   className,
+  style,
   ref,
   ...rest
 }: GlassPanelProps<E>) => {
@@ -76,7 +80,7 @@ export const GlassPanel = <E extends ElementType = 'div'>({
       className={cx(
         'glass',
         intensity !== 'medium' && `glass--${intensity}`,
-        padding !== 'none' && `glass--pad-${padding}`,
+        padding !== 'none' && `glass--pad-${typeof padding === 'number' ? 'md' : padding}`,
         radius && `glass--radius-${radius}`,
         glow && 'glass--glow',
         prism && 'glass--prism',
@@ -85,6 +89,7 @@ export const GlassPanel = <E extends ElementType = 'div'>({
         reveal && 'glass--reveal',
         className,
       )}
+      style={typeof padding === 'number' ? { '--_scale': padding, ...style } : style}
       {...rest}
     />
   );

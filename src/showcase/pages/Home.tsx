@@ -50,8 +50,8 @@ const PRINCIPLES = [
     body: 'The glass and every neutral share one cool hue. The light is the only warm colour: rims, focus, the primary action, anything switched on. Nothing else is warm.',
   },
   {
-    title: 'Seven knobs',
-    body: 'Blur, opacity, glint, sheen, two hues and roundness, as CSS custom properties. Set them on :root, on a sidebar, or from React. Change one and every pane follows.',
+    title: 'Eleven knobs',
+    body: 'How frosted, how lit, which colours, how round, how much room inside: each is one CSS custom property. Set them on :root, on a sidebar, or from React. Change one and every pane follows.',
   },
 ];
 
@@ -153,7 +153,7 @@ const Home = () => {
           </GlassBadge>
           <h1 className="glass-display hero__title">Cool glass, warm light.</h1>
           <p className="glass-lede">
-            A design system for React where every surface is one frosted material over deep, slowly moving colour. Seven
+            A design system for React where every surface is one frosted material over deep, slowly moving colour. Eleven
             CSS variables tune all of it.
           </p>
           <GlassCluster gap={3}>
@@ -183,7 +183,7 @@ const Home = () => {
       <Section
         id="knobs"
         title="Turn the knobs"
-        lede="These seven sliders drive this whole site. The same values are the CSS beside them."
+        lede="These sliders drive this whole site. The same values are the CSS beside them."
       >
         <KnobsPanel />
       </Section>
