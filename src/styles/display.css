@@ -675,7 +675,8 @@
       border: 0;
     }
 
-    .glass-table-region--stack .glass-table__sort { flex-direction: row; }
+    .glass-table-region--stack .glass-table { --_edge: var(--space-4); }
+    .glass-table-region--stack .glass-table [data-align] > .glass-table__sort { flex-direction: row; }
 
     /* Only the headers that do something are worth a line of their own. */
     .glass-table-region--stack .glass-table thead th:not(:has(button, input)) { display: none; }
